@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><title>北区图书馆</title>
+<script>
+  const step = new URLSearchParams(location.search).get('rewind');
+  const stage = step === '11' && location.hash === '#safe' ? 13 :
+    step === '11' && /^#choice(?:-left|-right)?$/.test(location.hash) ? 12 :
+    /^(?:[0-9]|10|11)$/.test(step) ? Number(step) : 0;
+  location.replace('../#rewind-' + stage);
+</script></html>

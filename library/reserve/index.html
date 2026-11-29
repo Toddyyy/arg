@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>入馆预约 · 北区图书馆</title>
+<style>
+* { box-sizing: border-box }
+body { margin: 0; background: #f5f5f0; color: #25372e; font: 16px/1.6 system-ui,sans-serif }
+header { padding: 15px max(6vw, 20px); background: #294a3b; color: white; letter-spacing: .1em }
+main { width: min(440px, calc(100% - 32px)); margin: 9vh auto; padding: clamp(22px,5vw,36px); background: white; border: 1px solid #d4dbd4 }
+h1 { margin: 0 0 24px; font-size: 25px }
+label { display: block; margin: 17px 0 5px }
+select,input,button { font: inherit; border-radius: 4px }
+select,input { width: 100%; padding: 9px; background: white; border: 1px solid #9daaa1; color: inherit }
+button { margin-top: 24px; padding: 9px 22px; border: 0; background: #294a3b; color: white; cursor: pointer }
+button:disabled { opacity: .55; cursor: default }
+#enter { width: 100%; padding: 13px 18px; border: 1px solid #111; border-radius: 0; background: #111; color: #fff; text-align: left; font-weight: 600 }
+#enter::after { content: "→"; float: right }
+#enter:hover, #enter:focus-visible { background: #fff; color: #111 }
+output { display: block; margin-top: 12px; color: #983829 }
+output:empty { margin: 0 }
+</style>
+</head>
+<body>
+<header>北区图书馆</header>
+<main>
+<h1>入馆预约</h1>
+<form id="booking">
+<label for="area">申请区域</label>
+<select id="area" required>
+<option value="">请选择区域</option>
+<option>二层 会议室</option>
+<option>三层 演播厅</option>
+<option>四层 多媒体工作室</option>
+<option value="地下一层报告厅">地下一层 报告厅</option>
+</select>
+<label for="applicant">申请人</label>
+<input id="applicant" required pattern=".*\S.*" title="请填写申请人姓名">
+<button type="submit">提交申请</button>
+<output aria-live="polite"></output>
+<button type="button" id="enter" hidden>前往北区图书馆地下一层</button>
+</form>
+</main>
+<script>
+const form = document.querySelector('form');
+const area = document.querySelector('#area');
+const applicant = document.querySelector('#applicant');
+const receipt = document.querySelector('output');
+const enter = document.querySelector('#enter');
+function bookingError() {
+  if (area.value !== '地下一层报告厅') return '抱歉，该区域预约已满。';
+  if (applicant.value.trim() !== '吉米亨德里克斯') return '未查到该申请人的入馆资格，请核对姓名。';
+  return '';
+}
+const message = '...............来...救...我...们...';
+const stepMs = 240;
+let revealTimer;
+function showReceipt(startedAt) {
+  clearTimeout(revealTimer);
+  area.disabled = true;
+  applicant.disabled = true;
+  form.querySelector('[type=submit]').disabled = true;
+  enter.hidden = false;
+  reveal();
+  function reveal() {
+    const elapsed = Math.max(0, Date.now() - startedAt);
+    const count = Math.min(message.length, Math.floor(elapsed / stepMs));
+    receipt.textContent = '预约成功' + message.slice(0, count);
+    if (count < message.length) {
+      revealTimer = setTimeout(reveal, (count + 1) * stepMs - elapsed);
+    }
+  }
+}
+try {
+  const saved = JSON.parse(sessionStorage.getItem('north-library-booking'));
+  if (saved) {
+    area.value = saved.area;
+    applicant.value = saved.applicant;
+    if (form.checkValidity() && !bookingError()) showReceipt(saved.startedAt || 0);
+  }
+} catch {}
+form.oninput = () => { clearTimeout(revealTimer); receipt.textContent = ''; enter.hidden = true; };
+form.onsubmit = event => {
+  event.preventDefault();
+  const error = bookingError();
+  if (error) {
+    clearTimeout(revealTimer);
+    enter.hidden = true;
+    receipt.textContent = error;
+    return;
+  }
+  if (receipt.textContent.startsWith('预约成功')) return;
+  const startedAt = Date.now();
+  try {
+    sessionStorage.setItem('north-library-booking', JSON.stringify({area: area.value, applicant: applicant.value.trim(), startedAt}));
+  } catch {}
+  showReceipt(startedAt);
+};
+enter.onclick = () => location.assign('../');
+</script>
+</body></html>
