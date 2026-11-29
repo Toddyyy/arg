@@ -89,11 +89,8 @@
     #tip-dialog::backdrop { background:#000b; }
     #tip-dialog img { display:block; width:min(86vw,78svh,560px); height:auto; }
     #tip-dialog button { position:absolute; top:.4em; right:.4em; border:0; border-radius:50%; background:#252525; color:white; font-size:1.25rem; width:2em; height:2em; cursor:pointer; }
-    .echo-signal { display:none; }
     @media (prefers-reduced-motion:no-preference) {
-      .echo-trace {
-        opacity:.48;
-      }
+      .echo-trace { stroke:url(#echo-highlight); opacity:1; }
       .echo-forming {
         animation:echo-form 1.333333s linear both;
       }
@@ -101,30 +98,17 @@
         from { clip-path:inset(0 100% 0 0); }
         to { clip-path:inset(0); }
       }
-      .echo-signal {
-        display:inline;
-        stroke:#ffe4de;
-        opacity:1;
-        animation:echo-signal-pass 1.333333s linear infinite;
-      }
-      @keyframes echo-signal-pass {
-        from { mask-position:0 0; }
-        to { mask-position:440px 0; }
-      }
-      .echo-signal {
-        mask-image:linear-gradient(to right, transparent 68%, #0009 88%, #000 98%, transparent 100%);
-        mask-size:440px 100%;
-        mask-origin:view-box;
-        mask-clip:view-box;
-        mask-repeat:repeat-x;
-      }
       .echo-arriving .echo-quote { animation:echo-fade 1s ease-in-out both; }
       @keyframes echo-fade { from { opacity:0; } to { opacity:1; } }
       #subtitles .echo-waiting { animation:echo-label .4s steps(1, end) infinite; }
       @keyframes echo-label { 0%, 55%, 100% { opacity:1; } 78% { opacity:.35; } }
 
     }
-    #rescue-call:has(button) .echo-quote, .recalled-call .echo-quote { color:#000; -webkit-text-stroke:.1em #fff; paint-order:stroke fill; text-shadow:none; }
+    .has-echo-wave .echo-quote {
+      color:#000; -webkit-text-fill-color:#000;
+      text-shadow:-.05em 0 #fff, .05em 0 #fff, 0 -.05em #fff, 0 .05em #fff,
+                  -.035em -.035em #fff, .035em -.035em #fff, -.035em .035em #fff, .035em .035em #fff;
+    }
     #rescue-call, .recalled-call { position:relative; isolation:isolate; }
     #rescue-call button svg, .recalled-call > svg { z-index:-1; }
     #rescue-call button { position:absolute; inset:0; width:100%; border:0; padding:0; background:transparent; cursor:pointer; }
@@ -414,7 +398,22 @@
     <span id="share-status" role="status"></span>
   </div>
   <dialog id="tip-dialog" aria-label="打赏作者"><img src="../assets/Toddy赞赏码.jpg" alt="Toddy 的赞赏码"><form method="dialog"><button aria-label="关闭">×</button></form></dialog>
-  <template id="echo-wave"><button type="button" aria-label="回听这段监听器录音"><svg viewBox="0 0 440 130" preserveAspectRatio="none" aria-hidden="true"><g><path d="M0 68H62L66 66 69 74 73 54 76 92 79 41 82 85 85 60 89 72 93 68H106L110 67 113 71 116 62 119 75 122 67 128 68H138L141 58 144 80 147 43 150 96 153 21 156 113 159 50 162 79 165 65 170 68H179L182 58 184 84 187 30 189 105 192 3 195 120 198 48 200 88 203 60 206 71 211 68H217L220 53 223 91 225 39 228 104 231 56 234 74 238 65 242 68L246 62 249 76 252 44 255 102 258 15 261 128 264 36 267 93 270 52 273 76 276 62 280 68H288L291 56 294 86 297 38 300 94 303 57 306 75 309 64 313 71 317 67 322 68H335L339 61 342 82 346 39 349 105 352 53 356 76 360 64 365 68H440" fill="none" stroke="#ff7168" stroke-width="1.2" opacity=".94" style="filter: drop-shadow(0 0 1.4px rgba(255, 60, 48, .8))" stroke-linejoin="round"/></g></svg></button></template>
+  <template id="echo-wave">
+    <button type="button" aria-label="回听这段监听器录音">
+      <svg viewBox="0 0 440 130" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="echo-highlight" gradientUnits="userSpaceOnUse" x1="0" x2="440" spreadMethod="repeat">
+            <stop offset="0" stop-color="#ff7168" stop-opacity=".48"/>
+            <stop offset=".68" stop-color="#ff7168" stop-opacity=".48"/>
+            <stop offset=".88" stop-color="#ffb2aa" stop-opacity=".8"/>
+            <stop offset=".98" stop-color="#ffe4de"/>
+            <stop offset="1" stop-color="#ff7168" stop-opacity=".48"/>
+          </linearGradient>
+        </defs>
+        <g class="echo-forming"><path class="echo-trace" d="M0 68H62L66 66 69 74 73 54 76 92 79 41 82 85 85 60 89 72 93 68H106L110 67 113 71 116 62 119 75 122 67 128 68H138L141 58 144 80 147 43 150 96 153 21 156 113 159 50 162 79 165 65 170 68H179L182 58 184 84 187 30 189 105 192 3 195 120 198 48 200 88 203 60 206 71 211 68H217L220 53 223 91 225 39 228 104 231 56 234 74 238 65 242 68L246 62 249 76 252 44 255 102 258 15 261 128 264 36 267 93 270 52 273 76 276 62 280 68H288L291 56 294 86 297 38 300 94 303 57 306 75 309 64 313 71 317 67 322 68H335L339 61 342 82 346 39 349 105 352 53 356 76 360 64 365 68H440" fill="none" stroke="#ff7168" stroke-width="1.2" opacity=".94" style="filter: drop-shadow(0 0 1.4px rgba(255, 60, 48, .8))" stroke-linejoin="round"/></g>
+      </svg>
+    </button>
+  </template>
   <script>
     const svgNS = 'http://www.w3.org/2000/svg';
     const rows = [
@@ -1132,13 +1131,29 @@
       leads.forEach((path,i)=>path.setAttribute('d',originalPaths[i]));
       device.classList.remove('power-off');
     }
-    const echoTrace = document.querySelector('#echo-wave').content.querySelector('path');
-    echoTrace.classList.add('echo-trace');
-    echoTrace.parentElement.classList.add('echo-forming');
-    const signal = echoTrace.cloneNode(true);
-    signal.classList.replace('echo-trace','echo-signal');
-    echoTrace.after(signal);
+    const echoMotion = matchMedia('(prefers-reduced-motion: no-preference)');
+    let echoFrame;
+    function startEchoLight() {
+      cancelAnimationFrame(echoFrame);
+      const gradient = document.getElementById('echo-highlight');
+      if (!gradient || !echoMotion.matches) return;
+      const width = gradient.ownerSVGElement.viewBox.baseVal.width;
+      const start = performance.now();
+      function paintEcho(now) {
+        if (!gradient.isConnected) return;
+        const phase = Math.max(0, now - start) / (4000 / 3) % 1;
+        gradient.setAttribute('gradientTransform', `translate(${phase * width})`);
+        echoFrame = requestAnimationFrame(paintEcho);
+      }
+      echoFrame = requestAnimationFrame(paintEcho);
+    }
+    echoMotion.addEventListener('change', startEchoLight);
 
+    function attachEchoWave(line, wave) {
+      line.classList.add('has-echo-wave');
+      line.append(wave);
+      startEchoLight();
+    }
     function revealWave() {
       const line = document.querySelector('#rescue-call');
       document.querySelector('#encore-device').classList.add('solved');
@@ -1146,7 +1161,7 @@
       controls.forEach(c=>c.enable(false));
       const button = document.querySelector('#echo-wave').content.firstElementChild.cloneNode(true);
       button.onclick = onWave;
-      line.append(button);
+      attachEchoWave(line, button);
     }
     function mountEncore(recall) {
       onWave = recall;
@@ -1273,7 +1288,7 @@
       function markRecalledLine(line) {
         line.classList.add('recalled-call');
         const svg = document.querySelector('#echo-wave').content.querySelector('svg').cloneNode(true);
-        line.append(svg);
+        attachEchoWave(line, svg);
       }
       function recall(event) {
         event.stopPropagation();
