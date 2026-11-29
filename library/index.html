@@ -68,7 +68,10 @@
     .author-revealed #transcript p:not(.monitor, .ending-title ~ p)::before { content:"Toddy："; }
     .concert-ending main { min-height:30svh; }
     .concert-ending main .device { display:none; }
-    #encore-device { padding-top:min(13.8vw,10.2svh,102px); width:100vw; margin:50svh 0 0 calc(50% - 50vw); overflow:clip; display:grid; place-items:center; }
+    #encore-device {
+      --wire-clearance:min(13.8vw,10.2svh,102px);
+      padding-top:var(--wire-clearance); width:100vw;
+      margin:calc((100svh - var(--wire-clearance)) / 3) 0 0 calc(50% - 50vw); overflow:clip; display:grid; place-items:center; }
     #encore-device #wiring { mask:url(#encore-wire-fade); }
     #concert-actions { margin-bottom:8em; }
     #concert-actions:has(+ p) { margin-bottom:2em; }
@@ -529,7 +532,8 @@
     ];
     const choiceRow = beforeChoice.length;
     const authorLines = [
-      "你做出了与第一次相反的选择，这使得朋友们获救了。",
+      "你做出了与第一次相反的选择。",
+      "朋友们获救了。",
       "……",
       "……",
       "可惜的是，这是你做出的选择，却不是陶笛做出的选择。",
@@ -552,25 +556,30 @@
       "可陶笛怎么会知道这些？",
       "不管你是怎么回到这一刻的，对陶笛来说，这都是他第一次做这个选择，也是唯一一次。",
       "我始终没能想出一个说得通的理由，让他在得知结果之前就改变决定。",
-      "所以，很遗憾，你想要替陶笛做出另一个选择，但在你一路陪他走到这里的这个故事里，陶笛还是给出了原来的回答，没能救回他的朋友。",
+      "所以，很遗憾，你想要替陶笛做出另一个选择，但在这个故事里，陶笛还是给出了原来的回答，没能救回他的朋友。",
       "谢谢你愿意回来，再替他选一次。",
       "至于你刚才选的那条路，我也给它写了一个结尾。接下来你看到的，可以理解为另一个假想的世界。",
       "在那里，我们暂且放下这个没能解开的因果问题，看看好结局是什么样的。"
     ];
-    const powerOffLine = "你把音量推到头，还是没听见后半句。仪器熄灭了。";
+    const authorRevealRow = 6;
+    const powerOffLine = "仪器熄灭了。";
     const dialogue = beforeChoice.concat([
       "监听器：“……”",
       "你听不清他们说的话，仪器上的灯开始闪烁，持续了一段时间。",
       "监听器：“……到头了。门推不开！过来搭把手！”",
       "你问：“能退回去吗？你们刚才走的那段——”",
-      "监听器：“什么？……回不去，后面全是烟！”",
+      "监听器：“什么？……回不去，后面全是烟……”",
       "你听见她叫了两次你的名字，你一直在回应，她还是又叫了一次。",
-      "监听器：“陶笛，我现在发你手机上……未来的你就能指另一条路了，对吧？”",
+      "监听器：“陶笛，我现在发你手机上……未来的你就能指另一条路了……对吧？”",
       "你按紧通话键，但一时间不知道说什么，你想起了三年前她发来的那三个字。",
       "原来你完全理解错了，而后果是致命的。",
-      "监听器：“她晕过去了！快来，我扶不住她！”",
+      "监听器：“她晕过去了！快来，我扶不住她……”",
       "你喊着他们的名字。",
-      "监听器：“我来。你托着点，别让她——”",
+      "监听器：“我来。你托着点，别让她……”",
+      "监听器：“……”",
+      "监听器：“……”",
+      "……",
+      "……",
       powerOffLine,
       "你又喊了一声，但监听器再也没了动静。",
       "你现在知道了，你失败了，或者说，你早就失败了。",
@@ -979,7 +988,7 @@
       if (document.querySelector('#encore-device')) {
         encore = {connected:connected.slice(),dials:controls.map(c=>c.value()),running,solved:Boolean(encore?.solved)};
       }
-      const state = {encore, endingRow, endingLetters, authorRevealed:document.body.classList.contains('author-revealed'), connected, firstRoute, replaying, freshForum, rewindStep, dialogueVersion:12, ended:!ending.hidden || !smsView.hidden, smsOpened:!smsView.hidden, smsDue, sent, replyDue, draftLength, newsDue, dials:controls.map(control => control.value()), running,
+      const state = {encore, endingRow, endingLetters, authorRevealed:document.body.classList.contains('author-revealed'), connected, firstRoute, replaying, freshForum, rewindStep, dialogueVersion:14, ended:!ending.hidden || !smsView.hidden, smsOpened:!smsView.hidden, smsDue, sent, replyDue, draftLength, newsDue, dials:controls.map(control => control.value()), running,
         talking:testStory.disabled, due:revealAt, row:transcript.children.length-1,
         letters:transcript.lastElementChild?.textContent.length || 0};
       try { localStorage.setItem(progressKey, JSON.stringify(state)); } catch {}
@@ -998,12 +1007,20 @@
           endingLetters = Math.max(0,Number(state.endingLetters)||0);
           if ((state.dialogueVersion || 0) < 7) {
             if (endingRow > 2) endingRow++;
-            else if (endingRow === 2 && endingLetters > authorLines[4].length) {
+            else if (endingRow === 2 && endingLetters > authorLines[5].length) {
               endingRow = 3;
-              endingLetters -= authorLines[4].length + 1;
+              endingLetters -= authorLines[5].length + 1;
             }
           }
           if ((state.dialogueVersion || 0) < 8 && endingRow >= 1) endingRow += 2;
+          // The first ending subtitle used to include the rescue message on the same row.
+          if ((state.dialogueVersion || 0) < 13) {
+            if (endingRow > 0) endingRow++;
+            else if (endingLetters > authorLines[0].length) {
+              endingRow = 1;
+              endingLetters -= authorLines[0].length + 1;
+            }
+          }
           if ((state.dialogueVersion || 0) < 10 && endingRow > authorLines.length + 1) {
             endingRow = Math.max(authorLines.length + 1, endingRow - 2);
           }
@@ -1048,6 +1065,12 @@
         if (current && state.dialogueVersion < 9 && row >= choiceRow + 6) {
           if (row === choiceRow + 6) state.letters += '你听见她叫了两次你的名字，'.length;
           row--;
+        }
+        if (current && state.dialogueVersion < 14 && row >= powerOffRow - 4) {
+          row += 4;
+          if (row === powerOffRow) {
+            state.letters = Math.max(1, state.letters - '你把音量推到头，还是没听见后半句。'.length);
+          }
         }
         startDialogue(current ? row : firstRoute ? choiceRow : state.row === 1 ? choiceRow-1 : -1, current ? state.letters : !firstRoute && state.row === 1 ? beforeChoice.at(-1).length : 1, state.due);
         if (state.ended) {
@@ -1226,7 +1249,7 @@
         line.classList.toggle('monitor', row >= reunionRow || script[row] === '……' || /^(监听器|陶笛)：/.test(script[row]) || (row >= concert+1 && row <= afterword));
         return line;
       }
-      document.body.classList.toggle('author-revealed', endingRow > 5 || (endingRow === 5 && document.body.classList.contains('author-revealed')));
+      document.body.classList.toggle('author-revealed', endingRow > authorRevealRow || (endingRow === authorRevealRow && document.body.classList.contains('author-revealed')));
       function addActions(line, finalEnding = false) {
         const actions = document.querySelector('#concert-actions');
         const invitation = document.querySelector('#concert-invitation').content.firstElementChild.cloneNode(true);
@@ -1327,7 +1350,7 @@
               endingLetters = 0;
               typeLine();
             } : null;
-            if (endingRow === 5 && !document.body.classList.contains('author-revealed')) {
+            if (endingRow === authorRevealRow && !document.body.classList.contains('author-revealed')) {
               const advance = nextLine;
               nextLine = () => {
                 document.body.classList.add('author-revealed');
