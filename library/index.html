@@ -65,12 +65,13 @@
     #subtitles { position: relative; z-index: 1; width: min(80vw, 34em); margin: auto; padding: 0 0 52vh;
       color: #fff; font: clamp(17px, 2vw, 23px)/1.35 "Songti SC", SimSun, serif;
       text-shadow: 0 1px 5px #000, 0 0 12px #000; overflow-wrap: anywhere; }
-    .author-revealed #transcript p:not(.monitor)::before { content:"Toddy："; }
+    .author-revealed #transcript p:not(.monitor, .ending-title ~ p)::before { content:"Toddy："; }
     .concert-ending main { min-height:30svh; }
     .concert-ending main .device { display:none; }
     #encore-device { padding-top:min(13.8vw,10.2svh,102px); width:100vw; margin:50svh 0 0 calc(50% - 50vw); overflow:clip; display:grid; place-items:center; }
     #encore-device #wiring { mask:url(#encore-wire-fade); }
     #concert-actions { margin-bottom:8em; }
+    #concert-actions:has(+ p) { margin-bottom:2em; }
     #subtitles .ending-title ~ p:has(+ p, + #concert-actions) { margin-bottom:1lh; }
     #concert-actions { position:relative; text-align:center; }
     #share-status { position:absolute; top:100%; inset-inline:0; margin-top:.4em; font-size:.85em; }
@@ -80,6 +81,7 @@
     .ending-photo { margin:0 auto 1.5em; text-align:center; }
     .ending-photo img { display:block; width:min(260px,58vw); height:auto; margin:0 auto .45em; }
     .ending-title { text-align:center; font-size:clamp(2.7rem,7vw,6rem); line-height:1.12; margin:clamp(5rem,12svh,9rem) 0 .35em; }
+    .ending-result { text-align:center; }
     #tip-dialog { padding:0; border:0; background:#191919; }
     #tip-dialog::backdrop { background:#000b; }
     #tip-dialog img { display:block; width:min(86vw,78svh,560px); height:auto; }
@@ -195,9 +197,8 @@
     .conversation-head:focus { outline:none; }
     .conversation-head strong,.conversation-head small { display:block; }
     .conversation-head strong { font-size:4.7cqw; }
-    .conversation-head small,.received time { font-size:3.2cqw; color:#747480; }
+    .conversation-head small { font-size:3.2cqw; color:#747480; }
     .received { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:4cqw; }
-    .received time { display:block; text-align:center; margin-bottom:4cqw; }
     .received p { width:fit-content; max-width:78%; margin:2cqw 0; padding:2cqw 3.5cqw; border-radius:4.6cqw 4.6cqw 4.6cqw 1cqw; background:#e1e1e8; font-size:4.5cqw; line-height:1.4; }
     .receipt { display:block; text-align:right; color:#75757c; font-size:3.2cqw; }
     .received .outgoing { margin-left:auto; border-radius:4.6cqw 4.6cqw 1cqw 4.6cqw; background:#268b41; color:white; }
@@ -211,8 +212,7 @@
     #draft { flex:1; }
     #draft:empty::before { content:"短信"; color:#9999a3; }
     #send-sms { border:0; padding:0; border-radius:50%; width:7.3cqw; height:7.3cqw; background:#268b41; color:white; cursor:pointer; display:grid; place-items:center; }
-    body.rewind #send-sms { background:#d8d8de; color:#94949c; cursor:default; }
-    body.rewind #forum-news, body.rewind .typing span { animation:none; }
+    body.rewind #forum-news { animation:none; }
     body.rewind #sms-view::after { display:none; }
     body:has(#routes:not([hidden])) #skip-choice, body:has(#ending:not([hidden])) #skip-choice,
     body:has(#test-story:disabled):has(#routes button[aria-pressed="true"]) #skip-choice,
@@ -222,7 +222,7 @@
     #send-sms:disabled { background:#d5d5dc; cursor:default; }
     #forum-news { position:absolute; z-index:2; top:10cqw; inset-inline:2.5cqw; display:grid; grid-template-columns:9cqw 1fr auto; align-items:center; gap:0 2.4cqw; padding:3cqw; background:#fafaf9f5; border-radius:4cqw; box-shadow:0 1cqw 4cqw #16182133; color:#161619; text-decoration:none; font-size:3.6cqw; animation:news-arrives .35s ease-out; }
     #forum-news[hidden] { display:none; }
-    #forum-news b { grid-row:span 2; display:grid; place-items:center; height:9cqw; background:#b73731; color:white; border-radius:2cqw; font-size:5cqw; }
+    #forum-news svg { grid-row:span 2; width:100%; height:auto; }
     #forum-news small { color:#646469; }
     #forum-news span { grid-column:2/-1; }
     @keyframes news-arrives { from { opacity:0; transform:translateY(-65%); } }
@@ -369,7 +369,7 @@
     <button id="continue-prompt" hidden>点击屏幕以继续</button>
     <div class="arg-fiction-notice">虚构内容 · 互动作品</div>
   </main>
-    <footer class="test-footer"><button type="button" class="test-reset" id="reset">重制（仅供测试）</button> <button type="button" class="test-reset" id="test-story">进入剧情（仅供测试）</button> <button type="button" class="test-reset" id="skip-choice">跳到二选一（仅供测试）</button> <button type="button" class="test-reset" id="skip-second-choice">跳到第二次二选一（仅供测试）</button> <button type="button" class="test-reset" id="test-concert">重看好结局开头</button> <button type="button" class="test-reset" id="test-encore">测试后记密码</button> <button type="button" class="test-reset" id="test-recall">重看声波回响</button></footer>
+    <footer class="test-footer"><button type="button" class="test-reset" id="reset">重制（仅供测试）</button> <button type="button" class="test-reset" id="test-story">进入剧情（仅供测试）</button> <button type="button" class="test-reset" id="skip-choice">跳到二选一（仅供测试）</button> <button type="button" class="test-reset" id="skip-phone">跳到手机页面（仅供测试）</button> <button type="button" class="test-reset" id="skip-second-choice">跳到第二次二选一（仅供测试）</button> <button type="button" class="test-reset" id="test-concert">重看好结局开头</button> <button type="button" class="test-reset" id="test-encore">测试后记密码</button> <button type="button" class="test-reset" id="test-recall">重看声波回响</button> <button type="button" class="test-reset" id="test-final">直达真真结局（仅供测试）</button></footer>
 
   <section id="subtitles" aria-label="对讲字幕" hidden>
     <div id="transcript"></div>
@@ -388,14 +388,25 @@
     <div class="statusbar" aria-hidden="true"><time id="phone-time"></time><i class="camera"></i>
       <svg viewBox="0 0 50 14" fill="currentColor"><path d="M1 10h3v3H1zm5-3h3v6H6zm5-3h3v9h-3zm5-3h3v12h-3z"/><rect x="25" y="2" width="21" height="10" rx="3" fill="none" stroke="currentColor"/><rect x="27" y="4" width="14" height="6" rx="1"/><path d="M48 5h1v4h-1z"/></svg>
     </div>
-    <a id="forum-news" href="../huoyuan/t/1847/" hidden><b aria-hidden="true">火</b><strong>火缘社区</strong><small>现在</small><span>最新帖子 · 刚才北区图书馆楼下怎么了？</span></a>
+    <a id="forum-news" href="../huoyuan/t/1847/" hidden><svg aria-hidden="true" viewBox="0 0 44 42" fill="none" stroke="#e03131" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 3.5c-10.2 0-18 6.9-18 15.6 0 5 2.6 9.3 6.6 12.1-.2 2.3-1 4.3-2.1 6 2.9-.2 5.6-1.5 7.7-3.3 1.8.5 3.8.8 5.8.8 10.2 0 18-6.9 18-15.6S32.2 3.5 22 3.5z" stroke-width="2.2" pathLength="100" stroke-dasharray="86 6 100"/>
+        <path d="M22 10.5c.8 3.4 5.6 5.6 5.6 10.3a5.6 5.6 0 0 1-11.2 0c0-2.6 1.3-4.2 2.9-5.6.3 1.6.9 2.5 1.9 3.1-.4-2.8-.1-5.3.8-7.8z" stroke-width="1.9"/>
+      </svg><strong>火缘社区</strong><small>现在</small><span>最新帖子</span></a>
     <header class="conversation-head" tabindex="-1"><strong>陌生号码</strong><small>短信</small></header>
-    <div class="received"><time id="message-time"></time><div id="messages" role="log"></div></div>
+    <div class="received"><div id="messages" role="log"></div></div>
     <div class="composer"><span class="plus" aria-hidden="true">＋</span><div class="draft-field"><span id="draft" aria-label="回复草稿"></span><button type="button" id="send-sms" aria-label="发送短信" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button></div></div>
     <span class="gesture" aria-hidden="true"></span>
   </div></div></section>
+  <template id="final-concert">
+    <p>你帮助陶笛改变了过去。他原来的那个世界还在吗？我不知道。至少在最后，他听到了朋友们获救的消息，应该能放心了吧。</p>
+    <p>原本只是假想的结局成真了，第二天的演出如期举行，留下了几段录像。</p>
+    <p>演出录像（链接待补充）</p>
+  </template>
+  <template id="concert-invitation">
+    <p><span>另外，这是一份与游戏剧情完全无关的真实演出邀请，</span>感兴趣的话，欢迎来看：公众号链接待补充</p>
+  </template>
   <div id="concert-actions" hidden>
-    <figure class="ending-photo"><img src="../assets/结局通关小图.jpg" alt="通关纪念图"><figcaption>游戏结束，恭喜通关</figcaption></figure>
+    <figure class="ending-photo"><img src="../assets/结局通关小图.jpg" alt="通关纪念图"><figcaption>游戏结束，感谢游玩</figcaption></figure>
     <button type="button" id="share-game">分享作品</button> <button type="button" id="tip-author">打赏作者</button>
     <span id="share-status" role="status"></span>
   </div>
@@ -524,17 +535,17 @@
       "可惜的是，这是你做出的选择，却不是陶笛做出的选择。",
       "你知道陶笛是谁，他是你一直在扮演的游戏主角。",
       "你可能好奇我是谁，我是Toddy，这个游戏的作者。",
-      "至于我为什么要在这个时候突兀地出现，是因为我觉得，我得亲自向你说声抱歉。",
+      "我需要亲自向你说声抱歉。",
       "我没能想出一个既能让陶笛救回朋友、又能让前后因果说得通的结局。",
-      "作为歉意，我会把我设计结局的思路，一五一十地说给你听。",
-      "其实从设计图书馆这一幕的时候就开始出现问题了，当监听器里的朋友问陶笛应该怎么走时，他原本能说的话有很多。他可以给朋友们提点别的建议，也可能犹豫太久，什么都没来得及说。是我为了把这段经历做成游戏，才把它写成了向左或向右的二选一。",
-      "并且，无论你第一次怎么选，朋友们都没能逃出来，因为陶笛在走进图书馆之前，就已经带着那条短信生活了三年，如果他第一次就把路指对了，那条短信从哪里来呢？",
-      "但短信暗示了另一条路通往一个好结局，于是我想到一种可能，让你在经历失败结局、弄清短信的真正含义后，重新回到二选一的那一刻，只要换一个选项就能通关。",
-      "那你是怎么回到这一刻的呢？",
-      "若真的要给故事选择一个严格的设定，需要很多额外的解释，而你也不一定会买单，即便接受，这类冗长的设定也大概率不是你想要看的。毕竟这只是一个充斥科幻灵异的网页游戏，只要故事没有明显的逻辑问题就行了。",
-      "所以，我就借网页上的一些设计，把这件事糊弄了过去。我姑且把这个小花招叫作“推理游戏的叙述性诡计”。从你这边看，这一切都很连贯，毕竟每一步都是你自己点过来的。可从故事里看，中间其实缺了一段，一段对这一切的解释，而我故意没写。",
-      "究竟是时间倒流了，还是你来到了另一个平行世界，又或者只是同一段故事重新上演了一遍又一遍，都由你自己去理解；同样，究竟是我想不出合适的解释，还是我故意留白，甚至只是我懒得写了，都留你自己去想象。",
-      "毕竟这是个游戏，哪怕你什么都没多想，只当是重新读了个档，这一幕也能顺理成章地继续下去。因为当那两个选项一出现，你大概就会想，既然刚才那条路走不通，这次该试试另一条了。",
+      "作为歉意，我会把我设计结局的思路说给你听。",
+      "其实从设计图书馆这一幕的时候就开始出现问题了。",
+      "当监听器里的朋友问陶笛应该怎么走时，他原本能说的话有很多。",
+      "他可以给朋友们提点别的建议，也可能犹豫太久，什么都没来得及说。",
+      "是我为了把这段经历做成游戏，才把它写成了向左或向右的二选一。",
+      "并且，无论你第一次怎么选，朋友们都没能逃出来。",
+      "因为陶笛在走进图书馆之前，就已经带着那条短信生活了三年，如果他第一次就把路指对了，那条短信从哪里来呢？",
+      "但短信暗示了另一条路通往一个好结局，于是我想到一种可能。",
+      "在你经历失败结局、弄清短信的真正含义后，重新回到二选一的那一刻，只要换一个选项就能通关。",
       "但写到这里，我才遇到了真正的问题。",
       "我发现，我——作者——能引导的只有你——玩家——的选择。",
       "你是玩家，你记得上一次选了哪条路，也知道后来发生了什么。",
@@ -553,8 +564,7 @@
       "监听器：“……到头了。门推不开！过来搭把手！”",
       "你问：“能退回去吗？你们刚才走的那段——”",
       "监听器：“什么？……回不去，后面全是烟！”",
-      "你听见她叫了两次你的名字。",
-      "你一直在回应，她还是又叫了一次。",
+      "你听见她叫了两次你的名字，你一直在回应，她还是又叫了一次。",
       "监听器：“陶笛，我现在发你手机上……未来的你就能指另一条路了，对吧？”",
       "你按紧通话键，但一时间不知道说什么，你想起了三年前她发来的那三个字。",
       "原来你完全理解错了，而后果是致命的。",
@@ -586,7 +596,7 @@
     }
     const incoming = [
       "我一直在暗中监视你。我知道你看了实验日志，要求中止的实验员是我，那场火也是我造成的。当年我知道他们要继续实验，就想趁搬迁把所有东西一起毁掉。我以为地下没人，对不起，你的三个朋友是我害死的。事故之后，回声耦合器下落不明，实验室也在追查，我知道我的任务还没结束。我早就打算好，等我毁掉它，就把当年的事告诉你。实验室的人这三年也一直在找我，今天你一启动它，他们就会知道它还在，马上也会找到我。",
-      "你醒了啊。我本来打算直接去你们的排练房把它拿走，但门一直锁着，想着过两天再找机会，不过你先拿到了。看到你带着它前往图书馆，我想知道你会做什么。当你们真的开始通话后，我才想到，也许他们三个能因为你活下来。我当初就是怕有人用回声耦合器改变过去，才想毁掉它。可刚刚，我确实盼着你能救他们，也盼着自己做过的事还有挽回的余地。可惜，最后什么都没变。",
+      "你醒了啊。我本来打算直接去你们的排练房把它拿走，但门一直锁着，想着过两天再找机会，不过你先拿到了。我一路跟踪你来到图书馆，当你们真的开始通话后，我才想到，也许他们三个能因为你活下来。我当初就是怕有人用回声耦合器改变过去，才想毁掉它。可刚刚，我确实盼着你能救他们，也盼着自己做过的事还有挽回的余地。可惜，最后什么都没变。",
       "我不知道你在说什么。听着，我真的很抱歉。现在我的任务完成了，终于不用再躲了，就当是谢罪吧。"
     ];
     const replies = [
@@ -632,11 +642,11 @@
       }
       draft.textContent = '';
       sendSms.disabled = true;
-      if (replyDue) {
+      if (replyDue && rewindStep === null) {
         const dots = bubble('', 'typing');
         dots.setAttribute('aria-label','对方正在输入');
         dots.innerHTML = '<span>●</span><span>●</span><span>●</span>';
-        if (rewindStep === null) chatTimer = setTimeout(() => { replyDue = 0; renderChat(); saveProgress(); }, Math.max(0, replyDue - Date.now()));
+        chatTimer = setTimeout(() => { replyDue = 0; renderChat(); saveProgress(); }, Math.max(0, replyDue - Date.now()));
       } else if (rewindStep === null && sent < 3) {
         chatTimer = setTimeout(typeDraft, sent === 0 && !draftLength ? 2300 : 350);
       }
@@ -670,7 +680,6 @@
       forumNews.href = replaying || freshForum ? '../huoyuan/t/1847/#replay' : '../huoyuan/t/1847/';
       const clock = new Intl.DateTimeFormat('zh-CN', {hour:'2-digit', minute:'2-digit', hourCycle:'h23'});
       document.querySelector('#phone-time').textContent = clock.format(Date.now());
-      document.querySelector('#message-time').textContent = clock.format(smsDue || Date.now());
       smsView.hidden = false;
       document.body.classList.add('reading-sms');
       renderChat();
@@ -703,6 +712,8 @@
           controls.forEach((control,i) => control.set(i < code.length ? code[i] : Number(talkCode[i - code.length])));
           setRunning(true);
           startDialogue(choiceRow, 1);
+          cancelAnimationFrame(scrollFrame);
+          window.scrollTo({top:scrollTarget, behavior:'instant'});
         } else {
           rewindStep = 13;
           renderRewind();
@@ -927,6 +938,20 @@
       code.forEach((digit, i) => controls[i].adjust(digit));
       Array.from(talkCode, Number).forEach((digit, i) => controls[i + 9].adjust(digit));
     });
+    document.querySelector('#skip-phone').onclick = () => {
+      const originalRoute = firstRoute || 'left';
+      resetDevice();
+      firstRoute = originalRoute;
+      connectAll();
+      controls.forEach((control,i) => control.set(i < code.length ? code[i] : Number(talkCode[i - code.length])));
+      setRunning(true);
+      startDialogue(dialogue.length - 1, dialogue.at(-1).length);
+      clearTimeout(subtitleTimer);
+      cancelAnimationFrame(scrollFrame);
+      smsDue = Date.now();
+      openSms();
+      saveProgress();
+    };
     document.querySelector('#skip-second-choice').onclick = () => {
       const originalRoute = firstRoute || 'left';
       resetDevice();
@@ -954,7 +979,7 @@
       if (document.querySelector('#encore-device')) {
         encore = {connected:connected.slice(),dials:controls.map(c=>c.value()),running,solved:Boolean(encore?.solved)};
       }
-      const state = {encore, endingRow, endingLetters, authorRevealed:document.body.classList.contains('author-revealed'), connected, firstRoute, replaying, freshForum, rewindStep, dialogueVersion:8, ended:!ending.hidden || !smsView.hidden, smsOpened:!smsView.hidden, smsDue, sent, replyDue, draftLength, newsDue, dials:controls.map(control => control.value()), running,
+      const state = {encore, endingRow, endingLetters, authorRevealed:document.body.classList.contains('author-revealed'), connected, firstRoute, replaying, freshForum, rewindStep, dialogueVersion:12, ended:!ending.hidden || !smsView.hidden, smsOpened:!smsView.hidden, smsDue, sent, replyDue, draftLength, newsDue, dials:controls.map(control => control.value()), running,
         talking:testStory.disabled, due:revealAt, row:transcript.children.length-1,
         letters:transcript.lastElementChild?.textContent.length || 0};
       try { localStorage.setItem(progressKey, JSON.stringify(state)); } catch {}
@@ -979,6 +1004,12 @@
             }
           }
           if ((state.dialogueVersion || 0) < 8 && endingRow >= 1) endingRow += 2;
+          if ((state.dialogueVersion || 0) < 10 && endingRow > authorLines.length + 1) {
+            endingRow = Math.max(authorLines.length + 1, endingRow - 2);
+          }
+          // Before the reunion moved into the dialogue, this row showed the completed ending.
+          if ((state.dialogueVersion || 0) < 11 && endingRow === afterwordRow + 12) endingRow = Infinity;
+          if ((state.dialogueVersion || 0) < 12 && endingRow >= afterwordRow + 6) endingRow++;
         }
         firstRoute = ['left','right'].includes(state?.firstRoute) ? state.firstRoute : null;
         smsDue = state?.smsDue || Date.now();
@@ -1014,6 +1045,10 @@
           row += after === 0 ? 2 : after <= 3 ? 1 : 2;
         }
         if (current && state.dialogueVersion < 6 && row >= choiceRow + 3) row++;
+        if (current && state.dialogueVersion < 9 && row >= choiceRow + 6) {
+          if (row === choiceRow + 6) state.letters += '你听见她叫了两次你的名字，'.length;
+          row--;
+        }
         startDialogue(current ? row : firstRoute ? choiceRow : state.row === 1 ? choiceRow-1 : -1, current ? state.letters : !firstRoute && state.row === 1 ? beforeChoice.at(-1).length : 1, state.due);
         if (state.ended) {
           clearTimeout(subtitleTimer);
@@ -1105,7 +1140,8 @@
       if (encore?.solved) revealWave();
       encore ||= {};
     }
-    const afterwordRow = authorLines.length + 4;
+    const afterwordRow = authorLines.length + 2;
+    const reunionRow = afterwordRow + 13;
     function restartEndingAt(row) {
       const originalRoute = firstRoute || 'left';
       resetDevice();
@@ -1123,6 +1159,10 @@
     document.querySelector('#test-concert').onclick = () => restartEndingAt(authorLines.length);
     document.querySelector('#test-encore').onclick = () => restartEndingAt(afterwordRow);
     document.querySelector('#test-recall').onclick = () => restartEndingAt(afterwordRow+1);
+    document.querySelector('#test-final').onclick = () => {
+      restartEndingAt(Infinity);
+      transcript.querySelector('.ending-result').scrollIntoView({block:'center',behavior:'instant'});
+    };
     function startSafeEnding() {
       const way = firstRoute === 'left' ? '右边的通道' : '左边的楼梯';
       const rescue = '监听器：“……听得到吗……我们逃出来了……从'+way+'走了几步就看到出口了……看到消防车了……刚才还是挺危……幸亏……你……喂，听得到吗……”';
@@ -1130,22 +1170,27 @@
       const afterword = afterwordRow;
       const returnRow = afterword + 1;
       const script = [...authorLines, rescue,
-        'Toddy：你救出了陶笛的朋友们，恭喜达成好结局，在这个时间线里，消防员根据朋友们的指引很快就扑灭了火情，尽管还是隐瞒了爆炸的事，以建筑材料自燃结案，不过大家都只当是一个小小的火灾。这甚至没影响第二天的演出，以下是这场演出的一些录像',
-        '演出录像（链接待补充）',
-        'Toddy：另外，这是一份与游戏剧情完全无关的真实演出邀请，感兴趣的话，欢迎来看：公众号链接待补充',
+        '在这个时间线里，消防员根据朋友们的指引很快就扑灭了火情，尽管还是隐瞒了爆炸的事，以建筑材料自燃结案，不过大家都只当是一个小小的火灾，这甚至没影响第二天的演出。',
         '后记：\n火灾过后，三个朋友曾向人说起，是未来的陶笛通过耳机为他们指了路。始终无人相信，他们便渐渐不再提起。\n\n项目负责人 ASR160008 得知此事后，在会上谈起了三人的经历。大家担心，这条线索会让人重新追查火灾，发现实验室与事故的关联。并且，实验器材已在火中尽数损毁，实验室最终决定解散专项组。\n\n实验员 ASR190042 仍相信自己当初的决定是对的。他回到了家乡，此后再无人追查他的下落。\n\n那台回声耦合器依旧划给了乐队联盟。社团成员不清楚它的来历，也没有察觉其中的危险，只当它是演出用的调音设备，便把它和报告厅的器材放在了一起。从那以后，它一直留在北区图书馆地下一层的储藏室里，被遗忘在角落。',
         rescue,
-        '陶笛：“你们已经出来了？”',
-        '监听器：“没有啊，我们还在岔口。”',
-        '你居然这样使用了回声耦合器？',
-        '陶笛：“等等，我明白了，我刚才听到的是……你们往'+way+'走，马上就能出去了，快！”',
-        '这倒是一种解法。',
-        '监听器：“我看到出口了！快走！”',
-        '陶笛：“……太……好了……”',
+        '陶笛：“等等，你们已经出来了？”',
+        '监听器：“没有啊，我们还没动，快说往哪里走！”',
+        '你做了什么？',
+        '陶笛：“那我刚才听到的是……我明白了，你们往'+way+'走，马上就能出去了。”',
+        '监听器：“……”',
+        '监听器：“我看到出口了……门开着！快走！”',
+        '原来如此，这倒是可以……',
+        '陶笛：“……太好了……”',
         rescue,
         '陶笛：“……”',
         '陶笛：“……”',
-        '你居然真的让陶笛救出了他的朋友。不过陶笛大概已经听不到了，他的世界会发生什么谁也不知道了。不过他最后听到的是朋友逃出来的消息，应该很欣慰吧。'
+        '……',
+        '……',
+        '陶笛：“里面着火了？”',
+        '三个人面面相觑，过了一会才问：“你刚从寝室过来？”',
+        '陶笛：“是啊。”',
+        '他觉得他们看他的眼神有点奇怪。',
+        '陶笛救回了他的朋友们'
       ];
       endingRow = Math.min(endingRow, script.length-1);
       function appendLine(row) {
@@ -1153,7 +1198,9 @@
           const title = transcript.appendChild(document.createElement('h2'));
           title.className = 'ending-title';
           title.textContent = '结局';
-
+          const result = transcript.appendChild(document.createElement('p'));
+          result.className = 'ending-result';
+          result.textContent = '你救回了他的朋友们';
         }
         if (row === authorLines.length) {
           document.body.classList.add('concert-ending');
@@ -1176,13 +1223,16 @@
         }
         const line = transcript.appendChild(document.createElement('p'));
         if (row === concert) line.id = 'rescue-call';
-        line.classList.toggle('monitor', script[row] === '……' || /^(监听器|陶笛)：/.test(script[row]) || (row >= concert+1 && row <= afterword));
+        line.classList.toggle('monitor', row >= reunionRow || script[row] === '……' || /^(监听器|陶笛)：/.test(script[row]) || (row >= concert+1 && row <= afterword));
         return line;
       }
       document.body.classList.toggle('author-revealed', endingRow > 5 || (endingRow === 5 && document.body.classList.contains('author-revealed')));
-      function addActions(line) {
+      function addActions(line, finalEnding = false) {
         const actions = document.querySelector('#concert-actions');
-        line.after(actions);
+        const invitation = document.querySelector('#concert-invitation').content.firstElementChild.cloneNode(true);
+        if (finalEnding) invitation.querySelector('span').textContent = '另外，再次向你推荐那场与游戏剧情完全无关的真实演出。';
+        actions.querySelector('figcaption').textContent = finalEnding ? '游戏完全结束，恭喜通关' : '游戏结束，感谢游玩';
+        line.after(invitation,actions);
         actions.hidden = false;
       }
       function writeEndingLine(line, row, text) {
@@ -1216,14 +1266,39 @@
         const line = appendLine(i);
         writeEndingLine(line,i,script[i]);
         if (i === returnRow) markRecalledLine(line);
-        if (i === concert+3 && endingRow < returnRow) addActions(line);
+        if (i === concert+1 && endingRow < returnRow) addActions(line);
+      }
+      function positionEndingTitle(title) {
+        const footerSpace = innerHeight - document.querySelector('.test-footer').getBoundingClientRect().top + 8;
+        title.style.marginBottom = (footerSpace + 12) + 'px';
+        const offset = innerHeight - footerSpace - title.getBoundingClientRect().bottom;
+        if (offset > 0) title.style.paddingTop = offset + 'px';
+        else window.scrollBy({top:-offset,behavior:'instant'});
       }
       function typeLine() {
+        if (endingRow === script.length - 1) {
+          cancelAnimationFrame(scrollFrame);
+          scrollTarget = undefined;
+          const title = document.createElement('h2');
+          title.className = 'ending-title';
+          title.textContent = '结局';
+          const result = document.createElement('p');
+          result.className = 'ending-result';
+          result.textContent = script[endingRow];
+          transcript.append(title,result);
+          transcript.append(document.querySelector('#final-concert').content.cloneNode(true));
+          addActions(transcript.lastElementChild,true);
+          nextLine = null;
+          endingLetters = result.textContent.length;
+          positionEndingTitle(title);
+          saveProgress();
+          return;
+        }
         if (endingRow > concert && endingRow <= afterword) {
           for (let row = endingRow; row <= afterword; row++) {
             const line = appendLine(row);
             writeEndingLine(line,row,script[row]);
-            if (row === concert+3) addActions(line);
+            if (row === concert+1) addActions(line);
           }
           endingRow = afterword;
           endingLetters = script[afterword].length;
@@ -1232,11 +1307,7 @@
           scrollTarget = undefined;
           mountEncore(recall);
           const title = transcript.querySelector('.ending-title');
-          const footerSpace = innerHeight - document.querySelector('.test-footer').getBoundingClientRect().top + 8;
-          title.style.marginBottom = (footerSpace + 12) + 'px';
-          const offset = innerHeight - footerSpace - title.getBoundingClientRect().bottom;
-          if (offset > 0) title.style.paddingTop = offset + 'px';
-          else window.scrollBy({top:-offset,behavior:'instant'});
+          positionEndingTitle(title);
           saveProgress();
           return;
         }
@@ -1278,7 +1349,7 @@
         type();
       }
       typeLine();
-      if (endingRow !== afterword) transcript.lastElementChild.scrollIntoView({block:'center',behavior:'instant'});
+      if (endingRow !== afterword && endingRow !== script.length-1) transcript.lastElementChild.scrollIntoView({block:'center',behavior:'instant'});
       cancelAnimationFrame(scrollFrame);
     }
     function rewindDialogue() {
@@ -1338,6 +1409,8 @@
     function renderRewind() {
       document.body.classList.add('rewind');
       if (rewindStep >= 11) { rewindDialogue(); return; }
+      // Skip the old unsent-draft frames, including when restoring a saved step.
+      if ([3, 6, 9].includes(rewindStep)) rewindStep++;
       forumNews.inert = true;
       sent = Math.max(0, 3 - Math.floor(rewindStep / 3));
       replyDue = sent < replies.length && rewindStep % 3 === 2 ? 1 : 0;
@@ -1346,7 +1419,6 @@
         document.querySelector('#phone-time').textContent = new Intl.DateTimeFormat('zh-CN', {hour:'2-digit', minute:'2-digit', hourCycle:'h23'}).format(newsDue);
       }
       forumNews.hidden = true;
-      if (rewindStep > 0 && rewindStep % 3 === 0) draft.textContent = replies[sent];
       sendSms.setAttribute('aria-label','刷新');
       sendSms.querySelector('path').setAttribute('d','M4 9a8 8 0 1 1 0 6M4 4v5h5');
       sendSms.querySelector('svg').setAttribute('stroke-width','1.8');

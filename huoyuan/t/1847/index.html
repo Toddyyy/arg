@@ -70,6 +70,14 @@
   .sidebar button.sb-item { width: 100%; text-align: left; text-decoration: none; }
   .sb-spacer { flex: 1; }
   .sb-clear { margin: 0 4px 6px; padding: 8px 10px; font-size: 13px; color: #908f90; border: 1px dashed #d6d6d6; border-radius: 6px; text-align: center; }
+  #reset-post {
+    position: fixed;
+    left: calc(8px + env(safe-area-inset-left, 0px));
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+    z-index: 2;
+    margin: 0;
+    background: #fff;
+  }
   .sb-clear:hover { color: #e03131; border-color: #e03131; }
   .toast { position: fixed; left: 50%; bottom: 40px; transform: translateX(-50%); background: #333; color: #fff; padding: 9px 18px; border-radius: 6px; font-size: 14px;
            opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 50; }
@@ -256,11 +264,9 @@
   .stream { width: 776px; }
     #concert-actions { margin-bottom:8em; }
     #concert-actions { position:relative; text-align:center; }
-    #concert-actions button + button { margin-left:.75em; }
-    #concert-actions button { display:inline-block; color:inherit; font:inherit; background:transparent; border:0; text-decoration:underline; cursor:pointer; }
-    #concert-actions button:disabled { color:inherit; opacity:1; cursor:default; }
     .completion-photo { margin:0 auto 1.5em; text-align:center; }
     .completion-photo img { display:block; width:min(260px,58vw); height:auto; margin:0 auto .45em; }
+  .ending-result { text-align:center; margin:0 0 1.5em; }
   .ending-title { text-align:center; font-family:"Songti SC", SimSun, serif; font-size:clamp(2.7rem,7vw,6rem); line-height:1.12; margin:0 0 2rem; }
   .post { display: flex; gap: 14px; border-top: 1px solid #e9e9e9; padding: 16px 0 10px; }
   .post .body { flex: 1; min-width: 0; }
@@ -541,7 +547,7 @@ a.trow {color:inherit;text-decoration:none}
   body.alien-script, body.alien-script *, body.alien-script .logo .name { font-family:EchoScript,sans-serif; }
   .ring-photo { --ring-zoom:1.5; position:relative; overflow:hidden; width:min(260px,58vw); margin:0 auto .45em; }
   .ring-photo img { width:100%; margin:0; transform:scale(var(--ring-zoom)); transform-origin:top left; }
-  .nose-ring-refresh { position:absolute; left:calc(27.4% * var(--ring-zoom)); top:calc(54.2% * var(--ring-zoom)); transform:translate(-50%,-50%); width:calc(7.4% * var(--ring-zoom)); height:calc(6.4% * var(--ring-zoom)); min-width:18px; min-height:16px; border:0; padding:0; background:transparent; cursor:pointer; }
+  .nose-ring-refresh { display:grid; place-items:center; color:#999; position:absolute; left:calc(27.4% * var(--ring-zoom)); top:calc(54.2% * var(--ring-zoom)); transform:translate(-50%,-50%); width:calc(7.4% * var(--ring-zoom)); height:calc(6.4% * var(--ring-zoom)); min-width:18px; min-height:16px; border:0; padding:0; background:transparent; cursor:pointer; }
 </style>
 </head>
 <body>
@@ -593,11 +599,12 @@ a.trow {color:inherit;text-decoration:none}
       <template id="forum-ending-template">
         <section id="forum-ending" hidden>
           <h2 class="ending-title">结局</h2>
+          <p class="ending-result">陶笛没能救回他的朋友们</p>
   <div id="concert-actions">
-    <figure class="completion-photo"><img src="../../../assets/结局通关小图.jpg" alt="通关纪念图"><figcaption>游戏结束，恭喜通关</figcaption></figure>
-    <button type="button" id="share-game" disabled>分享作品</button> <button type="button" id="tip-author" disabled>打赏作者</button>
+    <figure class="completion-photo"><img src="../../../assets/结局通关小图.jpg" alt="通关纪念图"><figcaption>感谢游玩</figcaption></figure>
   </div>
         </section>
+        <button type="button" class="sb-clear" id="reset-post">重制（仅供测试）</button>
       </template>
       <div class="timeline">
         <div class="tl-top" id="tlTop"></div>
@@ -634,6 +641,7 @@ a.trow {color:inherit;text-decoration:none}
       html: '<img class="post-img" style="width:320px;max-width:100%;height:auto" width="942" height="1244" data-frame="0" src="' +
         smsPhotos[0][0] + '" alt="短信：' + smsPhotos[0][1] + '">'}]
   };
+  const REFRESH_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9a8 8 0 1 1 0 6"/><path d="M4 4v5h5"/></svg>';
   const PRIVATE_LOCK = '<svg class="private-lock" role="img" aria-label="私密帖子" viewBox="0 0 24 24" width="20" height="20" style="color:#d74343;vertical-align:middle;margin-left:8px;flex-shrink:0"><path d="M7 10V7a5 5 0 0 1 10 0v3h1a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h1zm2 0h6V7a3 3 0 0 0-6 0v3z" fill="currentColor"/></svg>';
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -661,6 +669,7 @@ a.trow {color:inherit;text-decoration:none}
   document.querySelector('[data-nav="my"]').addEventListener('click', () => setMenu(false));
   const progressKey = 'huoyuan-copy.sms-stage.v2';
   const spillStage = smsPhotos.length;
+  // These IDs are stored in existing saves and do not indicate playback order.
   const waterStage = spillStage + 1;
   const driftingStage = waterStage + 1;
   const restoredStage = driftingStage + 1;
@@ -681,17 +690,29 @@ a.trow {color:inherit;text-decoration:none}
     stage = value;
     try { localStorage.setItem(progressKey, String(value)); return true; } catch { return false; }
   }
+  const firstRepeatedFrame = 3; // 第一次刷新后是两句完整的“你错了”。
+  function showSmsFrame(img, frame) {
+    const [src, message] = smsPhotos[frame];
+    img.dataset.frame = frame;
+    img.src = src;
+    img.alt = '短信：' + message;
+  }
+  const fullPhotoHash = '#after-photo';
+  const singlePhotoHash = '#after-photo-single';
+  if ([fullPhotoHash, singlePhotoHash].includes(location.hash)) saveStage(completedStage);
   if (location.hash === '#replay') {
     saveStage(0);
     history.replaceState(null, '', location.pathname + location.search);
   }
-  $('clearHistory').onclick = () => {
+  function resetPost() {
     saveStage(0);
     setMenu(false);
     history.replaceState(null, '', location.pathname + location.search);
     location.reload();
-  };
+  }
+  $('clearHistory').onclick = resetPost;
   let spillObserver;
+  const memorialPhotoUrl = '../../../zhuiyi/#photo';
   const tentaclePhoto = '../../../assets/触手手机-海底异文短信.png';
   const fireLogo = document.querySelector('.logo').cloneNode(true);
   const fireIcon = document.querySelector('link[rel="icon"]').href;
@@ -721,8 +742,8 @@ a.trow {color:inherit;text-decoration:none}
         piece.classList.add('is-flashing');
         await new Promise(resolve => setTimeout(resolve, 600));
         if (!piece.isConnected) return;
-        if (saveStage(garbledStage)) location.reload();
-        else route();
+        saveStage(garbledStage);
+        route();
       };
     }
     const message = document.createElement('span');
@@ -783,6 +804,7 @@ a.trow {color:inherit;text-decoration:none}
     document.querySelector('link[rel="icon"]').href = 'data:image/png;base64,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';
     $('avatarBtn').textContent = user.n[0];
     $('avatarBtn').style.background = '#e7cdb6';
+    $('avatarBtn').title = user.n;
   }
   function extendSms(img) {
     const spill = document.createElement('div');
@@ -827,6 +849,7 @@ a.trow {color:inherit;text-decoration:none}
   function route(restoreMenu = false) {
     for (const [node, value] of readableText) node.textContent = value;
     readableText.clear();
+    if (stage === waterStage && !document.body.classList.contains('water-ui')) showWaterUI();
     document.getElementById('drifting')?.remove();
     document.querySelectorAll('[data-drift-inert]').forEach(el => { el.inert = false; delete el.dataset.driftInert; });
     if (stage === driftingStage && location.hash !== '#/my/238900') {
@@ -843,7 +866,8 @@ a.trow {color:inherit;text-decoration:none}
     if (restoreMenu === true) {
       try { open = sessionStorage.getItem(menuKey) === 'true'; } catch {}
     }
-    const finalPost = stage === completedStage;
+    const returningPhoto = [fullPhotoHash, singlePhotoHash].includes(location.hash);
+    const finalPost = stage === completedStage && !returningPhoto;
     if (finalPost) {
       if (location.hash) history.replaceState(null,'',location.pathname + location.search);
       document.body.classList.remove('alien-script');
@@ -853,7 +877,7 @@ a.trow {color:inherit;text-decoration:none}
     $('sidebar').inert = finalPost;
     setMenu(open && !finalPost);
     const my = location.hash === '#/my';
-    const tp = entries.find(item => item.id && location.hash === '#/my/' + item.id);
+    const tp = returningPhoto ? TAO_ARCHIVE_TOPIC : entries.find(item => item.id && location.hash === '#/my/' + item.id);
     $('v-home').classList.toggle('on',my);
     $('v-topic').classList.toggle('on',!my);
     document.querySelector('[data-nav="my"]').classList.toggle('active',my || !!tp);
@@ -865,22 +889,28 @@ a.trow {color:inherit;text-decoration:none}
       $('tTitle').innerHTML = esc(tp.title) + PRIVATE_LOCK;
       const p = tp.posts[0], u = U[p.u];
       $('tMeta').innerHTML = '';
-      $('stream').innerHTML = '<article class="post" data-t="' + p.t + '">' + ava(u) + '<div class="body"><div class="names"><div><span class="u">' + esc(u.n) + '</span></div><div class="when">' + p.t + '</div></div><div class="cooked">' + p.html + (tp === TAO_ARCHIVE_TOPIC ? '<div class="photo-reload"><span>若图片无法加载，可尝试刷新 →</span><button type="button" class="reload-photo" aria-label="刷新图片"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9a8 8 0 1 1 0 6"/><path d="M4 4v5h5"/></svg></button></div>' : '') + '</div></div></article>';
+      $('stream').innerHTML = '<article class="post" data-t="' + p.t + '">' + ava(u) + '<div class="body"><div class="names"><div><span class="u">' + esc(u.n) + '</span></div><div class="when">' + p.t + '</div></div><div class="cooked">' + p.html + (tp === TAO_ARCHIVE_TOPIC ? '<div class="photo-reload"><span>若图片无法加载，可尝试刷新 →</span><button type="button" class="reload-photo" aria-label="刷新图片">' + REFRESH_ICON + '</button></div>' : '') + '</div></div></article>';
       const img = $('stream').querySelector('.post-img');
-      if (stage === garbledStage) {
+      if (returningPhoto) {
+        const frame = location.hash === singlePhotoHash ? 0 : (history.state?.rewindFrame ?? smsPhotos.length - 1);
+        showSmsFrame(img, frame);
+      } else if (stage === garbledStage) {
         img.src = '../../../assets/手机短信-编码乱码.png';
         img.alt = '手机上的短信出现编码乱码';
       } else if (stage === restoredStage) {
         img.src = tentaclePhoto;
         img.alt = '章鱼触手缠着手机，屏幕显示外星文字';
+        const link = document.createElement('a');
+        link.href = memorialPhotoUrl;
+        link.setAttribute('aria-label', '打开追忆合照');
+        img.replaceWith(link);
+        link.append(img);
       } else if (stage >= waterStage) {
-        img.src = originalSmsPhoto;
-        img.alt = '短信：你错了';
+        img.src = smsPhotos[0][0];
+        img.alt = '短信：' + smsPhotos[0][1];
       } else {
-        const frame = Math.min(stage, smsPhotos.length - 1);
-        img.dataset.frame = frame;
-        img.src = smsPhotos[frame][0];
-        img.alt = '短信：' + smsPhotos[frame][1];
+        const frame = stage < firstRepeatedFrame ? 0 : Math.min(stage, smsPhotos.length - 1);
+        showSmsFrame(img, frame);
         if (stage === spillStage) extendSms(img);
       }
     } else {
@@ -888,9 +918,10 @@ a.trow {color:inherit;text-decoration:none}
       $('tMeta').textContent = '最新帖子';
       $('stream').innerHTML = '<article class="post"><div class="ava" style="background:#a37772">雨</div><div class="body"><div class="names"><div><span class="u">雨棚下的栗子</span><span class="u2">chestnut17</span></div><div class="when"><span class="floor">#1</span>1分钟前</div></div><div class="cooked"><p>刚才我进去还书的时候，北区图书馆门口还没什么人。还完出来，楼下已经围了一圈，保安在喊大家让条路。<br>边上有个桶在冒烟，好像是什么电器烧了，一股焦味。</p><p>我问旁边的同学怎么了，他说<span class="spoiler">好像有人跳楼了</span>。</p></div></div></article>';
       $('stream').append($('forum-ending-template').content.cloneNode(true));
+      $('reset-post').onclick = resetPost;
       if (finalPost) {
         const img = $('forum-ending').querySelector('.completion-photo img');
-        img.src = '../../../assets/通关合照-鼻环高光.png';
+        img.src = '../../../assets/通关合照-刷新底图.jpg';
         img.alt = '猫戴着鼻环的通关合照';
         const photo = document.createElement('div');
         photo.className = 'ring-photo';
@@ -899,6 +930,28 @@ a.trow {color:inherit;text-decoration:none}
         ring.className = 'nose-ring-refresh';
         ring.href = '../../../library/#rewind';
         ring.setAttribute('aria-label','点击猫的鼻环刷新页面');
+        ring.innerHTML = `<svg aria-hidden="true" width="100%" height="100%" viewBox="0 0 96 77" overflow="visible" stroke-linecap="round" stroke-linejoin="round">
+          <defs>
+            <path id="nose-arcs" d="M30 -11C23 1 13 9 16 22M60 -11C66 1 75 8 76 20C78 38 64 49 47 49C39 49 32 47 26 42"/>
+            <path id="nose-tip" d="M4 19L28 14L19 34Z"/>
+            <!-- 沿照片里的鼻翼下缘裁掉被鼻子挡住的部分。 -->
+            <clipPath id="below-nose">
+              <path d="M-12 -16Q2 -7 14 -7C25 -8 32 3 33 15C34 27 42 37 49 39C58 37 66 27 67 16C68 4 77 -5 86 -7Q96 -8 108 -13V82H-12Z"/>
+            </clipPath>
+            <linearGradient id="piercing-entry" gradientUnits="userSpaceOnUse" x1="0" y1="-6" x2="0" y2="13">
+              <stop stop-color="white" stop-opacity=".45"/><stop offset="1" stop-color="white"/>
+            </linearGradient>
+            <mask id="nose-opening" maskUnits="userSpaceOnUse" x="-12" y="-16" width="120" height="98">
+              <rect x="-12" y="-16" width="120" height="98" fill="url(#piercing-entry)"/>
+            </mask>
+          </defs>
+          <g clip-path="url(#below-nose)" mask="url(#nose-opening)" opacity=".94">
+            <use href="#nose-arcs" fill="none" stroke="white" stroke-width="10"/>
+            <use href="#nose-tip" fill="white" stroke="white" stroke-width="2.5"/>
+            <use href="#nose-arcs" fill="none" stroke="currentColor" stroke-width="7.5"/>
+            <use href="#nose-tip" fill="currentColor"/>
+          </g>
+        </svg>`;
         photo.append(img,ring);
       }
 
@@ -914,8 +967,20 @@ a.trow {color:inherit;text-decoration:none}
     if (reload) {
       if (reload.disabled) return;
       const img = reload.closest('.cooked').querySelector('.post-img');
+      if (location.hash === fullPhotoHash) {
+        const current = Number(img.dataset.frame);
+        const previous = current > firstRepeatedFrame ? current - 1 : 0;
+        history.replaceState({rewindFrame: previous}, '', previous ? fullPhotoHash : singlePhotoHash);
+        showSmsFrame(img, previous);
+        return;
+      }
+      if (location.hash === singlePhotoHash) {
+        history.replaceState(null, '', location.pathname + location.search);
+        route();
+        return;
+      }
       if (stage === waterStage) {
-        saveStage(driftingStage);
+        saveStage(restoredStage);
         document.body.classList.remove('water-ui');
         document.title = '火缘社区';
         document.querySelector('.logo').replaceWith(fireLogo.cloneNode(true));
@@ -931,34 +996,33 @@ a.trow {color:inherit;text-decoration:none}
         await new Promise(resolve => setTimeout(resolve, 600));
         if (!img.isConnected) return;
         if (stage === restoredStage) {
-          if (saveStage(completedStage)) {
-            location.reload();
-            return;
-          }
-        } else {
-          saveStage(restoredStage);
+          location.assign(memorialPhotoUrl);
+          return;
         }
+        saveStage(waterStage);
         route();
         return;
       }
-      const nextFrame = Number(img.dataset.frame) + 1;
+      const nextFrame = Math.max(firstRepeatedFrame, Number(img.dataset.frame) + 1);
       const hint = reload.closest('.photo-reload');
-      const spill = document.querySelector('.sms-spill');
-      const water = document.body.classList.contains('water-ui');
-      if (!water && !spill && nextFrame === smsPhotos.length) {
+      if (stage === spillStage || nextFrame === smsPhotos.length) {
         reload.disabled = true;
         reload.classList.add('is-flashing');
         await new Promise(resolve => setTimeout(resolve, 600));
         reload.classList.remove('is-flashing');
         if (img.isConnected && $('v-topic').classList.contains('on')) {
-          saveStage(spillStage);
-          extendSms(img);
+          if (stage === spillStage) {
+            saveStage(driftingStage);
+            route();
+          } else {
+            saveStage(spillStage);
+            extendSms(img);
+          }
         }
         reload.disabled = false;
         return;
       }
-      const [src, message] = spill ? [originalSmsPhoto, '你错了'] : [smsPhotos[nextFrame][0], smsPhotos[nextFrame][1]];
-      if (spill) reload.classList.add('is-flashing');
+      const [src, message] = smsPhotos[nextFrame];
       hint.style.opacity = '0';
       reload.disabled = true;
       img.style.opacity = '0';
@@ -970,18 +1034,8 @@ a.trow {color:inherit;text-decoration:none}
         if (!img.isConnected) return;
         img.src = nextImage.src;
         img.alt = '短信：' + message;
-        if (spill) {
-          spillObserver.disconnect();
-          spill.remove();
-          saveStage(waterStage);
-          showWaterUI();
-          try {
-            if (Number(localStorage.getItem(progressKey)) === waterStage) location.reload();
-          } catch {}
-        } else {
-          saveStage(nextFrame);
-          img.dataset.frame = nextFrame;
-        }
+        saveStage(nextFrame);
+        img.dataset.frame = nextFrame;
       } catch {
         // Keep the current image so the next frame can be retried.
       } finally {
@@ -1012,7 +1066,6 @@ a.trow {color:inherit;text-decoration:none}
       return;
     }
   });
-  if (stage === waterStage) showWaterUI();
   window.addEventListener('hashchange',route);
   route(true);
 </script></body></html>
