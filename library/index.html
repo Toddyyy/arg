@@ -74,6 +74,12 @@
       padding-top:var(--wire-clearance); width:100vw;
       margin:calc((100svh - var(--wire-clearance)) / 3) 0 0 calc(50% - 50vw); overflow:clip; display:grid; place-items:center; }
     #encore-device #wiring { mask:url(#encore-wire-fade); }
+    #encore-device > button {
+      width:min(92vw,68svh,680px); height:clamp(48px,10svh,86px);
+      margin:.6em 0; padding:0; border:0; background:transparent; cursor:pointer;
+    }
+    #encore-device > button svg { display:block; width:100%; height:100%; filter:drop-shadow(0 0 3px #af352d); }
+    #encore-device #echo-thanks { margin:.5em 0; font-size:clamp(24px,4vw,40px); text-align:center; }
     #concert-actions { margin-bottom:8em; }
     #concert-actions:has(+ p) { margin-bottom:2em; }
     #subtitles .ending-title ~ p:has(+ p, + #concert-actions) { margin-bottom:1lh; }
@@ -92,6 +98,8 @@
     #tip-dialog button { position:absolute; top:.4em; right:.4em; border:0; border-radius:50%; background:#252525; color:white; font-size:1.25rem; width:2em; height:2em; cursor:pointer; }
     @media (prefers-reduced-motion:no-preference) {
       .echo-trace { stroke:url(#echo-highlight); opacity:1; }
+      #encore-device .echo-trace { stroke:url(#final-echo-highlight); }
+      #echo-thanks.echo-arriving { animation:echo-fade 2s ease-in-out both; }
       .echo-forming {
         animation:echo-form 1.333333s linear both;
       }
@@ -403,7 +411,7 @@
     <button type="button" aria-label="回听这段监听器录音">
       <svg viewBox="0 0 440 130" preserveAspectRatio="none" aria-hidden="true">
         <defs>
-          <linearGradient id="echo-highlight" gradientUnits="userSpaceOnUse" x1="0" x2="440" spreadMethod="repeat">
+          <linearGradient class="echo-gradient" id="echo-highlight" gradientUnits="userSpaceOnUse" x1="0" x2="440" spreadMethod="repeat">
             <stop offset="0" stop-color="#ff7168" stop-opacity=".48"/>
             <stop offset=".68" stop-color="#ff7168" stop-opacity=".48"/>
             <stop offset=".88" stop-color="#ffb2aa" stop-opacity=".8"/>
@@ -1138,14 +1146,14 @@
     let echoFrame;
     function startEchoLight() {
       cancelAnimationFrame(echoFrame);
-      const gradient = document.getElementById('echo-highlight');
-      if (!gradient || !echoMotion.matches) return;
-      const width = gradient.ownerSVGElement.viewBox.baseVal.width;
+      const gradients = [...document.querySelectorAll('.echo-gradient')];
+      if (!gradients.length || !echoMotion.matches) return;
+      const width = gradients[0].ownerSVGElement.viewBox.baseVal.width;
       const start = performance.now();
       function paintEcho(now) {
-        if (!gradient.isConnected) return;
+        if (!gradients.some(gradient => gradient.isConnected)) return;
         const phase = Math.max(0, now - start) / (4000 / 3) % 1;
-        gradient.setAttribute('gradientTransform', `translate(${phase * width})`);
+        for (const gradient of gradients) gradient.setAttribute('gradientTransform', `translate(${phase * width})`);
         echoFrame = requestAnimationFrame(paintEcho);
       }
       echoFrame = requestAnimationFrame(paintEcho);
@@ -1158,14 +1166,35 @@
       startEchoLight();
     }
     function unlockEncore() {
-      document.querySelector('#encore-device').classList.add('solved');
+      const host = document.querySelector('#encore-device');
+      host.classList.add('solved');
       device.classList.add('fully-unlocked');
       controls.forEach(c=>c.enable(false));
-      if (!onWave) return;
-      const line = document.querySelector('#rescue-call');
       const button = document.querySelector('#echo-wave').content.firstElementChild.cloneNode(true);
-      button.onclick = onWave;
-      attachEchoWave(line, button);
+      if (!encore.finalEnding) {
+        button.onclick = onWave;
+        attachEchoWave(document.querySelector('#rescue-call'), button);
+        return;
+      }
+      button.setAttribute('aria-label', '聆听回声');
+      button.querySelector('linearGradient').id = 'final-echo-highlight';
+      attachEchoWave(host, button);
+      const thanks = document.createElement('p');
+      thanks.id = 'echo-thanks';
+      thanks.tabIndex = -1;
+      thanks.textContent = '谢谢';
+      thanks.hidden = !encore.thanked;
+      host.append(thanks);
+      button.onclick = () => {
+        if (thanks.hidden) {
+          thanks.hidden = false;
+          thanks.classList.add('echo-arriving');
+          encore.thanked = true;
+          saveProgress();
+        }
+        thanks.focus({preventScroll:true});
+        thanks.scrollIntoView({block:'center',behavior:'instant'});
+      };
     }
     function mountEncore({finalEnding = false, recall = null}) {
       // Older saves only recorded the first ending's device.
@@ -1340,12 +1369,18 @@
           transcript.append(document.querySelector('#final-concert').content.cloneNode(true));
           addActions(transcript.lastElementChild,true);
           const afterwordText = document.createElement('p');
-          afterwordText.textContent = '（待定）';
+          afterwordText.textContent = '回声耦合器依旧静静地躺在图书馆地下一层的角落。';
           transcript.append(afterwordText);
           mountEncore({finalEnding:true});
           nextLine = null;
           endingLetters = result.textContent.length;
           positionEndingTitle(title);
+          if (encore.thanked) {
+            const thanks = document.getElementById('echo-thanks');
+            window.addEventListener('pageshow', () => requestAnimationFrame(() => {
+              if (thanks.isConnected) thanks.scrollIntoView({block:'center',behavior:'instant'});
+            }), {once:true});
+          }
           saveProgress();
           return;
         }
