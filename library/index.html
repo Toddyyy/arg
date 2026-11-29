@@ -858,7 +858,8 @@
         else if (running) {
           const digits = controls.slice(9).map(control => control.value()).join('');
           if (document.querySelector('#encore-device')) {
-            if (digits === '15324') { encore.solved = true; revealWave(); }
+            const password = encore.finalEnding ? '42513' : '15324';
+            if (digits === password) { encore.solved = true; unlockEncore(); }
           } else if (digits === talkCode) startDialogue();
         }
         if (document.querySelector('#encore-device')) saveProgress();
@@ -985,7 +986,7 @@
     };
     function saveProgress() {
       if (document.querySelector('#encore-device')) {
-        encore = {connected:connected.slice(),dials:controls.map(c=>c.value()),running,solved:Boolean(encore?.solved)};
+        Object.assign(encore, {connected:connected.slice(), dials:controls.map(c=>c.value()), running});
       }
       const state = {encore, endingRow, endingLetters, authorRevealed:document.body.classList.contains('author-revealed'), connected, firstRoute, replaying, freshForum, rewindStep, dialogueVersion:14, ended:!ending.hidden || !smsView.hidden, smsOpened:!smsView.hidden, smsDue, sent, replyDue, draftLength, newsDue, dials:controls.map(control => control.value()), running,
         talking:testStory.disabled, due:revealAt, row:transcript.children.length-1,
@@ -1154,16 +1155,19 @@
       line.append(wave);
       startEchoLight();
     }
-    function revealWave() {
-      const line = document.querySelector('#rescue-call');
+    function unlockEncore() {
       document.querySelector('#encore-device').classList.add('solved');
       device.classList.add('fully-unlocked');
       controls.forEach(c=>c.enable(false));
+      if (!onWave) return;
+      const line = document.querySelector('#rescue-call');
       const button = document.querySelector('#echo-wave').content.firstElementChild.cloneNode(true);
       button.onclick = onWave;
       attachEchoWave(line, button);
     }
-    function mountEncore(recall) {
+    function mountEncore({finalEnding = false, recall = null}) {
+      // Older saves only recorded the first ending's device.
+      if (!encore || Boolean(encore.finalEnding) !== finalEnding) encore = {finalEnding, solved:false};
       onWave = recall;
       const host = document.createElement('div');
       host.id = 'encore-device';
@@ -1171,12 +1175,11 @@
       host.append(device);
       leads.forEach((path,i)=>path.setAttribute('d',sidePaths[i]));
       device.classList.remove('fully-unlocked','power-off');
-      connected = encore?.connected?.slice() || sockets.map(()=>false);
+      connected = encore.connected?.slice() || sockets.map(()=>false);
       renderWiring();
-      controls.forEach((control,i)=>control.set(encore?.dials?.[i] || 1));
-      setRunning(Boolean(encore?.running));
-      if (encore?.solved) revealWave();
-      encore ||= {};
+      controls.forEach((control,i)=>control.set(encore.dials?.[i] || 1));
+      setRunning(Boolean(encore.running));
+      if (encore.solved) unlockEncore();
     }
     const afterwordRow = authorLines.length + 2;
     const reunionRow = afterwordRow + 13;
@@ -1326,6 +1329,10 @@
           transcript.append(title,result);
           transcript.append(document.querySelector('#final-concert').content.cloneNode(true));
           addActions(transcript.lastElementChild,true);
+          const afterwordText = document.createElement('p');
+          afterwordText.textContent = '（待定）';
+          transcript.append(afterwordText);
+          mountEncore({finalEnding:true});
           nextLine = null;
           endingLetters = result.textContent.length;
           positionEndingTitle(title);
@@ -1343,7 +1350,7 @@
           nextLine = null;
           cancelAnimationFrame(scrollFrame);
           scrollTarget = undefined;
-          mountEncore(recall);
+          mountEncore({recall});
           const title = transcript.querySelector('.ending-title');
           positionEndingTitle(title);
           saveProgress();
