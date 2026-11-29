@@ -77,9 +77,10 @@
     #encore-device #wiring { mask:url(#encore-wire-fade); }
     #final-echo-wave {
       position:relative; isolation:isolate; display:grid; place-items:center; width:100%;
-      margin:.6em 0; padding:0; border:0; background:transparent; cursor:pointer;
+      margin:1.3em 0 .6em; padding:0; border:0; background:transparent; cursor:pointer;
       color:inherit; font:inherit; text-shadow:inherit;
     }
+    #final-echo-wave:disabled { cursor:default; opacity:1; }
     #concert-actions { margin-bottom:8em; }
     #concert-actions:has(+ p) { margin-bottom:2em; }
     #subtitles .ending-title ~ p:has(+ p, + #concert-actions) { margin-bottom:1lh; }
@@ -1187,6 +1188,7 @@
       quote.textContent = '谢谢';
       thanks.append('“',quote,'”');
       thanks.hidden = !encore.thanked;
+      button.disabled = Boolean(encore.thanked);
       button.append(thanks);
       if (encore.thanked) button.setAttribute('aria-labelledby', thanks.id);
       attachEchoWave(host, button);
@@ -1200,7 +1202,7 @@
       finalWaveSizeObserver = new ResizeObserver(matchWaveHeight);
       finalWaveSizeObserver.observe(recalledLine);
       button.onclick = () => {
-        if (encore.thanked) return;
+        button.disabled = true;
         thanks.hidden = false;
         thanks.classList.add('revealing');
         button.setAttribute('aria-labelledby', thanks.id);
