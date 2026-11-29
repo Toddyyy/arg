@@ -68,18 +68,18 @@
     .author-revealed #transcript p:not(.monitor, .ending-title ~ p)::before { content:"Toddy："; }
     .concert-ending main { min-height:30svh; }
     .echo-recall main { min-height:0; }
+    .echo-recall #subtitles { padding-top:1lh; }
     .concert-ending main .device, .echo-recall main .device { display:none; }
     #encore-device {
       --wire-clearance:min(13.8vw,10.2svh,102px);
       padding-top:var(--wire-clearance); width:100vw;
       margin:calc((100svh - var(--wire-clearance)) / 3) 0 0 calc(50% - 50vw); overflow:clip; display:grid; place-items:center; }
     #encore-device #wiring { mask:url(#encore-wire-fade); }
-    #encore-device > button {
-      width:min(92vw,68svh,680px); height:clamp(48px,10svh,86px);
+    #final-echo-wave {
+      position:relative; isolation:isolate; display:grid; place-items:center; width:100%;
       margin:.6em 0; padding:0; border:0; background:transparent; cursor:pointer;
+      color:inherit; font:inherit; text-shadow:inherit;
     }
-    #encore-device > button svg { display:block; width:100%; height:100%; filter:drop-shadow(0 0 3px #af352d); }
-    #encore-device #echo-thanks { margin:.5em 0; font-size:clamp(24px,4vw,40px); text-align:center; }
     #concert-actions { margin-bottom:8em; }
     #concert-actions:has(+ p) { margin-bottom:2em; }
     #subtitles .ending-title ~ p:has(+ p, + #concert-actions) { margin-bottom:1lh; }
@@ -99,7 +99,6 @@
     @media (prefers-reduced-motion:no-preference) {
       .echo-trace { stroke:url(#echo-highlight); opacity:1; }
       #encore-device .echo-trace { stroke:url(#final-echo-highlight); }
-      #echo-thanks.echo-arriving { animation:echo-fade 2s ease-in-out both; }
       .echo-forming {
         animation:echo-form 1.333333s linear both;
       }
@@ -107,7 +106,7 @@
         from { clip-path:inset(0 100% 0 0); }
         to { clip-path:inset(0); }
       }
-      .echo-arriving .echo-quote { animation:echo-fade 1s ease-in-out both; }
+      .echo-arriving .echo-quote, #echo-thanks.revealing { animation:echo-fade 1s ease-in-out both; }
       @keyframes echo-fade { from { opacity:0; } to { opacity:1; } }
       #subtitles .echo-waiting { animation:echo-label .4s steps(1, end) infinite; }
       @keyframes echo-label { 0%, 55%, 100% { opacity:1; } 78% { opacity:.35; } }
@@ -119,11 +118,10 @@
                   -.035em -.035em #fff, .035em -.035em #fff, -.035em .035em #fff, .035em .035em #fff;
     }
     #rescue-call, .recalled-call { position:relative; isolation:isolate; }
-    #rescue-call button svg, .recalled-call > svg { z-index:-1; }
     #rescue-call button { position:absolute; inset:0; width:100%; border:0; padding:0; background:transparent; cursor:pointer; }
     body:has(#rescue-call svg, .recalled-call svg) { overflow-x:clip; }
-    #rescue-call button svg, .recalled-call > svg {
-      position:absolute; top:0; left:50%; transform:translateX(-50%);
+    #rescue-call button svg, .recalled-call > svg, #final-echo-wave > svg {
+      z-index:-1; position:absolute; top:0; left:50%; transform:translateX(-50%);
       width:100vw; height:100%; pointer-events:none; filter:drop-shadow(0 0 3px #af352d);
     }
     #subtitles p { margin: 0 0 .4em; white-space: pre-line; }
@@ -1135,8 +1133,11 @@
       'M679 298 C691 221 709 163 728 109 S783 -3 798 -71 S810 -169 815 -240'
     ];
     let encore = null, onWave = null;
+    let finalWaveSizeObserver;
     function putDeviceBack() {
       if (!document.getElementById('encore-device')) return;
+      finalWaveSizeObserver?.disconnect();
+      finalWaveSizeObserver = null;
       document.querySelector('main').prepend(device);
       document.querySelector('#encore-device').remove();
       leads.forEach((path,i)=>path.setAttribute('d',originalPaths[i]));
@@ -1176,24 +1177,35 @@
         attachEchoWave(document.querySelector('#rescue-call'), button);
         return;
       }
+      button.id = 'final-echo-wave';
       button.setAttribute('aria-label', '聆听回声');
       button.querySelector('linearGradient').id = 'final-echo-highlight';
-      attachEchoWave(host, button);
-      const thanks = document.createElement('p');
+      const thanks = document.createElement('span');
       thanks.id = 'echo-thanks';
-      thanks.tabIndex = -1;
-      thanks.textContent = '谢谢';
+      const quote = document.createElement('span');
+      quote.className = 'echo-quote';
+      quote.textContent = '谢谢';
+      thanks.append('“',quote,'”');
       thanks.hidden = !encore.thanked;
-      host.append(thanks);
+      button.append(thanks);
+      if (encore.thanked) button.setAttribute('aria-labelledby', thanks.id);
+      attachEchoWave(host, button);
+
+      // The earlier wave takes its height from the wrapped radio dialogue.
+      const recalledLine = transcript.querySelector('.recalled-call');
+      const matchWaveHeight = () => {
+        button.style.height = recalledLine.getBoundingClientRect().height + 'px';
+      };
+      matchWaveHeight();
+      finalWaveSizeObserver = new ResizeObserver(matchWaveHeight);
+      finalWaveSizeObserver.observe(recalledLine);
       button.onclick = () => {
-        if (thanks.hidden) {
-          thanks.hidden = false;
-          thanks.classList.add('echo-arriving');
-          encore.thanked = true;
-          saveProgress();
-        }
-        thanks.focus({preventScroll:true});
-        thanks.scrollIntoView({block:'center',behavior:'instant'});
+        if (encore.thanked) return;
+        thanks.hidden = false;
+        thanks.classList.add('revealing');
+        button.setAttribute('aria-labelledby', thanks.id);
+        encore.thanked = true;
+        saveProgress();
       };
     }
     function mountEncore({finalEnding = false, recall = null}) {
@@ -1375,12 +1387,6 @@
           nextLine = null;
           endingLetters = result.textContent.length;
           positionEndingTitle(title);
-          if (encore.thanked) {
-            const thanks = document.getElementById('echo-thanks');
-            window.addEventListener('pageshow', () => requestAnimationFrame(() => {
-              if (thanks.isConnected) thanks.scrollIntoView({block:'center',behavior:'instant'});
-            }), {once:true});
-          }
           saveProgress();
           return;
         }
