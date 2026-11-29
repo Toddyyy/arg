@@ -67,7 +67,8 @@
       text-shadow: 0 1px 5px #000, 0 0 12px #000; overflow-wrap: anywhere; }
     .author-revealed #transcript p:not(.monitor, .ending-title ~ p)::before { content:"Toddy："; }
     .concert-ending main { min-height:30svh; }
-    .concert-ending main .device { display:none; }
+    .echo-recall main { min-height:0; }
+    .concert-ending main .device, .echo-recall main .device { display:none; }
     #encore-device {
       --wire-clearance:min(13.8vw,10.2svh,102px);
       padding-top:var(--wire-clearance); width:100vw;
@@ -907,7 +908,7 @@
       renderWiring();
       rewindStep = null;
       endingRow = endingLetters = 0;
-      document.body.classList.remove('rewind','author-revealed','concert-ending');
+      document.body.classList.remove('rewind','author-revealed','concert-ending','echo-recall');
       forumNews.inert = false;
       sendSms.setAttribute('aria-label','发送短信');
       sendPath.setAttribute('d',sendArrow);
@@ -1254,7 +1255,7 @@
           document.body.append(concertActions);
           concertActions.hidden = true;
           putDeviceBack();
-          document.body.classList.remove('concert-ending');
+          document.body.classList.replace('concert-ending','echo-recall');
           transcript.replaceChildren();
           for (const text of beforeChoice) {
             const p = transcript.appendChild(document.createElement('p'));
