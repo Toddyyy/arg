@@ -96,26 +96,14 @@
       stroke-width: 2.4;
       stroke-linejoin: round;
     }
-    .photo-wave use { display: none; }
     @media (prefers-reduced-motion: no-preference) {
       .photo-wave {
         animation: photo-wave-form 1.333333s linear both;
       }
-      .photo-wave use {
-        display: inline;
-        stroke: #ffe4de;
-        mask: linear-gradient(to right, transparent 68%, #0009 88%, #000 98%, transparent 100%) 0 0 / 960px 100% repeat-x;
-        mask-origin: view-box;
-        mask-clip: view-box;
-        animation: photo-signal-pass 1.333333s linear infinite;
-      }
+      .photo-wave path { stroke: url(#photo-signal); }
       @keyframes photo-wave-form {
         from { clip-path: inset(0 100% 0 0); }
         to { clip-path: inset(0); }
-      }
-      @keyframes photo-signal-pass {
-        from { mask-position: 0 0; }
-        to { mask-position: 960px 0; }
       }
     }
     .photo-caption {
@@ -133,19 +121,12 @@
       opacity: .82;
     }
     @media (prefers-reduced-motion: no-preference) {
-      .memorial-puzzle:has(.photo-wave) { container-type: inline-size; }
       .photo-caption {
         background: linear-gradient(to right, #ff6059 68%, #ffafa9 88%, #ffe4de 98%, #ff6059) 0 0 / 100% 100% repeat-x;
+        -webkit-background-clip: text;
         background-clip: text;
         color: transparent;
-        animation: caption-signal-pass 1.333333s linear infinite;
       }
-      .photo-caption.revealing {
-        animation-name: caption-signal-pass, photo-wave-form;
-        animation-iteration-count: infinite, 1;
-        animation-fill-mode: none, both;
-      }
-      @keyframes caption-signal-pass { to { background-position: 100cqw 0; } }
     }
     .photo-reload {
       display: flex;
@@ -314,8 +295,16 @@
     </template>
     <template id="photo-controls">
       <svg class="photo-wave" viewBox="0 0 960 720" aria-hidden="true">
-        <path id="memorial-trace" d="M0 160H246L251 153 255 169 260 141 264 176 268 137 273 194 278 130 283 196 288 106 293 208 298 110 302 224 306 88 310 224 314 110 319 208 324 106 329 196 334 130 339 194 344 137 348 176 352 141 357 169 361 153 366 160V145H471L475 139 480 154 485 125 489 162 494 124 499 180 504 116 508 187 513 89 518 194 523 87 528 212 532 67 536 212 541 87 546 194 551 89 556 187 560 116 565 180 570 124 575 162 579 125 584 154 589 139 593 145V237H612L616 233 619 244 624 227 628 256 633 220 637 258 642 204 647 266 652 199 657 283 662 195 666 289 670 178 674 289 678 195 683 283 688 199 693 266 698 204 703 258 707 220 712 256 716 227 721 244 724 233 728 237H960"/>
-        <use href="#memorial-trace"/>
+        <defs>
+          <linearGradient id="photo-signal" gradientUnits="userSpaceOnUse" x1="0" x2="960" spreadMethod="repeat">
+            <stop offset="0" stop-color="#ff6059"/>
+            <stop offset=".68" stop-color="#ff6059"/>
+            <stop offset=".88" stop-color="#ffafa9"/>
+            <stop offset=".98" stop-color="#ffe4de"/>
+            <stop offset="1" stop-color="#ff6059"/>
+          </linearGradient>
+        </defs>
+        <path d="M0 160H246L251 153 255 169 260 141 264 176 268 137 273 194 278 130 283 196 288 106 293 208 298 110 302 224 306 88 310 224 314 110 319 208 324 106 329 196 334 130 339 194 344 137 348 176 352 141 357 169 361 153 366 160V145H471L475 139 480 154 485 125 489 162 494 124 499 180 504 116 508 187 513 89 518 194 523 87 528 212 532 67 536 212 541 87 546 194 551 89 556 187 560 116 565 180 570 124 575 162 579 125 584 154 589 139 593 145V237H612L616 233 619 244 624 227 628 256 633 220 637 258 642 204 647 266 652 199 657 283 662 195 666 289 670 178 674 289 678 195 683 283 688 199 693 266 698 204 703 258 707 220 712 256 716 227 721 244 724 233 728 237H960"/>
       </svg>
       <div class="photo-reload">
         <span>若图片无法加载，可尝试刷新 →</span>
@@ -439,6 +428,36 @@
       let shown = Number.isInteger(savedLine) && savedLine >= 0 && savedLine <= lines.length ? savedLine : 0;
       caption.textContent = lines[shown - 1] || '';
       photo.append(caption);
+
+      const wave = photo.querySelector('.photo-wave');
+      const signal = wave.querySelector('#photo-signal');
+      const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+      const sweepDuration = 4000 / 3;
+      let sweepStart;
+      let frame;
+      let revealing = false;
+
+      function paintSignal(now) {
+        const cycles = Math.max(0, now - sweepStart) / sweepDuration;
+        const phase = cycles % 1;
+        signal.setAttribute('gradientTransform', `translate(${phase * wave.viewBox.baseVal.width})`);
+        caption.style.backgroundPositionX = `${phase * photo.clientWidth}px`;
+        if (revealing) {
+          revealing = cycles < 1;
+          caption.style.clipPath = revealing ? `inset(0 ${(1 - phase) * 100}% 0 0)` : '';
+        }
+        frame = requestAnimationFrame(paintSignal);
+      }
+
+      function startSweep(revealCaption) {
+        cancelAnimationFrame(frame);
+        revealing = motion.matches && revealCaption;
+        caption.style.clipPath = '';
+        if (motion.matches) {
+          sweepStart = performance.now();
+          paintSignal(sweepStart);
+        }
+      }
       controls.querySelector('.photo-refresh').addEventListener('click', event => {
         if (shown === lines.length) return;
         event.preventDefault();
@@ -447,18 +466,14 @@
       function showLine(number) {
         shown = number;
         caption.textContent = lines[shown - 1] || '';
-        caption.classList.toggle('revealing', shown > 0);
-        if (shown > 0) {
-          const waveLight = photo.querySelector('.photo-wave use');
-          for (const animation of [...waveLight.getAnimations(), ...caption.getAnimations()]) {
-            animation.currentTime = 0;
-          }
-        }
+        startSweep(shown > 0);
         history.replaceState({photoLine: shown}, '');
       }
       controls.querySelector('.test-reset').addEventListener('click', () => showLine(0));
       photo.after(controls);
       accessForm.replaceWith(scene);
+      startSweep(false);
+      motion.addEventListener('change', () => startSweep(false));
     }
 
     password.addEventListener('input', () => {
