@@ -357,7 +357,7 @@
     <button id="continue-prompt" hidden>点击屏幕以继续</button>
     <div class="arg-fiction-notice">虚构内容 · 互动作品</div>
   </main>
-    <footer class="test-footer"><button type="button" class="test-reset" id="reset">重制（仅供测试）</button> <button type="button" class="test-reset" id="test-story">进入剧情（仅供测试）</button> <button type="button" class="test-reset" id="skip-choice">跳到二选一（仅供测试）</button> <button type="button" class="test-reset" id="skip-phone">跳到手机页面（仅供测试）</button> <button type="button" class="test-reset" id="skip-second-choice">跳到第二次二选一（仅供测试）</button> <button type="button" class="test-reset" id="test-concert">重看好结局开头</button> <button type="button" class="test-reset" id="test-encore">测试后记密码</button> <button type="button" class="test-reset" id="test-recall">重看声波回响</button> <button type="button" class="test-reset" id="test-final">直达真真结局（仅供测试）</button></footer>
+    <footer class="test-footer"><button type="button" class="test-reset" id="reset">重制（仅供测试）</button> <button type="button" class="test-reset" id="test-story">进入剧情（仅供测试）</button> <button type="button" class="test-reset" id="skip-choice">跳到二选一（仅供测试）</button> <button type="button" class="test-reset" id="skip-phone">跳到手机页面（仅供测试）</button> <button type="button" class="test-reset" id="skip-second-choice">跳到第二次二选一（仅供测试）</button> <button type="button" class="test-reset" id="test-concert">重看好结局开头</button> <button type="button" class="test-reset" id="test-encore">测试后记密码</button> <button type="button" class="test-reset" id="test-recall">重看声波回响</button> <button type="button" class="test-reset" id="test-final">直达真真结局（仅供测试）</button> <button type="button" class="test-reset" id="test-final-password">测试真真结局密码</button></footer>
 
   <section id="subtitles" aria-label="对讲字幕" hidden>
     <div id="transcript"></div>
@@ -737,6 +737,7 @@
       saveProgress();
     });
     const talkCode = '34152';
+    const finalEncorePassword = '42513';
     const testStory = document.querySelector('#test-story');
     let subtitleTimer;
     let scrollFrame;
@@ -859,7 +860,7 @@
         else if (running) {
           const digits = controls.slice(9).map(control => control.value()).join('');
           if (document.querySelector('#encore-device')) {
-            const password = encore.finalEnding ? '42513' : '15324';
+            const password = encore.finalEnding ? finalEncorePassword : '15324';
             if (digits === password) { encore.solved = true; unlockEncore(); }
           } else if (digits === talkCode) startDialogue();
         }
@@ -1204,6 +1205,14 @@
     document.querySelector('#test-final').onclick = () => {
       restartEndingAt(Infinity);
       transcript.querySelector('.ending-result').scrollIntoView({block:'center',behavior:'instant'});
+    };
+    document.querySelector('#test-final-password').onclick = () => {
+      restartEndingAt(Infinity);
+      connectAll();
+      setRunning(false);
+      code.forEach((digit,i)=>controls[i].adjust(digit));
+      Array.from(finalEncorePassword, Number).forEach((digit,i)=>controls[9+i].adjust(digit));
+      device.scrollIntoView({block:'center',behavior:'instant'});
     };
     function startSafeEnding() {
       const way = firstRoute === 'left' ? '右边的通道' : '左边的楼梯';
