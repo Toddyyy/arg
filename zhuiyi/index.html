@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>追忆</title>
+<script src="../assets/arg-progress.js" data-page="memorial"></script>
   <style>
     body {
       margin: 0;
@@ -489,6 +490,7 @@
         password.select();
         return;
       }
+      window.argProgress?.('memorial_unlocked');
       accessForm.replaceWith(memorial.content.cloneNode(true));
       const photo = document.querySelector('.memorial-puzzle');
       const hint = document.getElementById('photo-controls').content.querySelector('.photo-reload').cloneNode(true);

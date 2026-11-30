@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#160507">
 <title>水声工程实验室</title>
+<script src="../assets/arg-progress.js" data-page="lab"></script>
 <style>
 :root {
   color-scheme: dark;
@@ -426,6 +427,7 @@ unlock.addEventListener('submit', event => {
     return;
   }
   unlocked = true;
+  window.argProgress?.('lab_unlocked');
   try { localStorage.setItem(accessKey, '1'); } catch {}
   renderPage();
   if (!document.getElementById('search-page').hidden) query.focus();

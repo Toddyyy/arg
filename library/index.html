@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>北区图书馆</title>
+<script src="../assets/arg-progress.js" data-page="library"></script>
   <style>
     body { isolation: isolate; margin: 0; background: #100d0b; }
     main { min-height: 100vh; isolation: isolate; }
@@ -858,6 +859,7 @@
       advance();
     });
     function startDialogue(lastRow = -1, letters = 0, due = Date.now() + 2000) {
+      window.argProgress?.('device_dialogue');
       controls.forEach(control => control.enable(false));
       device.classList.add('fully-unlocked');
       testStory.disabled = true;
@@ -1245,6 +1247,7 @@
       startEchoLight();
     }
     function unlockEncore() {
+      window.argProgress?.(encore.finalEnding ? 'final_unlocked' : 'encore_unlocked');
       const host = document.querySelector('#encore-device');
       host.classList.add('solved');
       device.classList.add('fully-unlocked');
@@ -1284,6 +1287,7 @@
         thanks.classList.add('revealing');
         button.setAttribute('aria-labelledby', thanks.id);
         encore.thanked = true;
+        window.argProgress?.('final_thanks');
         saveProgress();
       };
     }
@@ -1335,6 +1339,7 @@
       device.scrollIntoView({block:'center',behavior:'instant'});
     };
     function startSafeEnding() {
+      window.argProgress?.('safe_ending');
       const way = firstRoute === 'left' ? '右边的通道' : '左边的楼梯';
       const rescue = '监听器：“……听得到吗……我们逃出来了……从'+way+'走了几步就看到出口了……看到消防车了……刚才还是挺危……幸亏……你……喂，听得到吗……”';
       const concert = authorLines.length;

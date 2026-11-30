@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>游戏开始</title>
+<script src="assets/arg-progress.js" data-page="opening"></script>
   <style>
     body { max-width: 720px; margin: 48px auto; padding: 0 24px; color: #222; background: #fff; font: 17px/1.9 "PingFang SC", "Microsoft YaHei", sans-serif; }
     h1 { font-size: 26px; }
@@ -241,6 +242,7 @@
       if (step < replies.length) draft.append(typingDots('你正在输入'));
     }
     function openPhone() {
+      window.argProgress?.('opening_sms');
       opened = true;
       alert.hidden = true;
       if (!receivedAt) receivedAt = Date.now();
