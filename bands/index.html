@@ -570,7 +570,7 @@
       profileView.hidden = Boolean(page);
       articleView.hidden = !page;
       for (const item of articlePages) item.hidden = item !== page;
-      document.title = page ? page.querySelector('h1').textContent : profileTitle;
+      document.title = profileTitle;
       window.scrollTo(0, 0);
       if (page) {
         page.focus({ preventScroll: true });
