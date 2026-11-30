@@ -106,7 +106,7 @@
   .login { width: 340px; margin: 0 auto; }
   .login label { display: block; font-size: 13px; color: #5f6368; margin: 0 0 6px 2px; }
   .login input { width: 100%; height: 44px; border: 1px solid #dadce0; border-radius: 6px; padding: 0 12px; font: inherit; font-size: 16px; outline: none; }
-  .login input:focus { border-color: #3887c6; box-shadow: 0 0 0 1px #3887c6; }
+  .login input:focus { border-color: #777; }
   .login .err { min-height: 20px; font-size: 13px; color: #d93025; margin: 6px 2px 0; }
   .login .forgot { display: inline-block; margin: 2px 2px 0; font-size: 13px; color: #3887c6; cursor: pointer; }
   .login .forgot:hover { text-decoration: underline; }
@@ -238,7 +238,7 @@
   .sp { padding: 26px 0 80px; }
   .sp .bar { display: flex; gap: 8px; width: 776px; }
   .sp .bar input { flex: 1; height: 40px; border: 1px solid #bdbdbd; border-radius: 0; padding: 0 10px; font: inherit; font-size: 16px; outline: none; }
-  .sp .bar input:focus { border-color: #3887c6; box-shadow: 0 0 0 1px #3887c6 inset; }
+  .sp .bar input:focus { border-color: #777; }
   .sp .bar button { height: 40px; padding: 0 16px; background: #3887c6; color: #fff; font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
   .sp .bar button svg { width: 15px; height: 15px; fill: #fff; }
   .sp .bar button:hover { background: #2c6fa6; }
@@ -471,7 +471,7 @@
   .captcha-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin-top: 10px; }
   .captcha-tile { position: relative; display: block; width: 100%; aspect-ratio: 1; overflow: hidden; background: #000; text-decoration: none !important; }
   .captcha-photo { position: absolute; inset: 0; background-image: var(--captcha-atlas); background-size: 300% 2500%; background-repeat: no-repeat; transition: filter .18s, transform .18s; }
-  .captcha-tile:focus-visible { outline: 3px solid #3887c6; outline-offset: 1px; z-index: 1; }
+  .captcha-tile:focus-visible { outline: 3px solid #777; outline-offset: 1px; z-index: 1; }
   .captcha-tile[aria-pressed="true"] { outline: 4px solid #3887c6; outline-offset: -4px; }
   .captcha-tile[aria-pressed="true"]::after { content: '✓'; position: absolute; left: 6px; top: 6px; width: 23px; height: 23px; border-radius: 50%; background: #3887c6; color: #fff; font-size: 16px; line-height: 23px; text-align: center; }
   .captcha-grid .captcha-tile.is-anomalous .captcha-photo { transform: none; filter: none; transition: none; }
@@ -551,6 +551,7 @@ a.trow {color:inherit;text-decoration:none}
   .ring-photo img { width:100%; margin:0; transform:scale(var(--ring-zoom)); transform-origin:top left; }
   .nose-ring-refresh { display:grid; place-items:center; color:#999; position:absolute; left:calc(27.4% * var(--ring-zoom)); top:calc(54.2% * var(--ring-zoom)); transform:translate(-50%,-50%); width:calc(7.4% * var(--ring-zoom)); height:calc(6.4% * var(--ring-zoom)); min-width:18px; min-height:16px; border:0; padding:0; background:transparent; cursor:pointer; }
 </style>
+<link rel="stylesheet" href="../../../assets/interaction.css">
 </head>
 <body>
 
