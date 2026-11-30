@@ -1,6 +1,6 @@
-/* Anonymous milestone counts only. Set endpoint after the free backend is deployed. */
+/* Anonymous milestone counts only. Backend deployed on Cloudflare Workers Free + D1. */
 (() => {
-  const endpoint = '';
+  const endpoint = 'https://arg-progress.wangchangheng.workers.dev';
   const script = document.currentScript;
   const page = script?.dataset.page;
   const key = 'arg.analytics.v1';

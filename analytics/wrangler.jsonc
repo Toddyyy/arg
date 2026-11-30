@@ -3,7 +3,18 @@
   "main": "worker.mjs",
   "compatibility_date": "2026-11-30",
   "workers_dev": true,
-  "vars": { "GAME_ORIGIN": "https://toddyyy.github.io" },
-  "d1_databases": [{ "binding": "DB", "database_name": "arg-progress" }],
-  "observability": { "enabled": false }
+  "vars": {
+    "GAME_ORIGIN": "https://toddyyy.github.io"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "arg-progress",
+      "database_id": "27d215e8-f366-41a9-9f8a-98df8b34beee"
+    }
+  ],
+  "observability": {
+    "enabled": false
+  },
+  "account_id": "c1d4afec66817acc28f86e5601dc1e56"
 }

@@ -56,7 +56,7 @@ test('reject foreign origins, unknown stages, SQL strings, oversized payloads', 
 });
 function browser({ origin = 'https://toddyyy.github.io', endpoint = true, storage = new Map(), fail = false } = {}) {
   let code = readFileSync(new URL('../assets/arg-progress.js', import.meta.url), 'utf8');
-  if (endpoint) code = code.replace("const endpoint = '';", "const endpoint = 'https://stats.example';");
+  code = code.replace(/const endpoint = [^;]+;/, "const endpoint = " + JSON.stringify(endpoint ? "https://stats.example" : "") + ";");
   const timers = new Map(), calls = [], listeners = {};
   let serial = 0;
   const context = { location: { origin, pathname: '/arg/', search: '', hash: '' },

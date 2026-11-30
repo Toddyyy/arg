@@ -1,6 +1,6 @@
 # ARG 轻量进度统计
 
-状态：实现完成；未配置 Cloudflare 账号和线上接收地址前，采集保持关闭，不上传任何数据。
+状态：已部署到 https://arg-progress.wangchangheng.workers.dev ，游戏上报地址已配置。查看口令只保存在本机项目根目录的「统计后台访问口令.txt」，不在 Git 仓库中。
 
 ## 统计口径
 
