@@ -63,6 +63,21 @@
 #sms-test-exit{position:fixed;top:max(8px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));padding:5px 12px;border:1px dashed #adb6bd;border-radius:4px;background:#272c30;color:#eee;cursor:pointer}
 @media(max-width:480px){#sms-view .phone{width:min(85vw,calc((100svh - 164px)*.5),365px)}}
 
+    .arg-fiction-notice {
+  position: fixed;
+  right: calc(10px + env(safe-area-inset-right, 0px));
+  bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  z-index: 2147483647;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.9);
+  color: #666;
+  font: 11px/1.5 Arial, sans-serif;
+  letter-spacing: normal;
+  pointer-events: none;
+  user-select: none;
+}
+    .reset-records { margin: 32px 0 48px; padding: 8px 16px; border: 1px solid #ccc; border-radius: 4px; background: #f7f7f7; color: #555; }
   </style>
 </head>
 <body>
@@ -93,6 +108,7 @@
       <p><button class="message-link" id="open-message" type="button">新信息，来自谷脆格</button></p>
     </section>
 
+    <button class="reset-records" id="reset-records" type="button">重置一切记录</button>
   </main>
   <button id="sms-alert" hidden aria-label="打开谷脆格的新短信">
     <span class="sms-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5h16v12H9l-5 3z" stroke-linejoin="round"/><path d="M8 9h8m-8 4h5"/></svg></span>
@@ -107,7 +123,29 @@
     <div class="composer"><span class="plus" aria-hidden="true">＋</span><div class="draft-field"><span id="draft" aria-label="回复草稿"></span><button type="button" id="send-sms" aria-label="发送短信"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button></div></div>
 <span class="gesture" aria-hidden="true"></span>
 </div></div><button id="sms-test-exit" type="button">退出手机（测试）</button></dialog>
+  <div class="arg-fiction-notice">虚构内容 · 互动作品</div>
   <script>
+    document.getElementById('reset-records').addEventListener('click', () => {
+      if (!window.confirm('确定重置一切游戏记录吗？账号登录、解锁进度、浏览记录和解谜记录都将清除。')) return;
+      const keys = [
+        'huoyuan_history', 'huoyuan_accounts',
+        'huoyuan-copy.sidebar-open', 'huoyuan-copy.sms-stage.v1', 'huoyuan-copy.sms-stage.v2',
+        'plf-access-v1', 'plf-monitor-phone-v1', 'riff-workbench-v1',
+        'north-library-booking', 'north-library.progress.v1',
+        'acoustics_unlocked', 'acoustics_viewed_dates'
+      ];
+      try {
+        for (const storage of [localStorage, sessionStorage]) {
+          for (const key of keys) storage.removeItem(key);
+        }
+      } catch {
+        window.alert('浏览器未允许清除记录，请检查网站存储权限后重试。');
+        return;
+      }
+      history.replaceState(null, '', location.pathname + location.search);
+      window.scrollTo(0, 0);
+      location.reload();
+    });
     const phone = document.getElementById('sms-view');
     const alert = document.getElementById('sms-alert');
     const messages = document.getElementById('messages');
