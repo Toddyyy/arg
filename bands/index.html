@@ -178,7 +178,7 @@
     }
     .service-sheet::backdrop { background: #0008; }
     html:has(.service-sheet[open]) { overflow: hidden; }
-    .service-panel { padding: 18px 20px calc(26px + env(safe-area-inset-bottom)); }
+    .service-panel { min-height: 48dvh; padding: 18px 20px calc(26px + env(safe-area-inset-bottom)); }
     .service-panel h2 { padding: 0 28px; text-align: center; font-size: 16px; }
     .service-panel form { top: 18px; left: 16px; right: auto; }
     .service-panel form button { display: grid; place-items: center; border-radius: 50%; background: #f7f7f7; }
