@@ -210,7 +210,7 @@
     function renderPhone() {
       clearTimeout(chatTimer);
       if (!phone.open) return;
-      send.disabled = step >= replies.length;
+      send.disabled = true;
       draft.replaceChildren();
       if (replyDue) {
         if (Date.now() < replyDue) {
@@ -239,7 +239,13 @@
           return;
         }
       }
-      if (step < replies.length) draft.append(typingDots('你正在输入'));
+      if (step >= replies.length) return;
+      const wake = phone.getAnimations({ subtree: true }).find(animation => animation.animationName === 'wake');
+      const fadeRemaining = wake ? Math.max(0, wake.effect.getComputedTiming().endTime - wake.currentTime) : 0;
+      chatTimer = setTimeout(() => {
+        draft.append(typingDots('你正在输入'));
+        send.disabled = false;
+      }, fadeRemaining + 1000);
     }
     function openPhone() {
       window.argProgress?.('opening_sms');
@@ -271,9 +277,6 @@
     observer.observe(document.getElementById('open-message'));
     send.addEventListener('click', () => {
       if (!phone.open || step >= replies.length) return;
-      if (replyDue) {
-        while (responseIndex < responses[step - 1].length) receiveNextMessage();
-      }
       addMessage(replies[step], true);
       step += 1;
       responseIndex = 0;

@@ -739,12 +739,17 @@
         messages.append(receipt);
       }
       draft.replaceChildren();
-      sendSms.disabled = rewindStep === null && sent >= replies.length;
+      sendSms.disabled = rewindStep === null;
       if (replyDue && rewindStep === null) {
         bubble('').append(typingDots('对方正在输入'));
         chatTimer = setTimeout(() => { replyDue = 0; renderChat(); saveProgress(); }, Math.max(0, replyDue - Date.now()));
       } else if (rewindStep === null && sent < replies.length) {
-        draft.append(typingDots('你正在输入'));
+        const wake = smsView.getAnimations({ subtree: true }).find(animation => animation.animationName === 'wake');
+        const fadeRemaining = wake ? Math.max(0, wake.effect.getComputedTiming().endTime - wake.currentTime) : 0;
+        chatTimer = setTimeout(() => {
+          draft.append(typingDots('你正在输入'));
+          sendSms.disabled = false;
+        }, fadeRemaining + 1000);
       }
       if (rewindStep === null && sent === 3 && !replyDue) {
         newsDue ||= Date.now() + 2000;

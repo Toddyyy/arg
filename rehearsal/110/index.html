@@ -298,7 +298,7 @@ function renderPhone(){
   if(phone.sent===2||!phone.replyDue)bubble('这个不就是你的吗？我记得是那天......反正没人在用这个，你拿走好了');
  }
  $('draft').replaceChildren();
- $('send-sms').disabled=phone.sent>=2;
+ $('send-sms').disabled=true;
 
  if(phone.sent===2){
   bubble(outgoingTexts[1],'outgoing');
@@ -307,7 +307,12 @@ function renderPhone(){
   bubble('').append(typingDots('对方正在输入'));
   chatTimer=setTimeout(renderPhone,phone.replyDue-now);
  }else{
-  $('draft').append(typingDots('你正在输入'));
+  const wake = $('sms-view').getAnimations({ subtree: true }).find(animation => animation.animationName === 'wake');
+  const fadeRemaining = wake ? Math.max(0, wake.effect.getComputedTiming().endTime - wake.currentTime) : 0;
+  chatTimer = setTimeout(() => {
+    $('draft').append(typingDots('你正在输入'));
+    $('send-sms').disabled = false;
+  }, fadeRemaining + 1000);
  }
  messages.parentElement.scrollTop=messages.parentElement.scrollHeight;
 }
