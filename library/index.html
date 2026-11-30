@@ -20,7 +20,8 @@
     }
 
     main { min-height: 100svh; display: grid; place-items: center; overflow: clip; }
-    .device { width: min(92vw, 68svh, 680px); height: auto; overflow: visible; user-select: none; filter: drop-shadow(0 9px 10px #0009); }
+    .device { width: min(92vw, 68svh, 680px); height: auto; overflow: visible; user-select: none; }
+    .device-housing { filter:drop-shadow(0 9px 10px #0009); }
     .knob { cursor: grab; touch-action: none; outline: none; }
     .knob:active { cursor: grabbing; }
     .target { fill: transparent; }
@@ -37,6 +38,14 @@
   font-size: .75rem;
 }
     .test-reset:hover { background: #211314; }
+    #reset-options {
+      position:absolute; left:.5rem; bottom:100%; width:max-content; max-width:calc(100vw - 1rem);
+      max-height:calc(100vh - 4rem); max-height:calc(100dvh - 4rem); overflow-y:auto;
+      padding:.25rem; background:#191415; border:1px solid #653234; border-radius:.35rem;
+    }
+    #reset-options:not([hidden]) { display:grid; }
+    #reset-options button { border:0; min-height:2.5rem; color:#ebdeda; text-align:left; }
+    #reset-options button:disabled { opacity:.5; }
     .arg-fiction-notice {
   position: fixed;
   right: calc(10px + env(safe-area-inset-right, 0px));
@@ -103,11 +112,20 @@
     #tip-dialog img { display:block; width:min(86vw,78svh,560px); height:auto; }
     #tip-dialog button { position:absolute; top:.4em; right:.4em; border:0; border-radius:50%; background:#252525; color:white; font-size:1.25rem; width:2em; height:2em; cursor:pointer; }
     @media (prefers-reduced-motion:no-preference) {
-      .echo-trace { stroke:url(#echo-highlight); opacity:1; }
-      #encore-device .echo-trace { stroke:url(#final-echo-highlight); }
-      .echo-forming {
-        animation:echo-form 1.333333s linear both;
+      .echo-waveform { animation:echo-form 1.333333s linear both; }
+      .echo-waveform::before { opacity:.55; }
+      .echo-light {
+        position:absolute; inset:0;
+        -webkit-mask:var(--echo-shape) center / 100% 100% no-repeat;
+        mask:var(--echo-shape) center / 100% 100% no-repeat;
       }
+      .echo-light::after {
+        content:""; position:absolute; inset:0 -100% 0 0;
+        background:linear-gradient(90deg,transparent 68%,#ffb2aab3 88%,#ffe4de 98%,transparent) 0 0 / 50% 100% repeat-x;
+        animation:echo-sweep 1.333333s linear infinite;
+      }
+      .echo-offscreen .echo-light::after { animation-play-state:paused; }
+      @keyframes echo-sweep { from { transform:translateX(-50%); } to { transform:translateX(0); } }
       @keyframes echo-form {
         from { clip-path:inset(0 100% 0 0); }
         to { clip-path:inset(0); }
@@ -125,10 +143,15 @@
     }
     #rescue-call, .recalled-call { position:relative; isolation:isolate; }
     #rescue-call button { position:absolute; inset:0; width:100%; border:0; padding:0; background:transparent; cursor:pointer; }
-    body:has(#rescue-call svg, .recalled-call svg) { overflow-x:clip; }
-    #rescue-call button svg, .recalled-call > svg, #final-echo-wave > svg {
+    body:has(.recalled-call, #rescue-call.has-echo-wave) { overflow-x:clip; }
+    .echo-waveform {
+      --echo-shape:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 440 130' preserveAspectRatio='none'%3E%3Cpath d='M0 68H62L66 66 69 74 73 54 76 92 79 41 82 85 85 60 89 72 93 68H106L110 67 113 71 116 62 119 75 122 67 128 68H138L141 58 144 80 147 43 150 96 153 21 156 113 159 50 162 79 165 65 170 68H179L182 58 184 84 187 30 189 105 192 3 195 120 198 48 200 88 203 60 206 71 211 68H217L220 53 223 91 225 39 228 104 231 56 234 74 238 65 242 68L246 62 249 76 252 44 255 102 258 15 261 128 264 36 267 93 270 52 273 76 276 62 280 68H288L291 56 294 86 297 38 300 94 303 57 306 75 309 64 313 71 317 67 322 68H335L339 61 342 82 346 39 349 105 352 53 356 76 360 64 365 68H440' fill='none' stroke='%23ff7168' stroke-width='1.2' stroke-linejoin='round'/%3E%3C/svg%3E");
       z-index:-1; position:absolute; top:0; left:50%; transform:translateX(-50%);
-      width:100vw; height:100%; pointer-events:none; filter:drop-shadow(0 0 3px #af352d);
+      width:100vw; height:100%; pointer-events:none;
+    }
+    .echo-waveform::before {
+      content:""; position:absolute; inset:0; background:var(--echo-shape) center / 100% 100% no-repeat;
+      filter:drop-shadow(0 0 1.4px #ff3c30cc) drop-shadow(0 0 3px #af352d);
     }
     #subtitles p { margin: 0 0 .4em; white-space: pre-line; }
     .test-footer, .arg-fiction-notice { z-index: 2; }
@@ -177,7 +200,6 @@
 
     @keyframes arrive { from { opacity:0; transform:translate(-50%,-115%); } }
     body.reading-sms { overflow:hidden; }
-    .reading-sms .test-footer { box-sizing:border-box; max-width:100%; overflow-x:auto; white-space:nowrap; }
     body.reading-sms main,body.reading-sms #subtitles,body.reading-sms #test-story { display:none; }
     body.reading-sms::before { filter:blur(4px) brightness(.84); }
     #sms-view:not([hidden]) { position:fixed; inset:0; display:grid; place-items:center; }
@@ -380,7 +402,7 @@
           <circle r="38" fill="black"/>
         </mask>
       </defs>
-      <use href="#photo" clip-path="url(#housing)"/>
+      <g class="device-housing"><use href="#photo" clip-path="url(#housing)"/></g>
       <g transform="translate(729 788)"><g mask="url(#flat-panel)"><use href="#photo" x="-838" y="-923"/></g></g>
       <g transform="translate(893 788)"><g mask="url(#flat-panel)"><use href="#photo" x="-906" y="-935"/></g></g>
       <g id="wiring" aria-hidden="true" pointer-events="none">
@@ -442,7 +464,21 @@
     <button id="continue-prompt" hidden>点击屏幕以继续</button>
     <div class="arg-fiction-notice">虚构内容 · 互动作品</div>
   </main>
-    <footer class="test-footer"><button type="button" class="test-reset" id="reset">重制（仅供测试）</button> <button type="button" class="test-reset" id="test-story">进入剧情（仅供测试）</button> <button type="button" class="test-reset" id="skip-choice">跳到二选一（仅供测试）</button> <button type="button" class="test-reset" id="skip-phone">跳到手机页面（仅供测试）</button> <button type="button" class="test-reset" id="skip-second-choice">跳到第二次二选一（仅供测试）</button> <button type="button" class="test-reset" id="test-concert">重看好结局开头</button> <button type="button" class="test-reset" id="test-encore">测试后记密码</button> <button type="button" class="test-reset" id="test-recall">重看声波回响</button> <button type="button" class="test-reset" id="test-final">直达真真结局（仅供测试）</button> <button type="button" class="test-reset" id="test-final-password">测试真真结局密码</button></footer>
+    <footer class="test-footer">
+      <button type="button" class="test-reset" id="reset-toggle" aria-controls="reset-options" aria-expanded="false">重制</button>
+      <div id="reset-options" role="group" aria-label="选择重制位置" hidden>
+        <button type="button" class="test-reset" id="reset">从设备开头重新开始</button>
+        <button type="button" class="test-reset" id="test-story">剧情开头</button>
+        <button type="button" class="test-reset" id="skip-choice">第一次二选一</button>
+        <button type="button" class="test-reset" id="skip-phone">手机短信</button>
+        <button type="button" class="test-reset" id="skip-second-choice">第二次二选一</button>
+        <button type="button" class="test-reset" id="test-concert">好结局开头</button>
+        <button type="button" class="test-reset" id="test-encore">后记密码</button>
+        <button type="button" class="test-reset" id="test-recall">声波回响</button>
+        <button type="button" class="test-reset" id="test-final">真真结局</button>
+        <button type="button" class="test-reset" id="test-final-password">真真结局密码（已输入）</button>
+      </div>
+    </footer>
 
   <section id="subtitles" aria-label="对讲字幕" hidden>
     <div id="transcript"></div>
@@ -486,18 +522,7 @@
   <dialog id="tip-dialog" aria-label="打赏作者"><img src="../assets/Toddy赞赏码.jpg" alt="Toddy 的赞赏码"><form method="dialog"><button aria-label="关闭">×</button></form></dialog>
   <template id="echo-wave">
     <button type="button" aria-label="回听这段监听器录音">
-      <svg viewBox="0 0 440 130" preserveAspectRatio="none" aria-hidden="true">
-        <defs>
-          <linearGradient class="echo-gradient" id="echo-highlight" gradientUnits="userSpaceOnUse" x1="0" x2="440" spreadMethod="repeat">
-            <stop offset="0" stop-color="#ff7168" stop-opacity=".48"/>
-            <stop offset=".68" stop-color="#ff7168" stop-opacity=".48"/>
-            <stop offset=".88" stop-color="#ffb2aa" stop-opacity=".8"/>
-            <stop offset=".98" stop-color="#ffe4de"/>
-            <stop offset="1" stop-color="#ff7168" stop-opacity=".48"/>
-          </linearGradient>
-        </defs>
-        <g class="echo-forming"><path class="echo-trace" d="M0 68H62L66 66 69 74 73 54 76 92 79 41 82 85 85 60 89 72 93 68H106L110 67 113 71 116 62 119 75 122 67 128 68H138L141 58 144 80 147 43 150 96 153 21 156 113 159 50 162 79 165 65 170 68H179L182 58 184 84 187 30 189 105 192 3 195 120 198 48 200 88 203 60 206 71 211 68H217L220 53 223 91 225 39 228 104 231 56 234 74 238 65 242 68L246 62 249 76 252 44 255 102 258 15 261 128 264 36 267 93 270 52 273 76 276 62 280 68H288L291 56 294 86 297 38 300 94 303 57 306 75 309 64 313 71 317 67 322 68H335L339 61 342 82 346 39 349 105 352 53 356 76 360 64 365 68H440" fill="none" stroke="#ff7168" stroke-width="1.2" opacity=".94" style="filter: drop-shadow(0 0 1.4px rgba(255, 60, 48, .8))" stroke-linejoin="round"/></g>
-      </svg>
+      <span class="echo-waveform" aria-hidden="true"><span class="echo-light"></span></span>
     </button>
   </template>
   <script>
@@ -778,7 +803,7 @@
       wakeText.hidden = true;
       ending.hidden = true;
       smsAlert.hidden = true;
-      forumNews.href = replaying || freshForum ? '../huoyuan/t/1847/#replay' : '../huoyuan/t/1847/';
+      forumNews.hash = replaying ? '#repeat-ending' : freshForum ? '#replay' : '';
       const clock = new Intl.DateTimeFormat('zh-CN', {hour:'2-digit', minute:'2-digit', hourCycle:'h23'});
       document.querySelector('#phone-time').textContent = clock.format(Date.now());
       smsView.hidden = false;
@@ -831,6 +856,25 @@
     const talkCode = '34152';
     const finalEncorePassword = '42513';
     const testStory = document.querySelector('#test-story');
+    const resetToggle = document.querySelector('#reset-toggle');
+    const resetOptions = document.querySelector('#reset-options');
+    function setResetMenu(open) {
+      resetOptions.hidden = !open;
+      resetToggle.setAttribute('aria-expanded', String(open));
+    }
+    resetToggle.onclick = () => setResetMenu(resetOptions.hidden);
+    resetOptions.onclick = event => {
+      if (event.target.closest('button')) {
+        setResetMenu(false);
+        resetToggle.focus({preventScroll:true});
+      }
+    };
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !resetOptions.hidden) {
+        setResetMenu(false);
+        resetToggle.focus({preventScroll:true});
+      }
+    });
     let subtitleTimer;
     let scrollFrame;
     let scrollTarget;
@@ -858,6 +902,11 @@
     let revealAt = 0;
     let nextLine = null;
     document.addEventListener('click', event => {
+      if (event.target.closest('.test-footer')) return;
+      if (!resetOptions.hidden) {
+        setResetMenu(false);
+        return;
+      }
       if (!nextLine || (!routes.hidden && !firstRoute)) return;
       if (event.target.closest('button, a') && event.target !== promptButton) return;
       const advance = nextLine;
@@ -978,7 +1027,8 @@
         if (!drag || drag.id !== e.pointerId) return;
         const delta = drag.y-e.clientY;
         if (Math.abs(delta)>4) drag.moved=true;
-        if (drag.moved) adjust(drag.value+Math.round(delta/16));
+        const next = Math.max(1, Math.min(5, drag.value+Math.round(delta/16)));
+        if (drag.moved && next !== value) adjust(next);
       };
       knob.onpointerup = e => {
         if (!drag || drag.id !== e.pointerId) return;
@@ -994,6 +1044,8 @@
       };
     }));
     function resetDevice() {
+      echoVisibility.disconnect();
+      endingLineSize.disconnect();
       putDeviceBack();
       encore = null;
       document.body.append(concertActions);
@@ -1044,8 +1096,10 @@
     });
     document.querySelector('#skip-phone').onclick = () => {
       const originalRoute = firstRoute || 'left';
+      const repeatFailure = replaying;
       resetDevice();
       firstRoute = originalRoute;
+      replaying = repeatFailure;
       connectAll();
       controls.forEach((control,i) => control.set(i < code.length ? code[i] : Number(talkCode[i - code.length])));
       setRunning(true);
@@ -1209,6 +1263,8 @@
     };
     const leads = [...device.querySelectorAll('defs path[id^="lead-"]')];
     const originalPaths = leads.map(path=>path.getAttribute('d'));
+    const jacket = device.querySelector('#jacket');
+    const originalJacketY = jacket.getAttribute('y'), originalJacketHeight = jacket.getAttribute('height');
     const sidePaths = [
       'M244 -54 V-122 C244 -165 231 -198 226 -240',
       'M412 -53 V-124 C412 -168 418 -208 426 -240',
@@ -1227,30 +1283,17 @@
       document.querySelector('main').prepend(device);
       document.querySelector('#encore-device').remove();
       leads.forEach((path,i)=>path.setAttribute('d',originalPaths[i]));
+      jacket.setAttribute('y',originalJacketY);
+      jacket.setAttribute('height',originalJacketHeight);
       device.classList.remove('power-off');
     }
-    const echoMotion = matchMedia('(prefers-reduced-motion: no-preference)');
-    let echoFrame;
-    function startEchoLight() {
-      cancelAnimationFrame(echoFrame);
-      const gradients = [...document.querySelectorAll('.echo-gradient')];
-      if (!gradients.length || !echoMotion.matches) return;
-      const width = gradients[0].ownerSVGElement.viewBox.baseVal.width;
-      const start = performance.now();
-      function paintEcho(now) {
-        if (!gradients.some(gradient => gradient.isConnected)) return;
-        const phase = Math.max(0, now - start) / (4000 / 3) % 1;
-        for (const gradient of gradients) gradient.setAttribute('gradientTransform', `translate(${phase * width})`);
-        echoFrame = requestAnimationFrame(paintEcho);
-      }
-      echoFrame = requestAnimationFrame(paintEcho);
-    }
-    echoMotion.addEventListener('change', startEchoLight);
-
+    const echoVisibility = new IntersectionObserver(entries => {
+      for (const entry of entries) entry.target.classList.toggle('echo-offscreen', !entry.isIntersecting);
+    });
     function attachEchoWave(line, wave) {
       line.classList.add('has-echo-wave');
       line.append(wave);
-      startEchoLight();
+      echoVisibility.observe(wave);
     }
     function unlockEncore() {
       window.argProgress?.(encore.finalEnding ? 'final_unlocked' : 'encore_unlocked');
@@ -1266,7 +1309,6 @@
       }
       button.id = 'final-echo-wave';
       button.setAttribute('aria-label', '聆听回声');
-      button.querySelector('linearGradient').id = 'final-echo-highlight';
       const thanks = document.createElement('span');
       thanks.id = 'echo-thanks';
       const quote = document.createElement('span');
@@ -1306,6 +1348,9 @@
       transcript.after(host);
       host.append(device);
       leads.forEach((path,i)=>path.setAttribute('d',sidePaths[i]));
+      // The ending's cable tails stop at -240; only shade their visible length.
+      jacket.setAttribute('y','-280');
+      jacket.setAttribute('height','520');
       device.classList.remove('fully-unlocked','power-off');
       connected = encore.connected?.slice() || sockets.map(()=>false);
       renderWiring();
@@ -1344,6 +1389,14 @@
       Array.from(finalEncorePassword, Number).forEach((digit,i)=>controls[9+i].adjust(digit));
       device.scrollIntoView({block:'center',behavior:'instant'});
     };
+    // Follow a new line or wrap after layout, instead of measuring each typed character.
+    const endingLineSize = new ResizeObserver(entries => {
+      const line = entries[0]?.target;
+      if (line && line === transcript.lastElementChild) {
+        window.scrollBy({top:line.getBoundingClientRect().bottom - innerHeight / 2,
+          behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+      }
+    });
     function startSafeEnding() {
       window.argProgress?.('safe_ending');
       const way = firstRoute === 'left' ? '右边的通道' : '左边的楼梯';
@@ -1427,17 +1480,21 @@
         const quote = document.createElement('span');
         quote.className = 'echo-quote';
         quote.textContent = text.slice(open+1,close < 0 ? text.length : close);
-        line.replaceChildren(text.slice(0,open+1),quote,close < 0 ? '' : text.slice(close));
+        const speech = document.createElement('span');
+        speech.append('“',quote,close < 0 ? '' : text.slice(close));
+        line.replaceChildren(text.slice(0,open),speech);
+        return speech;
       }
       function markRecalledLine(line) {
         line.classList.add('recalled-call');
-        const svg = document.querySelector('#echo-wave').content.querySelector('svg').cloneNode(true);
-        attachEchoWave(line, svg);
+        const wave = document.querySelector('#echo-wave').content.querySelector('.echo-waveform').cloneNode(true);
+        attachEchoWave(line, wave);
       }
       function recall(event) {
         event.stopPropagation();
         cancelAnimationFrame(scrollFrame);
         scrollTarget = undefined;
+        echoVisibility.disconnect();
         endingRow = returnRow;
         endingLetters = 0;
         typeLine();
@@ -1458,6 +1515,7 @@
         else window.scrollBy({top:-offset,behavior:'instant'});
       }
       function typeLine() {
+        endingLineSize.disconnect();
         if (endingRow === script.length - 1) {
           cancelAnimationFrame(scrollFrame);
           scrollTarget = undefined;
@@ -1472,7 +1530,7 @@
           addActions(transcript.lastElementChild,true);
           const afterwordText = document.createElement('p');
           afterwordText.className = 'coupler-caption';
-          afterwordText.textContent = '回声耦合器依旧静静地躺在图书馆地下一层的角落。';
+          afterwordText.textContent = '回声耦合器依旧静静地躺在北区图书馆地下一层的角落……';
           transcript.append(afterwordText);
           mountEncore({finalEnding:true});
           nextLine = null;
@@ -1500,38 +1558,58 @@
         }
         const line = appendLine(endingRow);
         const text = script[endingRow];
-        function type() {
-          endingLetters = endingRow === returnRow ? text.length : Math.min(text.length, endingLetters+1);
-          writeEndingLine(line,endingRow,text.slice(0,endingLetters));
-          if (endingRow === returnRow) markRecalledLine(line);
-          else followSubtitle(line.getBoundingClientRect().bottom);
-          if (endingLetters < text.length) {
-            subtitleTimer = setTimeout(type,25);
-          } else {
-            saveProgress();
-            nextLine = endingRow < script.length-1 ? () => {
-              endingRow++;
-              endingLetters = 0;
-              typeLine();
-            } : null;
-            if (endingRow === authorRevealRow && !document.body.classList.contains('author-revealed')) {
-              const advance = nextLine;
-              nextLine = () => {
-                document.body.classList.add('author-revealed');
-                nextLine = advance;
-                saveProgress();
-              };
-            }
+        function finishLine() {
+          saveProgress();
+          nextLine = endingRow < script.length-1 ? () => {
+            endingRow++;
+            endingLetters = 0;
+            typeLine();
+          } : null;
+          if (endingRow === authorRevealRow && !document.body.classList.contains('author-revealed')) {
+            const advance = nextLine;
+            nextLine = () => {
+              document.body.classList.add('author-revealed');
+              nextLine = advance;
+              saveProgress();
+            };
           }
         }
-        if (endingRow === returnRow && endingLetters === 0) {
-          line.textContent = '监听器：';
-          line.classList.add('echo-waiting');
-          nextLine = () => {
-            line.classList.replace('echo-waiting','echo-arriving');
-            type();
-          };
+        if (endingRow === returnRow) {
+          const label = text.slice(0,text.indexOf('“'));
+          function showWave() {
+            line.classList.remove('echo-waiting');
+            const speech = writeEndingLine(line,returnRow,text);
+            markRecalledLine(line);
+            if (endingLetters >= text.length) {
+              finishLine();
+              return;
+            }
+            // Reserve the full line height so the wave stays put when the words appear.
+            speech.style.visibility = 'hidden';
+            endingLetters = label.length;
+            saveProgress();
+            nextLine = () => {
+              speech.style.visibility = '';
+              line.classList.add('echo-arriving');
+              endingLetters = text.length;
+              finishLine();
+            };
+          }
+          if (endingLetters === 0) {
+            line.textContent = label;
+            line.classList.add('echo-waiting');
+            nextLine = showWave;
+          } else {
+            showWave();
+          }
           return;
+        }
+        endingLineSize.observe(line);
+        function type() {
+          endingLetters = Math.min(text.length, endingLetters+1);
+          writeEndingLine(line,endingRow,text.slice(0,endingLetters));
+          if (endingLetters < text.length) subtitleTimer = setTimeout(type,25);
+          else finishLine();
         }
         type();
       }

@@ -547,7 +547,7 @@ a.trow {color:inherit;text-decoration:none}
   @font-face { font-family:EchoScript; src:url('../../../assets/异文短信字形.ttf') format('truetype'); }
   body.alien-script, body.alien-script *, body.alien-script .logo .name { font-family:EchoScript,sans-serif; }
   .alien-script .logo .mark { display:none; }
-  .ring-photo { --ring-zoom:1.5; position:relative; overflow:hidden; width:min(260px,58vw); margin:0 auto .45em; }
+  .ring-photo { --ring-zoom:1.5; display:block; position:relative; overflow:hidden; width:min(260px,58vw); margin:0 auto .45em; }
   .ring-photo img { width:100%; margin:0; transform:scale(var(--ring-zoom)); transform-origin:top left; }
   .nose-ring-refresh { display:grid; place-items:center; color:#999; position:absolute; left:calc(27.4% * var(--ring-zoom)); top:calc(54.2% * var(--ring-zoom)); transform:translate(-50%,-50%); width:calc(7.4% * var(--ring-zoom)); height:calc(6.4% * var(--ring-zoom)); min-width:18px; min-height:16px; border:0; padding:0; background:transparent; cursor:pointer; }
 </style>
@@ -850,6 +850,8 @@ a.trow {color:inherit;text-decoration:none}
     $('avatarBtn').removeAttribute('title');
   }
   function route(restoreMenu = false) {
+    const repeatEnding = location.hash === '#repeat-ending';
+    if (repeatEnding && stage !== completedStage) saveStage(completedStage);
     for (const [node, value] of readableText) node.textContent = value;
     readableText.clear();
     if (stage === waterStage && !document.body.classList.contains('water-ui')) showWaterUI();
@@ -872,7 +874,7 @@ a.trow {color:inherit;text-decoration:none}
     const returningPhoto = [fullPhotoHash, singlePhotoHash].includes(location.hash);
     const finalPost = stage === completedStage && !returningPhoto;
     if (finalPost) {
-      if (location.hash) history.replaceState(null,'',location.pathname + location.search);
+      if (location.hash && !repeatEnding) history.replaceState(null,'',location.pathname + location.search);
       document.body.classList.remove('alien-script');
       document.title = '火缘社区';
     }
@@ -926,13 +928,14 @@ a.trow {color:inherit;text-decoration:none}
         const img = $('forum-ending').querySelector('.completion-photo img');
         img.src = '../../../assets/通关合照-刷新底图.jpg';
         img.alt = '猫戴着鼻环的通关合照';
-        const photo = document.createElement('div');
+        const photo = document.createElement(repeatEnding ? 'a' : 'div');
         photo.className = 'ring-photo';
         img.before(photo);
-        const ring = document.createElement('a');
+        const ring = document.createElement(repeatEnding ? 'span' : 'a');
         ring.className = 'nose-ring-refresh';
-        ring.href = '../../../library/#rewind';
-        ring.setAttribute('aria-label','点击猫的鼻环刷新页面');
+        const rewindLink = repeatEnding ? photo : ring;
+        rewindLink.href = '../../../library/#rewind';
+        rewindLink.setAttribute('aria-label', repeatEnding ? '再次回溯时间' : '点击猫的鼻环刷新页面');
         ring.innerHTML = `<svg aria-hidden="true" width="100%" height="100%" viewBox="0 0 96 77" overflow="visible" stroke-linecap="round" stroke-linejoin="round">
           <defs>
             <path id="nose-arcs" d="M30 -11C23 1 13 9 16 22M60 -11C66 1 75 8 76 20C78 38 64 49 47 49C39 49 32 47 26 42"/>
