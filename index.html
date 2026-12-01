@@ -40,7 +40,7 @@
     .received { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:4cqw; }
     .received time { display:block; text-align:center; margin-bottom:4cqw; }
     .received p { width:fit-content; max-width:78%; margin:2cqw 0; padding:2cqw 3.5cqw; border-radius:4.6cqw 4.6cqw 4.6cqw 1cqw; background:#e1e1e8; font-size:4.5cqw; line-height:1.4; }
-#sms-view{border:0;background:transparent;padding:10px;color:inherit}
+#sms-view{border:0;background:transparent;padding:10px 10px 62px;color:inherit}
 #sms-view[open]::after{content:"";position:fixed;inset:0;background:black;pointer-events:none;animation:wake 2.6s ease-in-out forwards}
 @keyframes wake{to{opacity:0}}
 @media(prefers-reduced-motion:reduce){#sms-alert,.typing span{animation:none!important}#sms-view::after{display:none}}
@@ -61,7 +61,7 @@
     #send-sms svg { width:65%; }
     #send-sms:disabled { background:#d5d5dc; cursor:default; }
 .gesture { width:35%; height:1.1cqw; margin:2.6cqw auto 1.7cqw; border-radius:5px; background:#151515; }
-#sms-test-exit{position:fixed;top:max(8px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));padding:5px 12px;border:1px dashed #adb6bd;border-radius:4px;background:#272c30;color:#eee;cursor:pointer}
+#sms-test-exit{display:block;position:absolute;bottom:10px;left:50%;transform:translateX(-50%);width:44px;height:44px;padding:0;border:1px solid #ffffff70;border-radius:50%;background:#272c30;color:white;font-size:28px;line-height:1;cursor:pointer}
 @media(max-width:480px){#sms-view .phone{width:min(85vw,calc((100svh - 164px)*.5),365px)}}
 
     .arg-fiction-notice {
@@ -84,7 +84,7 @@
 </head>
 <body>
   <main>
-    <p>内容待定</p>
+    <p>游戏开始页面未完工，内容待定</p>
     <section id="opening">
       <h1>2026年12月18日</h1>
       <p>又梦到他们了。</p>
@@ -124,7 +124,7 @@
     <div class="received"><time id="message-time"></time><div id="messages" role="log"></div></div>
     <div class="composer"><span class="plus" aria-hidden="true">＋</span><div class="draft-field"><span id="draft" aria-label="回复草稿"></span><button type="button" id="send-sms" aria-label="发送短信"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button></div></div>
 <span class="gesture" aria-hidden="true"></span>
-</div></div><button id="sms-test-exit" type="button">退出手机（测试）</button></dialog>
+</div></div><button id="sms-test-exit" type="button" aria-label="退出手机（测试）" title="退出手机（测试）">×</button></dialog>
   <div class="arg-fiction-notice">虚构内容 · 互动作品</div>
   <script>
     document.getElementById('reset-records').addEventListener('click', () => {
