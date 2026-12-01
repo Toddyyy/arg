@@ -722,6 +722,7 @@
     let sent = 0, replyDue = 0, chatTimer;
     const forumNews = document.querySelector('#forum-news');
     let rewindStep = null;
+    let rewoundMessages = 0;
     const sendPath = sendSms.querySelector('path');
     const sendArrow = sendPath.getAttribute('d');
     let newsDue = 0;
@@ -750,13 +751,12 @@
         const group = incoming[i];
         if (!group) continue;
         let count = group.length;
-        if (i === sent && replyDue) {
-          if (rewindStep !== null) count = i === 0 ? group.length : 0;
-          else {
-            count = Math.min(group.length, Math.max(0, 1 + Math.floor((now - replyDue) / messageInterval)));
-            if (count < group.length) nextMessageAt = replyDue + count * messageInterval;
-            else replyDue = 0;
-          }
+        if (i === sent && rewindStep !== null) {
+          count = replyDue ? 0 : group.length - rewoundMessages;
+        } else if (i === sent && replyDue) {
+          count = Math.min(group.length, Math.max(0, 1 + Math.floor((now - replyDue) / messageInterval)));
+          if (count < group.length) nextMessageAt = replyDue + count * messageInterval;
+          else replyDue = 0;
         }
         for (const text of group.slice(0, count)) bubble(text);
       }
@@ -792,7 +792,17 @@
     }
     sendSms.onclick = () => {
       if (rewindStep !== null) {
-        if (rewindStep < 11) { rewindStep++; renderRewind(); saveProgress(); }
+        if (rewindStep < 11) {
+          const group = incoming[sent];
+          if (group && !replyDue && rewoundMessages + 1 < group.length) {
+            rewoundMessages++;
+          } else {
+            rewindStep++;
+            rewoundMessages = 0;
+          }
+          renderRewind();
+          saveProgress();
+        }
         return;
       }
       if (sent >= replies.length) return;
@@ -1056,6 +1066,7 @@
       connected.fill(false);
       renderWiring();
       rewindStep = null;
+      rewoundMessages = 0;
       endingRow = endingLetters = 0;
       document.body.classList.remove('rewind','author-revealed','concert-ending','echo-recall');
       forumNews.inert = false;
@@ -1140,7 +1151,7 @@
       if (document.querySelector('#encore-device')) {
         Object.assign(encore, {connected:connected.slice(), dials:controls.map(c=>c.value()), running});
       }
-      const state = {encore, endingRow, endingLetters, authorRevealed:document.body.classList.contains('author-revealed'), connected, firstRoute, replaying, freshForum, rewindStep, dialogueVersion:16, ended:!ending.hidden || !smsView.hidden, smsOpened:!smsView.hidden, smsDue, sent, replyDue, newsDue, dials:controls.map(control => control.value()), running,
+      const state = {encore, endingRow, endingLetters, authorRevealed:document.body.classList.contains('author-revealed'), connected, firstRoute, replaying, freshForum, rewindStep, rewoundMessages, dialogueVersion:16, ended:!ending.hidden || !smsView.hidden, smsOpened:!smsView.hidden, smsDue, sent, replyDue, newsDue, dials:controls.map(control => control.value()), running,
         talking:testStory.disabled, due:revealAt, row:transcript.children.length-1,
         letters:transcript.lastElementChild?.textContent.length || 0};
       try { localStorage.setItem(progressKey, JSON.stringify(state)); } catch {}
@@ -1152,6 +1163,7 @@
       if (entry || (Number.isInteger(state?.rewindStep) && state.rewindStep >= 0 && state.rewindStep <= 13)) {
         connectAll();
         rewindStep = Math.max(2, entry ? Number(entry[1] || 0) : state.rewindStep);
+        rewoundMessages = !entry && Number.isInteger(state?.rewoundMessages) ? state.rewoundMessages : 0;
         if (rewindStep === 13 && Number.isInteger(state?.endingRow)) {
           endingRow = Math.max(0,state.endingRow);
           document.body.classList.toggle('author-revealed',state.authorRevealed === true);
