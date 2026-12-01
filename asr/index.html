@@ -411,6 +411,8 @@ function renderPage() {
     try { localStorage.setItem(viewsKey, JSON.stringify(viewed)); } catch {}
   }
   if (log) {
+    if (log.id === 'ASR190042') window.argProgress?.('lab_correspondence');
+    if (log.id === 'ASR160008') window.argProgress?.('lab_meeting');
     document.getElementById('record-date').textContent = log.name || dateLabel(log);
     document.getElementById('record-title').textContent = log.title || '';
     document.getElementById('record-body').innerHTML = log.body;

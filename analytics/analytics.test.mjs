@@ -86,3 +86,18 @@ test('client retains failed submissions for retry on next page', async () => {
   const next = browser({storage:b.storage});await next.tick();
   assert.deepEqual(next.calls[0].stages, ['opening']);
 });
+
+test('dashboard shows only the requested milestones in order while accepting queued legacy events', async () => {
+  const expected = ['opening', 'bands', 'rehearsal', 'notice', 'memorial', 'forum',
+    'login_zoey', 'login_xuan', 'monitor_outside', 'egg_naiwa', 'egg_jiaoda',
+    'lab_unlocked', 'daw_solved', 'monitor', 'monitor_history', 'monitor_recent',
+    'equipment_borrowed', 'lab_correspondence', 'lab_meeting', 'library',
+    'false_ending', 'false_photo_refresh', 'true_ending', 'true_true_ending', 'final_thanks'];
+  const env = environment();
+  assert.equal((await collect(env, { player, stages: ['opening_sms', ...expected] })).status, 204);
+  assert.equal((await collect(env, { player, stages: expected })).status, 204);
+  const result = await (await stats(env)).json();
+  assert.deepEqual(result.stages.map(stage => stage.id), expected);
+  assert.equal(result.total, 1);
+  assert.ok(result.stages.every(stage => stage.count === 1));
+});

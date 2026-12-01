@@ -1,6 +1,6 @@
-import { stages } from './stages.mjs';
+import { stages, legacyStageIds } from './stages.mjs';
 import { dashboard } from './dashboard.mjs';
-const allowedStages = new Set(stages.map(([id]) => id));
+const allowedStages = new Set([...stages.map(([id]) => id), ...legacyStageIds]);
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const headers = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' };
 const json = (data, status = 200, extra = {}) => Response.json(data, { status, headers: { ...headers, ...extra } });
@@ -57,7 +57,7 @@ export default {
       for (const chunk of chunks) { body.set(chunk, offset); offset += chunk.length; }
       const data = JSON.parse(new TextDecoder().decode(body));
       if (!data || !uuid.test(data.player) || !Array.isArray(data.stages) || !data.stages.length ||
-          data.stages.length > stages.length || data.stages.some(stage => !allowedStages.has(stage))) {
+          data.stages.length > allowedStages.size || data.stages.some(stage => !allowedStages.has(stage))) {
         return json({ error: 'Invalid event' }, 400, cors);
       }
       await env.DB.batch([...new Set(data.stages)].map(stage => env.DB.prepare(

@@ -194,7 +194,7 @@ function restore(){
  if(won)showSuccess();
  else if(draft.dialog){$('helpDialog').showModal();if(draft.dialog==='easyConfirm')$('easyConfirm').showModal()}
 }
-function showSuccess(){$('overlay').hidden=false;$('reset').disabled=true;document.querySelector('header').inert=true;document.querySelector('.workspace').inert=true;$('openResource').focus()}
+function showSuccess(){window.argProgress?.('daw_solved');$('overlay').hidden=false;$('reset').disabled=true;document.querySelector('header').inert=true;document.querySelector('.workspace').inert=true;$('openResource').focus()}
 for(let p=72;p>=36;p--){const d=document.createElement('div');d.className='key'+([1,3,6,8,10].includes(p%12)?' black':'');d.textContent=p%12===0?name(p):'';$('keys').append(d);if([1,3,6,8,10].includes(p%12)){let s=document.createElement('div');s.className='shade';s.style.top=`calc(${72-p} * var(--row))`;$('grid').append(s)}}
 for(let n=0;n<64;n++){let d=document.createElement('div');d.className='line'+(n%8===0?' major':'');d.style.left=n/64*100+'%';$('grid').append(d);if(n%8===0&&n<64){let t=document.createElement('span');t.style.left=n/64*100+'%';t.textContent=(Math.floor(n/32)+1)+'.'+(n/8%4+1);$('ruler').append(t)}}
 function lockNotes(locked){document.querySelectorAll('.note').forEach(n=>n.disabled=locked)}

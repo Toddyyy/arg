@@ -972,6 +972,7 @@ a.trow {color:inherit;text-decoration:none}
     const reload = e.target.closest('.reload-photo');
     if (reload) {
       if (reload.disabled) return;
+      if (stage === 0) window.argProgress?.('false_photo_refresh');
       const img = reload.closest('.cooked').querySelector('.post-img');
       if (location.hash === fullPhotoHash) {
         const current = Number(img.dataset.frame);

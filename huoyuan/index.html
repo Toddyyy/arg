@@ -1218,6 +1218,7 @@
     const total = hits.length + (hasEgg ? 1 : 0);
     let html = '<div class="count"><span>找到 <b>' + total + '</b> 个结果，关键词：<b>' + esc(q) + '</b></span><span>排序：相关性</span></div>';
     if (hasEgg) {
+      window.argProgress?.('egg_naiwa');
       html += '<div class="item egg"><img class="egg-avatar" src="' + EGG.avatar + '" alt="奶蛙彩蛋头像"><div>' +
         '<div class="title egg-t">' + esc(EGG.title) + '</div></div></div>';
     }
@@ -1458,6 +1459,8 @@
   if (xuanSaved && savedAccountState.current === 'xuan') currentUser = ACCOUNTS.xuan;
   function setUser(acc) {
     currentUser = acc;
+    if (acc === ACCOUNTS.zoey) window.argProgress?.('login_zoey');
+    if (acc === ACCOUNTS.xuan) window.argProgress?.('login_xuan');
     if (acc === ACCOUNTS.zoey) zoeySaved = true;
     if (acc === ACCOUNTS.xuan) xuanSaved = true;
     try {
