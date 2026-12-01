@@ -234,6 +234,8 @@
         if (step === replies.length) {
           const link = document.createElement('a');
           link.href = 'bands/#post-20261015';
+          link.target = '_blank';
+          link.rel = 'noopener';
           link.textContent = '公众号推文链接';
           addMessage('').append(link);
           scrollMessages();
