@@ -1215,12 +1215,18 @@
     $('spInput').value = q;
     const hits = matchingTopics(q);
     const hasEgg = eggMatch(q);
-    const total = hits.length + (hasEgg ? 1 : 0);
+    const hasZoeyEgg = ['交大', '上海交通大学', '上交', '上交大'].includes(q);
+    const total = hits.length + Number(hasEgg) + Number(hasZoeyEgg);
     let html = '<div class="count"><span>找到 <b>' + total + '</b> 个结果，关键词：<b>' + esc(q) + '</b></span><span>排序：相关性</span></div>';
     if (hasEgg) {
       window.argProgress?.('egg_naiwa');
       html += '<div class="item egg"><img class="egg-avatar" src="' + EGG.avatar + '" alt="奶蛙彩蛋头像"><div>' +
         '<div class="title egg-t">' + esc(EGG.title) + '</div></div></div>';
+    }
+    if (hasZoeyEgg) {
+      window.argProgress?.('egg_jiaoda');
+      html += '<div class="item egg">' + ava(U.zoey) + '<div><div class="date">管理员 Zoey</div>' +
+        '<div class="title egg-t">你是不是搞错了？这里并不是那个学校的论坛哦</div></div></div>';
     }
     html += hits.map(tp => {
       const first = tp.posts.find(p => p.u);
