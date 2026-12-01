@@ -266,9 +266,10 @@
     #concert-actions { margin-bottom:8em; }
     #concert-actions { position:relative; text-align:center; }
     .completion-photo { margin:0 auto 1.5em; text-align:center; }
+    .ending-thanks { padding-top:1lh; margin-bottom:.45em; }
     .completion-photo img { display:block; width:min(260px,58vw); height:auto; margin:0 auto .45em; }
   .ending-result { text-align:center; margin:0 0 1.5em; }
-  .ending-title { text-align:center; font-family:"Songti SC", SimSun, serif; font-size:clamp(2.7rem,7vw,6rem); line-height:1.12; margin:0 0 2rem; }
+  .ending-title { text-align:center; font-family:"Songti SC", SimSun, serif; font-size:clamp(2.7rem,7vw,6rem); line-height:1.12; margin:0 0 calc(2.9rem + 20px + env(safe-area-inset-bottom, 0px)); }
   .post { display: flex; gap: 14px; border-top: 1px solid #e9e9e9; padding: 16px 0 10px; }
   .post .body { flex: 1; min-width: 0; }
   .post .names { display: flex; align-items: baseline; justify-content: space-between; }
@@ -604,7 +605,7 @@ a.trow {color:inherit;text-decoration:none}
           <h2 class="ending-title">结局</h2>
           <p class="ending-result">陶笛没能救回他的朋友们</p>
   <div id="concert-actions">
-    <figure class="completion-photo"><img src="../../../assets/结局通关小图.jpg" alt="通关纪念图"><figcaption>感谢游玩</figcaption></figure>
+    <figure class="completion-photo"><div class="ending-thanks">感谢游玩</div><img src="../../../assets/结局通关小图.jpg" alt="通关纪念图"><figcaption>关注作者 小红书@Toddy:)</figcaption></figure>
   </div>
         </section>
         <button type="button" class="sb-clear" id="reset-post">重制（仅供测试）</button>

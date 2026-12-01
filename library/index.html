@@ -93,9 +93,9 @@
       color:inherit; font:inherit; text-shadow:inherit;
     }
     #final-echo-wave:disabled { cursor:default; opacity:1; }
-    #concert-actions { margin-bottom:8em; }
-    #concert-actions:has(+ p) { margin-bottom:2em; }
-    #concert-actions:has(+ .coupler-caption) { margin-bottom:calc(2em + var(--encore-gap)); }
+    #subtitles #concert-actions + .concert-invitation { margin:1.5lh 0 8em; }
+    #subtitles #concert-actions + .concert-invitation:has(+ p) { margin-bottom:2em; }
+    #subtitles #concert-actions + .concert-invitation:has(+ .coupler-caption) { margin-bottom:calc(2em + var(--encore-gap)); }
     #transcript:has(> .coupler-caption) + #encore-device { margin-top:0; }
     #subtitles .ending-title ~ p:has(+ p, + #concert-actions) { margin-bottom:1lh; }
     #concert-actions { position:relative; text-align:center; }
@@ -104,6 +104,7 @@
     #concert-actions button { display:inline-block; color:inherit; font:inherit; background:transparent; border:0; text-decoration:underline; cursor:pointer; }
     #concert-actions button:disabled { color:#ada6a1; cursor:default; }
     .ending-photo { margin:0 auto 1.5em; text-align:center; }
+    .ending-thanks { padding-top:1lh; margin-bottom:.45em; }
     .ending-photo img { display:block; width:min(260px,58vw); height:auto; margin:0 auto .45em; }
     .ending-title { text-align:center; font-size:clamp(2.7rem,7vw,6rem); line-height:1.12; margin:clamp(5rem,12svh,9rem) 0 .35em; }
     .ending-result { text-align:center; }
@@ -512,10 +513,10 @@
     <p>演出录像（链接待补充）</p>
   </template>
   <template id="concert-invitation">
-    <p><span>另外，这是一份与游戏剧情完全无关的真实演出邀请，</span>感兴趣的话，欢迎来看：公众号链接待补充</p>
+    <p class="concert-invitation"><span>另外，这是一份与游戏剧情完全无关的真实演出邀请，</span>感兴趣的话，欢迎来看：公众号链接待补充</p>
   </template>
   <div id="concert-actions" hidden>
-    <figure class="ending-photo"><img src="../assets/结局通关小图.jpg" alt="通关纪念图"><figcaption>游戏结束，感谢游玩</figcaption></figure>
+    <figure class="ending-photo"><div class="ending-thanks">游戏结束，感谢游玩</div><img src="../assets/结局通关小图.jpg" alt="通关纪念图"><figcaption>关注作者 小红书@Toddy:)</figcaption></figure>
     <button type="button" id="share-game">分享作品</button> <button type="button" id="tip-author">打赏作者</button>
     <span id="share-status" role="status"></span>
   </div>
@@ -1469,8 +1470,8 @@
         const actions = document.querySelector('#concert-actions');
         const invitation = document.querySelector('#concert-invitation').content.firstElementChild.cloneNode(true);
         if (finalEnding) invitation.querySelector('span').textContent = '另外，再次向你推荐那场与游戏剧情完全无关的真实演出。';
-        actions.querySelector('figcaption').textContent = finalEnding ? '游戏完全结束，恭喜通关' : '游戏结束，感谢游玩';
-        line.after(invitation,actions);
+        actions.querySelector('.ending-thanks').textContent = finalEnding ? '游戏完全结束，恭喜通关' : '游戏结束，感谢游玩';
+        line.after(actions,invitation);
         actions.hidden = false;
       }
       function writeEndingLine(line, row, text) {
