@@ -19,8 +19,11 @@ export const stages = [
   ['lab_unlocked', '解开实验室密码', '解谜'],
   ['library', '进入图书馆设备页面', '访问'],
   ['device_dialogue', '开启设备对话', '剧情'],
+  ['false_ending', '假结局', '剧情'],
   ['safe_ending', '进入救援结局剧情', '剧情'],
+  ['true_ending', '真结局', '剧情'],
   ['encore_unlocked', '解开后记设备密码', '解谜'],
+  ['true_true_ending', '真真结局', '剧情'],
   ['final_unlocked', '解开最终设备密码', '解谜'],
   ['final_thanks', '听到最终回声', '剧情']
 ];

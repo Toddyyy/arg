@@ -472,7 +472,7 @@
         <button type="button" class="test-reset" id="skip-choice">第一次二选一</button>
         <button type="button" class="test-reset" id="skip-phone">手机短信</button>
         <button type="button" class="test-reset" id="skip-second-choice">第二次二选一</button>
-        <button type="button" class="test-reset" id="test-concert">好结局开头</button>
+        <button type="button" class="test-reset" id="test-concert">真结局开头</button>
         <button type="button" class="test-reset" id="test-encore">后记密码</button>
         <button type="button" class="test-reset" id="test-recall">声波回响</button>
         <button type="button" class="test-reset" id="test-final">真真结局</button>
@@ -662,7 +662,7 @@
       "并且，无论你第一次怎么选，朋友们都没能逃出来。",
       "因为陶笛在走进图书馆之前，就已经带着那条短信生活了三年，如果他第一次就把路指对了，那条短信从哪里来呢？",
       "但短信暗示了另一条路通往一个好结局，于是我想到一种可能。",
-      "在你经历失败结局、弄清短信的真正含义后，重新回到二选一的那一刻，只要换一个选项就能通关。",
+      "在你经历假结局、弄清短信的真正含义后，重新回到二选一的那一刻，只要换一个选项就能通关。",
       "但写到这里，我才遇到了真正的问题。",
       "我发现，我——作者——能引导的只有你——玩家——的选择。",
       "你是玩家，你记得上一次选了哪条路，也知道后来发生了什么。",
@@ -695,7 +695,7 @@
       "……",
       powerOffLine,
       "你又喊了一声，但监听器再也没了动静。",
-      "你失败了，或者说，你早就失败了。",
+      "假结局：你失败了，或者说，你早就失败了。",
       "你的心里涌起难以言说的感觉，你想喊却喊不出来。",
       "同时，你也没有意识到，你的身后有人正在靠近。"
     ]);
@@ -945,6 +945,7 @@
           }
         } else {
           subtitleTimer = setTimeout(() => {
+            window.argProgress?.('false_ending');
             ending.hidden = false;
             awaitSms(Date.now() + 8000);
             saveProgress();
@@ -1223,6 +1224,7 @@
         }
         startDialogue(current ? row : firstRoute ? choiceRow : state.row === 1 ? choiceRow-1 : -1, current ? state.letters : !firstRoute && state.row === 1 ? beforeChoice.at(-1).length : 1, state.due);
         if (state.ended) {
+          window.argProgress?.('false_ending');
           clearTimeout(subtitleTimer);
           if (state.smsOpened) {
             smsDue = state.smsDue || Date.now();
@@ -1430,9 +1432,10 @@
       endingRow = Math.min(endingRow, script.length-1);
       function appendLine(row) {
         if (row === concert+1) {
+          window.argProgress?.('true_ending');
           const title = transcript.appendChild(document.createElement('h2'));
           title.className = 'ending-title';
-          title.textContent = '结局';
+          title.textContent = '真结局';
           const result = transcript.appendChild(document.createElement('p'));
           result.className = 'ending-result';
           result.textContent = '你救回了他的朋友们';
@@ -1517,11 +1520,12 @@
       function typeLine() {
         endingLineSize.disconnect();
         if (endingRow === script.length - 1) {
+          window.argProgress?.('true_true_ending');
           cancelAnimationFrame(scrollFrame);
           scrollTarget = undefined;
           const title = document.createElement('h2');
           title.className = 'ending-title';
-          title.textContent = '结局';
+          title.textContent = '真真结局';
           const result = document.createElement('p');
           result.className = 'ending-result';
           result.textContent = script[endingRow];
