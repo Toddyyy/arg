@@ -694,10 +694,22 @@
       }, Math.max(0,wakeAt-Date.now()));
       smsTimer = setTimeout(() => { smsAlert.hidden = false; }, Math.max(0,due-Date.now()));
     }
+    const messageInterval = 1800;
     const incoming = [
-      "我一直在暗中监视你。我知道你看了实验日志，要求中止的实验员是我，那场火也是我造成的。当年我知道他们要继续实验，就想趁搬迁把所有东西一起毁掉。我以为地下没人，对不起，你的三个朋友是我害死的。事故之后，回声耦合器下落不明，实验室也在追查，我知道我的任务还没结束。我早就打算好，等我毁掉它，就把当年的事告诉你。实验室的人这三年也一直在找我，今天你一启动它，他们就会知道它还在，马上也会找到我。",
-      "你醒了啊。我本来打算直接去你们的排练房把它拿走，但门一直锁着，想着过两天再找机会，不过你先拿到了。我一路跟踪你来到图书馆，当你们真的开始通话后，我才想到，也许他们三个能因为你活下来。我当初就是怕有人用回声耦合器改变过去，才想毁掉它。可刚刚，我确实盼着你能救他们，也盼着自己做过的事还有挽回的余地。可惜，最后什么都没变。",
-      "我不知道你在说什么。听着，我真的很抱歉。现在我的任务完成了，终于不用再躲了，就当是谢罪吧。"
+      [
+        "我一直在暗中监视你。我知道你看了实验日志，要求中止的实验员是我，那场火也是我造成的。当年我知道他们要继续实验，就想趁搬迁把所有东西一起毁掉。我以为地下没人，对不起，你的三个朋友是我害死的。事故之后，回声耦合器下落不明，实验室也在追查，我知道我的任务还没结束。我早就打算好，等我毁掉它，就把当年的事告诉你。实验室的人这三年也一直在找我，今天你一启动它，他们就会知道它还在，马上也会找到我。"
+      ],
+      [
+        "你醒了啊。",
+        "我本来打算直接去你们的排练房把它拿走，但门一直锁着，想着过两天再找机会，不过你先拿到了。我一路跟踪你来到图书馆，当你们真的开始通话后，我才想到，也许他们三个能因为你活下来。",
+        "我当初就是怕有人用回声耦合器改变过去，才想毁掉它。可刚刚，我确实盼着你能救他们，也盼着自己做过的事还有挽回的余地。",
+        "可惜，最后什么都没变。"
+      ],
+      [
+        "我不知道你在说什么。",
+        "听着，我真的很抱歉。",
+        "现在我的任务完成了，终于不用再躲了，就当是谢罪吧。"
+      ]
     ];
     const replies = [
       "是你……你一直在跟踪我吗？",
@@ -731,10 +743,22 @@
     function renderChat() {
       clearTimeout(chatTimer);
       messages.replaceChildren();
-      bubble(incoming[0]);
-      for (let i = 0; i < sent; i++) {
-        bubble(replies[i], 'outgoing');
-        if (incoming[i+1] && (i < sent - 1 || !replyDue)) bubble(incoming[i+1]);
+      const now = Date.now();
+      let nextMessageAt = 0;
+      for (let i = 0; i <= sent; i++) {
+        if (i > 0) bubble(replies[i - 1], 'outgoing');
+        const group = incoming[i];
+        if (!group) continue;
+        let count = group.length;
+        if (i === sent && replyDue) {
+          if (rewindStep !== null) count = i === 0 ? group.length : 0;
+          else {
+            count = Math.min(group.length, Math.max(0, 1 + Math.floor((now - replyDue) / messageInterval)));
+            if (count < group.length) nextMessageAt = replyDue + count * messageInterval;
+            else replyDue = 0;
+          }
+        }
+        for (const text of group.slice(0, count)) bubble(text);
       }
       if (sent === replies.length) {
         const receipt = document.createElement('small');
@@ -744,9 +768,9 @@
       }
       draft.replaceChildren();
       sendSms.disabled = rewindStep === null;
-      if (replyDue && rewindStep === null) {
+      if (nextMessageAt) {
         bubble('').append(typingDots('对方正在输入'));
-        chatTimer = setTimeout(() => { replyDue = 0; renderChat(); saveProgress(); }, Math.max(0, replyDue - Date.now()));
+        chatTimer = setTimeout(() => { renderChat(); saveProgress(); }, Math.max(0, nextMessageAt - Date.now()));
       } else if (rewindStep === null && sent < replies.length) {
         const wake = smsView.getAnimations({ subtree: true }).find(animation => animation.animationName === 'wake');
         const fadeRemaining = wake ? Math.max(0, wake.effect.getComputedTiming().endTime - wake.currentTime) : 0;
