@@ -38,8 +38,9 @@ test('distinct players and milestones are counted, retries do not inflate totals
   assert.equal(result.stages.find(s => s.id === 'monitor_recent').count, 0);
   assert.equal(result.stages.length, stages.length);
 });
-test('dashboard data requires a configured long secret', async () => {
+test('dashboard data requires the configured secret', async () => {
   const env = environment();
+  assert.equal((await stats({ ...env, ADMIN_TOKEN: 'test-pass' }, 'test-pass')).status, 200);
   assert.equal((await stats(env, '')).status, 401);
   assert.equal((await stats(env, 'incorrect')).status, 401);
   assert.equal((await stats({ ...env, ADMIN_TOKEN: '' })).status, 401);

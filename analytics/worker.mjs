@@ -5,7 +5,7 @@ const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{1
 const headers = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' };
 const json = (data, status = 200, extra = {}) => Response.json(data, { status, headers: { ...headers, ...extra } });
 async function authenticated(request, secret) {
-  if (!secret || secret.length < 32) return false;
+  if (!secret) return false;
   const provided = request.headers.get('Authorization') || '';
   if (provided.length > 256) return false;
   const digest = text => crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));

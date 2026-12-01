@@ -27,7 +27,7 @@
 1. `npx wrangler login`
 2. `npx wrangler d1 create arg-progress`，把返回的 database_id 填进 wrangler.jsonc 的 DB 绑定。
 3. `npx wrangler d1 execute arg-progress --remote --file=schema.sql`
-4. 用密码管理器生成至少 32 字符随机口令，执行 `npx wrangler secret put ADMIN_TOKEN` 后交互输入。不要把口令写入 Git、客户端文件或链接。
+4. 设置后台查看口令，执行 `npx wrangler secret put ADMIN_TOKEN` 后交互输入。不要把口令写入 Git、客户端文件或链接。
 5. `npx wrangler deploy`
 6. 将发布的 HTTPS Worker 地址填入 `assets/arg-progress.js` 的 endpoint（不带末尾斜杠），同步本地 `/Users/toddywang/Documents/arg/arg-progress.js`，再发布 GitHub Pages。
 7. 打开 Worker 根网址，用口令查看统计；API 也要求口令。公共网页源码中不含口令。
