@@ -1216,6 +1216,7 @@
     const hits = matchingTopics(q);
     const hasEgg = eggMatch(q);
     const hasZoeyEgg = ['交大', '上海交通大学', '上交', '上交大'].includes(q);
+    recordViews(...hits.map(tp => tp.id));
     const total = hits.length + Number(hasEgg) + Number(hasZoeyEgg);
     let html = '<div class="count"><span>找到 <b>' + total + '</b> 个结果，关键词：<b>' + esc(q) + '</b></span><span>排序：相关性</span></div>';
     if (hasEgg) {
@@ -1383,12 +1384,21 @@
   let memHistory = [];
   function loadHistory() { try { const v = JSON.parse(localStorage.getItem(HKEY)); return Array.isArray(v) ? v : memHistory; } catch (e) { return memHistory; } }
   function saveHistory(list) { memHistory = list; try { localStorage.setItem(HKEY, JSON.stringify(list)); } catch (e) {} }
-  function recordView(id) {
-    if (TOPIC_MAP[id]?.private) return;
+  function isHistoryEntry(id) {
+    return Boolean(TOPIC_MAP[id] && !TOPIC_MAP[id].private);
+  }
+  function recordViews(...ids) {
+    if (!ids.length) return;
     const list = loadHistory();
-    if (list.some(entry => entry.id === id)) return;
-    list.unshift({ id, at: Date.now() });
-    saveHistory(list);
+    const seen = new Set(list.map(entry => entry.id));
+    const at = Date.now();
+    const additions = [];
+    for (const id of ids) {
+      if (!isHistoryEntry(id) || seen.has(id)) continue;
+      additions.push({ id, at });
+      seen.add(id);
+    }
+    if (additions.length) saveHistory([...additions, ...list]);
   }
   function topicRow(tp) {
     const stats = topicStats(tp);
@@ -1423,8 +1433,7 @@
     $('pageTitle').style.display = isTopics ? 'none' : 'block';
     $('pageTitle').textContent = page === 'history' ? '浏览记录' : page === 'my' ? '我的帖子' : '';
     if (page === 'history') {
-      const list = loadHistory().filter(x => TOPIC_MAP[x.id] && !TOPIC_MAP[x.id].private)
-        .sort((a, b) => b.at - a.at);
+      const list = loadHistory().filter(x => isHistoryEntry(x.id)).sort((a, b) => b.at - a.at);
       $('tlist').innerHTML = list.length ? list.map(x => topicRow(TOPIC_MAP[x.id])).join('')
         : '<div class="tempty">您还没有浏览过任何话题。试试点右上角的放大镜搜索一下？</div>';
     } else if (page === 'my') {
@@ -1766,7 +1775,7 @@
       const id = Number(h.split('/')[2]);
       const tp = TOPIC_MAP[id];
       if (tp && (!tp.private || currentUser === ACCOUNTS[tp.owner])) {
-        recordView(id); renderTopic(tp); $('v-topic').classList.add('on');
+        recordViews(id); renderTopic(tp); $('v-topic').classList.add('on');
         requestAnimationFrame(syncFromScroll);
       } else {
         renderHome('topics'); $('v-home').classList.add('on');
