@@ -541,7 +541,8 @@ a.trow {color:inherit;text-decoration:none}
   .water-ui .tp { max-width:1089px; }
   #drifting { position:fixed; inset:0; overflow:hidden; background:white; z-index:11000; }
   #drifting > * { position:absolute; top:0; left:0; margin:0; width:max-content; max-width:100%; white-space:nowrap; pointer-events:none; }
-  #drifting .reload-photo { display:grid; place-items:center; width:44px; height:44px; color:#3488c9; pointer-events:auto; cursor:default; z-index:1; }
+  #drifting .reload-photo { display:grid; place-items:center; width:88px; height:88px; color:#3488c9; pointer-events:auto; cursor:default; z-index:1; }
+  #drifting .reload-photo svg { width:36px; height:36px; }
   #drifting .reload-photo:focus-visible { background:#edf5fa; border-radius:50%; }
   body:has(#drifting) { overflow:hidden; }
   body:has(#drifting) .post-img { visibility:hidden; }
@@ -642,8 +643,7 @@ a.trow {color:inherit;text-decoration:none}
     cat: { name: '', color: '#b9868f' }, tags: [], views: '—',
     created: '2023年11月17日', last: '2023年11月17日',
     posts: [{ u: 'taoArchive', t: '2023年11月17日 20:12', likes: 0,
-      html: '<img class="post-img" style="width:320px;max-width:100%;height:auto" width="942" height="1244" data-frame="0" src="' +
-        smsPhotos[0][0] + '" alt="短信：' + smsPhotos[0][1] + '">'}]
+      html: '<img class="post-img" style="width:320px;max-width:100%;height:auto" width="942" height="1244" alt="短信照片">'}]
   };
   const REFRESH_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9a8 8 0 1 1 0 6"/><path d="M4 4v5h5"/></svg>';
   const PRIVATE_LOCK = '<svg class="private-lock" role="img" aria-label="私密帖子" viewBox="0 0 24 24" width="20" height="20" style="color:#d74343;vertical-align:middle;margin-left:8px;flex-shrink:0"><path d="M7 10V7a5 5 0 0 1 10 0v3h1a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h1zm2 0h6V7a3 3 0 0 0-6 0v3z" fill="currentColor"/></svg>';
@@ -694,7 +694,7 @@ a.trow {color:inherit;text-decoration:none}
     stage = value;
     try { localStorage.setItem(progressKey, String(value)); return true; } catch { return false; }
   }
-  const firstRepeatedFrame = 3; // 第一次刷新后是两句完整的“你错了”。
+  const firstRepeatedFrame = 3; // 正序从两句“你错了”开始，回溯仍以单句结束。
   function showSmsFrame(img, frame) {
     const [src, message] = smsPhotos[frame];
     img.dataset.frame = frame;
@@ -915,7 +915,7 @@ a.trow {color:inherit;text-decoration:none}
         img.src = smsPhotos[0][0];
         img.alt = '短信：' + smsPhotos[0][1];
       } else {
-        const frame = stage < firstRepeatedFrame ? 0 : Math.min(stage, smsPhotos.length - 1);
+        const frame = Math.max(firstRepeatedFrame, Math.min(stage, smsPhotos.length - 1));
         showSmsFrame(img, frame);
         if (stage === spillStage) extendSms(img);
       }
@@ -1011,7 +1011,7 @@ a.trow {color:inherit;text-decoration:none}
         route();
         return;
       }
-      const nextFrame = Math.max(firstRepeatedFrame, Number(img.dataset.frame) + 1);
+      const nextFrame = Number(img.dataset.frame) + 1;
       const hint = reload.closest('.photo-reload');
       if (stage === spillStage || nextFrame === smsPhotos.length) {
         reload.disabled = true;
