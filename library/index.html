@@ -114,24 +114,6 @@
     #tip-dialog img { display:block; width:min(86vw,78svh,560px); height:auto; }
     #tip-dialog button { position:absolute; top:.4em; right:.4em; border:0; border-radius:50%; background:#252525; color:white; font-size:1.25rem; width:2em; height:2em; cursor:pointer; }
     @media (prefers-reduced-motion:no-preference) {
-      .echo-waveform { animation:echo-form 1.333333s linear both; }
-      .echo-waveform::before { opacity:.55; }
-      .echo-light {
-        position:absolute; inset:0;
-        -webkit-mask:var(--echo-shape) center / 100% 100% no-repeat;
-        mask:var(--echo-shape) center / 100% 100% no-repeat;
-      }
-      .echo-light::after {
-        content:""; position:absolute; inset:0 -100% 0 0;
-        background:linear-gradient(90deg,transparent 68%,#ffb2aab3 88%,#ffe4de 98%,transparent) 0 0 / 50% 100% repeat-x;
-        animation:echo-sweep 1.333333s linear infinite;
-      }
-      .echo-offscreen .echo-light::after { animation-play-state:paused; }
-      @keyframes echo-sweep { from { transform:translateX(-50%); } to { transform:translateX(0); } }
-      @keyframes echo-form {
-        from { clip-path:inset(0 100% 0 0); }
-        to { clip-path:inset(0); }
-      }
       .echo-arriving .echo-quote, #echo-thanks.revealing { animation:echo-fade 1s ease-in-out both; }
       @keyframes echo-fade { from { opacity:0; } to { opacity:1; } }
       #subtitles .echo-waiting { animation:echo-label .4s steps(1, end) infinite; }
@@ -146,15 +128,6 @@
     #rescue-call, .recalled-call { position:relative; isolation:isolate; }
     #rescue-call button { position:absolute; inset:0; width:100%; border:0; padding:0; background:transparent; cursor:pointer; }
     body:has(.recalled-call, #rescue-call.has-echo-wave) { overflow-x:clip; }
-    .echo-waveform {
-      --echo-shape:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 440 130' preserveAspectRatio='none'%3E%3Cpath d='M0 68H62L66 66 69 74 73 54 76 92 79 41 82 85 85 60 89 72 93 68H106L110 67 113 71 116 62 119 75 122 67 128 68H138L141 58 144 80 147 43 150 96 153 21 156 113 159 50 162 79 165 65 170 68H179L182 58 184 84 187 30 189 105 192 3 195 120 198 48 200 88 203 60 206 71 211 68H217L220 53 223 91 225 39 228 104 231 56 234 74 238 65 242 68L246 62 249 76 252 44 255 102 258 15 261 128 264 36 267 93 270 52 273 76 276 62 280 68H288L291 56 294 86 297 38 300 94 303 57 306 75 309 64 313 71 317 67 322 68H335L339 61 342 82 346 39 349 105 352 53 356 76 360 64 365 68H440' fill='none' stroke='%23ff7168' stroke-width='1.2' stroke-linejoin='round'/%3E%3C/svg%3E");
-      z-index:-1; position:absolute; top:0; left:50%; transform:translateX(-50%);
-      width:100vw; height:100%; pointer-events:none;
-    }
-    .echo-waveform::before {
-      content:""; position:absolute; inset:0; background:var(--echo-shape) center / 100% 100% no-repeat;
-      filter:drop-shadow(0 0 1.4px #ff3c30cc) drop-shadow(0 0 3px #af352d);
-    }
     #subtitles p { margin: 0 0 .4em; white-space: pre-line; }
     .test-footer, .arg-fiction-notice { z-index: 2; }
     #routes:not([hidden]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1em; margin-top: 1em; }
@@ -256,6 +229,7 @@
     @media (prefers-reduced-motion:reduce) { #sms-alert,.typing span { animation:none; } #sms-view::after { display:none; } }
   </style>
 <link rel="stylesheet" href="../assets/interaction.css">
+<link rel="stylesheet" href="../assets/echo-wave.css">
 </head>
 <body>
   <main aria-label="北区图书馆报告厅">
@@ -1140,7 +1114,7 @@
       if (document.querySelector('#encore-device')) {
         Object.assign(encore, {connected:connected.slice(), dials:controls.map(c=>c.value()), running});
       }
-      const state = {encore, endingRow, endingLetters, authorRevealed:document.body.classList.contains('author-revealed'), connected, firstRoute, replaying, freshForum, rewindStep, dialogueVersion:14, ended:!ending.hidden || !smsView.hidden, smsOpened:!smsView.hidden, smsDue, sent, replyDue, newsDue, dials:controls.map(control => control.value()), running,
+      const state = {encore, endingRow, endingLetters, authorRevealed:document.body.classList.contains('author-revealed'), connected, firstRoute, replaying, freshForum, rewindStep, dialogueVersion:16, ended:!ending.hidden || !smsView.hidden, smsOpened:!smsView.hidden, smsDue, sent, replyDue, newsDue, dials:controls.map(control => control.value()), running,
         talking:testStory.disabled, due:revealAt, row:transcript.children.length-1,
         letters:transcript.lastElementChild?.textContent.length || 0};
       try { localStorage.setItem(progressKey, JSON.stringify(state)); } catch {}
@@ -1179,6 +1153,8 @@
           // Before the reunion moved into the dialogue, this row showed the completed ending.
           if ((state.dialogueVersion || 0) < 11 && endingRow === afterwordRow + 12) endingRow = Infinity;
           if ((state.dialogueVersion || 0) < 12 && endingRow >= afterwordRow + 6) endingRow++;
+          if ((state.dialogueVersion || 0) < 15 && endingRow >= afterwordRow + 18) endingRow += 2;
+          if ((state.dialogueVersion || 0) < 16 && endingRow >= afterwordRow + 20) endingRow++;
         }
         firstRoute = ['left','right'].includes(state?.firstRoute) ? state.firstRoute : null;
         smsDue = state?.smsDue || Date.now();
@@ -1425,9 +1401,12 @@
         '陶笛：“……”',
         '……',
         '……',
-        '陶笛：“里面着火了？”',
+        '陶笛：“你们怎么了？”',
         '三个人面面相觑，过了一会才问：“你刚从寝室过来？”',
         '陶笛：“是啊。”',
+        '“里面着火了。”',
+        '“我们刚逃出来。”',
+        '“都是因为你。”',
         '他觉得他们看他的眼神有点奇怪。',
         '陶笛救回了他的朋友们'
       ];

@@ -71,23 +71,79 @@
   z-index: 2147483647;
   padding: 4px 8px;
   border-radius: 4px;
-  background: rgba(255, 255, 255, 0.9);
-  color: #666;
+  background: rgba(0, 0, 0, .82);
+  color: #aaa;
   font: 11px/1.5 Arial, sans-serif;
   letter-spacing: normal;
   pointer-events: none;
   user-select: none;
 }
-    .reset-records { margin: 32px 0 48px; padding: 8px 16px; border: 1px solid #ccc; border-radius: 4px; background: #f7f7f7; color: #555; }
+    body:has(#home:not([hidden])) .dream-actions { display:none; }
+    .dream-actions { z-index:2; display:flex; gap:8px; position:fixed; left:calc(10px + env(safe-area-inset-left)); bottom:calc(8px + env(safe-area-inset-bottom)); }
+    .dream-actions button { padding:5px 10px; border:1px solid #484848; border-radius:4px; background:#000d; color:#aaa; font:14px/1.5 sans-serif; }
+
+    #home { max-width:540px; margin:auto; }
+    .poster-placeholder { aspect-ratio: 4 / 3; display:grid; place-items:center; color:#b9afa6; background:#26221f; }
+    #home nav { display:flex; gap:14px; align-items:center; }
+    #home button { padding:.45em 1.3em; border:1px solid #aaa; border-radius:4px; background:white; }
+    #home #start-game { background:#26221f; color:white; border-color:#26221f; }
+    #dream { position:fixed; inset:0; display:grid; place-items:center; overflow:hidden; isolation:isolate; background:#100d0b; color:white; }
+    #dream::before { content:""; position:absolute; inset:-12px; z-index:-2; background:linear-gradient(to bottom,transparent 35%,#0006 54%,transparent 73%),center/cover no-repeat url("assets/opening-library.webp"); filter:blur(4px) brightness(90%); }
+    .fire-frame { position:absolute; inset:-12px; width:calc(100% + 24px); height:calc(100% + 24px); object-fit:cover; filter:blur(2px); visibility:hidden; z-index:-1; pointer-events:none; }
+    #dream.fire .fire-frame.ready { visibility:visible; }
+    #echo-stage { position:relative; isolation:isolate; display:grid; place-items:center; width:min(80vw,34em); font:clamp(17px,2vw,23px)/1.35 "Songti SC",SimSun,serif; }
+    #echo-size,#echo-dialogue { grid-area:1/1; }
+    #echo-size { visibility:hidden; }
+    #echo-dialogue { position:absolute; width:100%; display:flex; justify-content:flex-start; white-space:nowrap; text-shadow:0 1px 5px #000,0 0 12px #000; }
+    #echo-dialogue.from-right { justify-content:flex-end; }
+    #echo-dialogue.closing { width:min(96vw,46em); display:grid; grid-template-columns:repeat(3,1fr); justify-items:center; align-items:center; font-size:min(1em,3.65vw); }
+    #echo-dialogue.closing > span { grid-row:1; }
+    #echo-dialogue > span { display:grid; }
+    #echo-dialogue > span::before { content:attr(data-line); visibility:hidden; grid-area:1/1; }
+    #echo-dialogue > span > span { grid-area:1/1; }
+    body:has(#dream.blackout:not([hidden])), body:has(#opening:not([hidden])) { background:#000; }
+    body:has(#opening:not([hidden])) { max-width:none; margin:0; padding:0; }
+    #dream.blackout::after { content:""; position:absolute; inset:0; background:black; animation:fade-to-black var(--fade-time) linear var(--fade-delay) both; }
+    @keyframes fade-to-black { from { opacity:0; } to { opacity:1; } }
+    body:has(#dream.blackout:not([hidden])) .arg-fiction-notice { display:none; }
+    #opening { position:relative; z-index:1; width:min(80vw,34em); margin:auto; padding:50vh 0 52vh;
+      color:#fff; font:clamp(17px,2vw,23px)/1.35 "Songti SC",SimSun,serif;
+      text-shadow:0 1px 5px #000,0 0 12px #000; overflow-wrap:anywhere; }
+    #opening > * { font:inherit; margin:0 0 .4em; white-space:pre-line; }
+    #open-message { color:inherit; text-shadow:inherit; }
+    .restored-wave .echo-waveform { animation:none; }
+    #continue-prompt { font:revert; position: fixed; bottom: 9vh; left: 50%; transform: translateX(-50%); color: #fff; background: #181613d9; border: 0; padding: .6em 1em; cursor: pointer; }
   </style>
 <link rel="stylesheet" href="assets/interaction.css">
+<link rel="stylesheet" href="assets/echo-wave.css">
 </head>
 <body>
   <main>
-    <p>游戏开始页面未完工，内容待定</p>
-    <section id="opening">
+
+    <section id="home" aria-label="游戏首页">
+      <div class="poster-placeholder">游戏主海报待定</div>
+      <p>待定</p>
+      <nav aria-label="游戏操作">
+        <button id="start-game" type="button">开始游戏</button>
+        <button id="reset-records" type="button">重新游玩</button>
+      </nav>
+    </section>
+    <section id="dream" hidden aria-label="北区图书馆">
+      <img class="fire-frame" src="assets/opening-fire.webp" alt="">
+      <div id="echo-stage" hidden>
+        <span id="echo-size" aria-hidden="true">监听器：“……听得到吗……我们逃出来了……从右边的通道走了几步就看到出口了……看到消防车了……刚才还是挺危……幸亏……你……喂，听得到吗……”</span>
+        <span class="echo-waveform" aria-hidden="true"><span class="echo-light"></span></span>
+        <span id="echo-dialogue" aria-live="polite"></span>
+      </div>
+      <button id="continue-prompt" type="button" hidden>点击屏幕以继续</button>
+    </section>
+    <div class="dream-actions">
+      <button id="return-home" type="button">返回首页</button>
+      <button id="dream-restart" type="button">重新开始</button>
+    </div>
+    <section id="opening" hidden>
       <h1>2026年12月18日</h1>
-      <p>又梦到他们了。</p>
+      <p>又做噩梦了。</p>
       <p>2023年，我还在读大三，和三个朋友一起玩乐队。</p>
       <p>2023年5月27日，大家在排练房排练，为第二天的“滚”毕业生乐队专场做准备。演出地点是北区图书馆地下一层报告厅。排练时，是我提议提前去图书馆，借用那里的调音设备试音。</p>
       <p>那晚，我们四个人违规潜入了图书馆地下。进去后才发现，我把吉他效果器忘在了宿舍，只好回去取。离开时，他们三个去了储物间，准备试用里面的监听耳机。</p>
@@ -110,7 +166,7 @@
       <p><button class="message-link" id="open-message" type="button">新信息，来自谷脆格</button></p>
     </section>
 
-    <button class="reset-records" id="reset-records" type="button">重置一切记录</button>
+
   </main>
   <button id="sms-alert" hidden aria-label="打开谷脆格的新短信">
     <span class="sms-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5h16v12H9l-5 3z" stroke-linejoin="round"/><path d="M8 9h8m-8 4h5"/></svg></span>
@@ -127,6 +183,171 @@
 </div></div><button id="sms-test-exit" type="button" aria-label="退出手机（测试）" title="退出手机（测试）">×</button></dialog>
   <div class="arg-fiction-notice">虚构内容 · 互动作品</div>
   <script>
+
+    const dream = document.getElementById('dream');
+    for (const frame of dream.querySelectorAll('.fire-frame')) {
+      frame.decode().then(() => frame.classList.add('ready'));
+    }
+    const prompt = document.getElementById('continue-prompt');
+    const oldDreamKey = 'opening.dream-step.v1';
+    const dreamKey = 'opening.dream-step.v2';
+    const fadeTime = 800;
+    try {
+      const old = Number(localStorage.getItem(oldDreamKey));
+      if (old && localStorage.getItem(dreamKey) === null) localStorage.setItem(dreamKey, String(old >= 11 ? old + 1 : old));
+    } catch {}
+    const lines = ['“你们怎么了？”','“你刚从寝室过来？”','“是啊。”','“里面着火了。”','“我们没逃出来。”','“都是因为你。”'];
+    const opening = document.getElementById('opening');
+    const paragraphs = [...opening.children];
+    const narration = paragraphs.map(p => p.textContent);
+    const messageButton = document.getElementById('open-message');
+    const lineSize = new ResizeObserver(entries => {
+      const line = entries[0]?.target;
+      if (line && !opening.hidden && line === paragraphs[dreamStep - firstRowStep]) {
+        window.scrollBy({top:line.getBoundingClientRect().bottom - innerHeight / 2,
+          behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+      }
+    });
+    // Step 9 belonged to the retired silhouette frame in older saves.
+    const blackoutStep = 10;
+    const firstRowStep = blackoutStep + 1;
+    const lastStep = firstRowStep + paragraphs.length - 1;
+    let dreamStep = 0;
+    let typingTimer;
+    function showStep(animate = false) {
+      clearTimeout(typingTimer);
+      typingTimer = null;
+      const fire = dreamStep >= 8;
+      dream.classList.toggle('fire', fire);
+      document.getElementById('echo-stage').hidden = dreamStep === 0 || fire;
+      const dialogue = document.getElementById('echo-dialogue');
+      dialogue.replaceChildren();
+      const current = dreamStep - 2;
+      const closing = current >= lines.length - 3;
+      dialogue.classList.toggle('closing', closing);
+      dialogue.classList.toggle('from-right', !closing && current % 2 === 0);
+      if (current >= 0 && current < lines.length) {
+        const first = closing ? lines.length - 3 : current;
+        for (let i = first; i <= current; i++) {
+          const slot = dialogue.appendChild(document.createElement('span'));
+          slot.dataset.line = lines[i];
+          if (closing) slot.style.gridColumn = String(i - first + 1);
+          const speech = slot.appendChild(document.createElement('span'));
+          if (i === current && animate) {
+            let length = 0;
+            function type() {
+              speech.textContent = lines[i].slice(0, ++length);
+              typingTimer = length < lines[i].length ? setTimeout(type, 25) : null;
+            }
+            type();
+          } else {
+            speech.textContent = lines[i];
+          }
+        }
+      }
+      prompt.hidden = dreamStep !== 0;
+    }
+    function rememberDream(startedAt = Date.now()) {
+      history.replaceState({...history.state, dreamVersion:2, dreamStep, startedAt}, '');
+    }
+    function saveFurthest() {
+      try {
+        if (Number(localStorage.getItem(dreamKey)) < dreamStep) localStorage.setItem(dreamKey, String(dreamStep));
+      } catch {}
+    }
+    function startDream(step, startedAt = Date.now()) {
+      clearTimeout(typingTimer);
+      typingTimer = null;
+      dream.classList.remove('restored-wave');
+      dreamStep = step === 9 ? 8 : step;
+      rememberDream(startedAt);
+      document.getElementById('home').hidden = true;
+      const reading = dreamStep >= firstRowStep;
+      lineSize.disconnect();
+      dream.hidden = reading;
+      opening.hidden = !reading;
+      dream.classList.toggle('blackout', dreamStep === blackoutStep);
+      if (dreamStep === blackoutStep) {
+        dream.classList.add('fire');
+        dream.style.setProperty('--fade-time', fadeTime + 'ms');
+        dream.style.setProperty('--fade-delay', -Math.min(fadeTime, Date.now() - startedAt) + 'ms');
+        typingTimer = setTimeout(advanceStory, Math.max(0, startedAt + fadeTime + 1000 - Date.now()));
+        return;
+      }
+      if (reading) {
+        const row = dreamStep - firstRowStep;
+        paragraphs.forEach((p, i) => {
+          p.hidden = i > row;
+          if (i < row) p.textContent = narration[i];
+        });
+
+        const line = paragraphs[row];
+        const text = narration[row];
+        const target = dreamStep === lastStep ? messageButton : line;
+        lineSize.observe(line);
+        let letters = Math.min(text.length - 1, Math.max(0, Math.floor((Date.now() - startedAt) / 25)));
+        function type() {
+          target.textContent = text.slice(0, ++letters);
+          if (letters < text.length) typingTimer = setTimeout(type, 25);
+          else {
+            typingTimer = null;
+            if (dreamStep === lastStep) {
+              messageButton.disabled = false;
+              observer.observe(messageButton);
+            }
+          }
+        }
+        if (dreamStep === lastStep) messageButton.disabled = true;
+        type();
+        line.scrollIntoView({block:'center',behavior:'instant'});
+        return;
+      }
+      showStep();
+      if (step === 0) prompt.focus({preventScroll:true});
+    }
+    function advanceStory() {
+      startDream(dreamStep === 8 ? blackoutStep : dreamStep + 1);
+      saveFurthest();
+    }
+    document.getElementById('start-game').addEventListener('click', () => {
+      let saved = 0;
+      try { saved = Number(localStorage.getItem(dreamKey)); } catch {}
+      startDream(Number.isInteger(saved) && saved >= 0 && saved <= lastStep ? saved : 0);
+    });
+    document.addEventListener('click', event => {
+      if (opening.hidden || typingTimer != null || dreamStep >= lastStep || event.target.closest('button,a,dialog')) return;
+      advanceStory();
+    });
+    document.getElementById('dream-restart').addEventListener('click', event => {
+      event.stopPropagation();
+      observer.disconnect();
+      alert.hidden = true;
+      startDream(0);
+    });
+    document.getElementById('return-home').addEventListener('click', event => {
+      event.stopPropagation();
+      clearTimeout(typingTimer);
+      typingTimer = null;
+      lineSize.disconnect();
+      observer.disconnect();
+      alert.hidden = true;
+      opening.hidden = true;
+      dream.hidden = true;
+      document.getElementById('home').hidden = false;
+      history.replaceState(null, '');
+      document.getElementById('start-game').focus();
+    });
+    dream.addEventListener('click', () => {
+      if (typingTimer != null || dreamStep > 8) return;
+      if (dreamStep === 8) {
+        advanceStory();
+        return;
+      }
+      dreamStep++;
+      rememberDream();
+      showStep(true);
+      saveFurthest();
+    });
     document.getElementById('reset-records').addEventListener('click', () => {
       if (!window.confirm('确定重置一切游戏记录吗？账号登录、解锁进度、浏览记录和解谜记录都将清除。')) return;
       const keys = [
@@ -134,7 +355,7 @@
         'huoyuan-copy.sidebar-open', 'huoyuan-copy.sms-stage.v1', 'huoyuan-copy.sms-stage.v2',
         'plf-access-v1', 'plf-monitor-phone-v1', 'riff-workbench-v1',
         'north-library-booking', 'north-library.progress.v1',
-        'acoustics_unlocked', 'acoustics_viewed_dates'
+        dreamKey, oldDreamKey, 'acoustics_unlocked', 'acoustics_viewed_dates', 'acoustics_manual_unlocked'
       ];
       try {
         for (const storage of [localStorage, sessionStorage]) {
@@ -146,7 +367,7 @@
       }
       history.replaceState(null, '', location.pathname + location.search);
       window.scrollTo(0, 0);
-      location.reload();
+      startDream(0);
     });
     const phone = document.getElementById('sms-view');
     const alert = document.getElementById('sms-alert');
@@ -277,7 +498,12 @@
         alert.hidden = false;
       }
     });
-    observer.observe(document.getElementById('open-message'));
+    const restored = history.state;
+    if (Number.isInteger(restored?.dreamStep) && restored.dreamStep >= 0 && restored.dreamStep <= lastStep) {
+      startDream(restored.dreamStep + (restored.dreamVersion !== 2 && restored.dreamStep >= firstRowStep ? 1 : 0), restored.startedAt);
+      if (restored.dreamStep > 0) dream.classList.add('restored-wave');
+    }
+
     send.addEventListener('click', () => {
       if (!phone.open || step >= replies.length) return;
       addMessage(replies[step], true);
