@@ -92,8 +92,8 @@
     #home #start-game { background:#26221f; color:white; border-color:#26221f; }
     #dream { position:fixed; inset:0; display:grid; place-items:center; overflow:hidden; isolation:isolate; background:#100d0b; color:white; }
     #dream::before { content:""; position:absolute; inset:-12px; z-index:-2; background:linear-gradient(to bottom,transparent 35%,#0006 54%,transparent 73%),center/cover no-repeat url("assets/opening-library.webp"); filter:blur(4px) brightness(90%); }
-    .fire-frame { position:absolute; inset:-12px; width:calc(100% + 24px); height:calc(100% + 24px); object-fit:cover; filter:blur(2px); visibility:hidden; z-index:-1; pointer-events:none; }
-    #dream.fire .fire-frame.ready { visibility:visible; }
+    .fire-frame { position:absolute; inset:-12px; width:calc(100% + 24px); height:calc(100% + 24px); object-fit:cover; filter:blur(4px); visibility:hidden; z-index:-1; pointer-events:none; }
+    .fire-frame.active.ready { visibility:visible; }
     #echo-stage { position:relative; isolation:isolate; display:grid; place-items:center; width:min(80vw,34em); font:clamp(17px,2vw,23px)/1.35 "Songti SC",SimSun,serif; }
     #echo-size,#echo-dialogue { grid-area:1/1; }
     #echo-size { visibility:hidden; }
@@ -132,6 +132,9 @@
     </section>
     <section id="dream" hidden aria-label="北区图书馆">
       <img class="fire-frame" src="assets/opening-fire.webp" alt="">
+      <img class="fire-frame" src="assets/opening-fire-figure.webp" alt="">
+      <img class="fire-frame" src="assets/opening-fire-two-figures.webp" alt="">
+      <img class="fire-frame" src="assets/opening-fire-three-figures.webp" alt="">
       <div id="echo-stage" hidden>
         <span id="echo-size" aria-hidden="true">监听器：“……听得到吗……我们逃出来了……从右边的通道走了几步就看到出口了……看到消防车了……刚才还是挺危……幸亏……你……喂，听得到吗……”</span>
         <span class="echo-waveform" aria-hidden="true"><span class="echo-light"></span></span>
@@ -187,16 +190,32 @@
   <script>
 
     const dream = document.getElementById('dream');
-    for (const frame of dream.querySelectorAll('.fire-frame')) {
+    const fireFrames = [...dream.querySelectorAll('.fire-frame')];
+    for (const frame of fireFrames) {
       frame.decode().then(() => frame.classList.add('ready'));
     }
     const prompt = document.getElementById('continue-prompt');
-    const oldDreamKey = 'opening.dream-step.v1';
-    const dreamKey = 'opening.dream-step.v2';
+    const dreamVersion = 4;
+    const dreamKey = 'opening.dream-step.v' + dreamVersion;
+    const oldDreamKeys = [1, 2, 3].map(version => 'opening.dream-step.v' + version);
+    function restoreStep(step, version) {
+      if (version < 3) {
+        if (step === 9) return 8;
+        if (step >= 10) step += 1 + (version < 2 && step >= 11 ? 1 : 0);
+      }
+      if (version < 4 && step >= 11) step++;
+      return step;
+    }
     const fadeTime = 800;
     try {
-      const old = Number(localStorage.getItem(oldDreamKey));
-      if (old && localStorage.getItem(dreamKey) === null) localStorage.setItem(dreamKey, String(old >= 11 ? old + 1 : old));
+      if (localStorage.getItem(dreamKey) === null) {
+        for (let version = oldDreamKeys.length; version > 0; version--) {
+          const saved = localStorage.getItem(oldDreamKeys[version - 1]);
+          if (saved === null) continue;
+          localStorage.setItem(dreamKey, String(restoreStep(Number(saved), version)));
+          break;
+        }
+      }
     } catch {}
     const lines = ['“你们怎么了？”','“你刚从寝室过来？”','“是啊。”','“里面着火了。”','“我们没逃出来。”','“都是因为你。”'];
     const opening = document.getElementById('opening');
@@ -210,8 +229,8 @@
           behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
       }
     });
-    // Step 9 belonged to the retired silhouette frame in older saves.
-    const blackoutStep = 10;
+    const firstFireStep = 8;
+    const blackoutStep = firstFireStep + fireFrames.length;
     const firstRowStep = blackoutStep + 1;
     const lastStep = firstRowStep + paragraphs.length - 1;
     let dreamStep = 0;
@@ -219,8 +238,8 @@
     function showStep(animate = false) {
       clearTimeout(typingTimer);
       typingTimer = null;
-      const fire = dreamStep >= 8;
-      dream.classList.toggle('fire', fire);
+      const fire = dreamStep >= firstFireStep;
+      fireFrames.forEach((frame, i) => frame.classList.toggle('active', dreamStep >= firstFireStep + i));
       document.getElementById('echo-stage').hidden = dreamStep === 0 || fire;
       const dialogue = document.getElementById('echo-dialogue');
       dialogue.replaceChildren();
@@ -250,7 +269,7 @@
       prompt.hidden = dreamStep !== 0;
     }
     function rememberDream(startedAt = Date.now()) {
-      history.replaceState({...history.state, dreamVersion:2, dreamStep, startedAt}, '');
+      history.replaceState({...history.state, dreamVersion, dreamStep, startedAt}, '');
     }
     function saveFurthest() {
       try {
@@ -261,7 +280,7 @@
       clearTimeout(typingTimer);
       typingTimer = null;
       dream.classList.remove('restored-wave');
-      dreamStep = step === 9 ? 8 : step;
+      dreamStep = step;
       rememberDream(startedAt);
       document.getElementById('home').hidden = true;
       const reading = dreamStep >= firstRowStep;
@@ -270,7 +289,7 @@
       opening.hidden = !reading;
       dream.classList.toggle('blackout', dreamStep === blackoutStep);
       if (dreamStep === blackoutStep) {
-        dream.classList.add('fire');
+        showStep();
         dream.style.setProperty('--fade-time', fadeTime + 'ms');
         dream.style.setProperty('--fade-delay', -Math.min(fadeTime, Date.now() - startedAt) + 'ms');
         typingTimer = setTimeout(advanceStory, Math.max(0, startedAt + fadeTime + 1000 - Date.now()));
@@ -308,7 +327,7 @@
       if (step === 0) prompt.focus({preventScroll:true});
     }
     function advanceStory() {
-      startDream(dreamStep === 8 ? blackoutStep : dreamStep + 1);
+      startDream(dreamStep + 1);
       saveFurthest();
     }
     document.getElementById('start-game').addEventListener('click', () => {
@@ -340,8 +359,8 @@
       document.getElementById('start-game').focus();
     });
     dream.addEventListener('click', () => {
-      if (typingTimer != null || dreamStep > 8) return;
-      if (dreamStep === 8) {
+      if (typingTimer != null || dreamStep >= blackoutStep) return;
+      if (dreamStep === blackoutStep - 1) {
         advanceStory();
         return;
       }
@@ -358,7 +377,7 @@
         'plf-access-v1', 'plf-monitor-phone-v1', 'riff-workbench-v1',
         'north-library-booking', 'north-library.progress.v1',
         'arg-opening-sms', 'arg-memorial-unlocked', 'arg-memorial-photo-line',
-        dreamKey, oldDreamKey, 'acoustics_unlocked', 'acoustics_viewed_dates', 'acoustics_manual_unlocked'
+        dreamKey, ...oldDreamKeys, 'acoustics_unlocked', 'acoustics_viewed_dates', 'acoustics_manual_unlocked'
       ];
       try {
         for (const storage of [localStorage, sessionStorage]) {
@@ -543,7 +562,7 @@
     });
     const restored = history.state;
     if (Number.isInteger(restored?.dreamStep) && restored.dreamStep >= 0 && restored.dreamStep <= lastStep) {
-      startDream(restored.dreamStep + (restored.dreamVersion !== 2 && restored.dreamStep >= firstRowStep ? 1 : 0), restored.startedAt);
+      startDream(restoreStep(restored.dreamStep, restored.dreamVersion ?? 1), restored.startedAt);
       if (restored.dreamStep > 0) dream.classList.add('restored-wave');
     }
 
