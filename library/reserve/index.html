@@ -23,6 +23,8 @@ output { display: block; margin-top: 12px; color: #983829 }
 output:empty { margin: 0 }
 </style>
 <link rel="stylesheet" href="../../assets/interaction.css">
+<script src="../../assets/investigation.js" data-page="reserve"></script>
+<style>.arg-fiction-notice{position:fixed;right:calc(10px + env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom));padding:4px 8px;border-radius:4px;background:#ffffffe6;color:#666;font:11px/1.5 Arial,sans-serif}</style>
 </head>
 <body>
 <header>北区图书馆</header>
@@ -44,6 +46,7 @@ output:empty { margin: 0 }
 <button type="button" id="enter" hidden>前往北区图书馆地下一层</button>
 </form>
 </main>
+<div class="arg-fiction-notice">虚构内容 · 互动作品</div>
 <script>
 const form = document.querySelector('form');
 const area = document.querySelector('#area');
@@ -64,6 +67,7 @@ function showReceipt(startedAt) {
   applicant.disabled = true;
   form.querySelector('[type=submit]').disabled = true;
   enter.hidden = false;
+  investigation.mark('ready');
   reveal();
   function reveal() {
     const elapsed = Math.max(0, Date.now() - startedAt);

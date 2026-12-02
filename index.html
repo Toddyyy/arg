@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>游戏开始</title>
 <script src="assets/arg-progress.js" data-page="opening"></script>
+<script src="assets/investigation.js" data-page="opening"></script>
   <style>
     * { scrollbar-width: none; }
     *::-webkit-scrollbar { display: none; }
@@ -107,7 +108,6 @@
     body:has(#opening:not([hidden])) { max-width:none; margin:0; padding:0; }
     #dream.blackout::after { content:""; position:absolute; inset:0; background:black; animation:fade-to-black var(--fade-time) linear var(--fade-delay) both; }
     @keyframes fade-to-black { from { opacity:0; } to { opacity:1; } }
-    body:has(#dream.blackout:not([hidden])) .arg-fiction-notice { display:none; }
     #opening { position:relative; z-index:1; width:min(80vw,34em); margin:auto; padding:50vh 0 52vh;
       color:#fff; font:clamp(17px,2vw,23px)/1.35 "Songti SC",SimSun,serif;
       text-shadow:0 1px 5px #000,0 0 12px #000; overflow-wrap:anywhere; }
@@ -370,6 +370,7 @@
         window.alert('浏览器未允许清除记录，请检查网站存储权限后重试。');
         return;
       }
+      investigation.reset();
       resetOpeningPhone();
       history.replaceState(null, '', location.pathname + location.search);
       window.scrollTo(0, 0);
@@ -428,7 +429,7 @@
     }
     function addNewsletterLink() {
       const link = document.createElement('a');
-      link.href = 'bands/#post-20261015';
+      link.href = 'bands/?from=sms#post-20261015';
       link.target = '_blank';
       link.rel = 'noopener';
       link.textContent = '公众号推文链接';

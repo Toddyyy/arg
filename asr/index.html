@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#160507">
 <title>水声工程实验室</title>
 <script src="../assets/arg-progress.js" data-page="lab"></script>
+<script src="../assets/investigation.js" data-page="lab"></script>
 <style>
 :root {
   color-scheme: dark;
@@ -392,6 +393,7 @@ let viewed = [];
 const logProgress = document.getElementById('log-progress');
 function updateLogProgress() {
   const read = logs.filter(log => viewed.includes(logKey(log)) && (log !== manual || manualUnlocked));
+  for (const log of read) investigation.mark('log:' + logKey(log));
   logProgress.textContent = read.length + '/' + logs.length;
 }
 function renderPage() {
@@ -454,6 +456,7 @@ function renderPage() {
   }
   updateLogProgress();
   if (log && !needsNumber) {
+    investigation.mark('log:' + logKey(log));
     if (log.id === 'ASR190042') window.argProgress?.('lab_correspondence');
     if (log.id === 'ASR160008') window.argProgress?.('lab_meeting');
     document.getElementById('record-date').textContent = log.name || dateLabel(log);
@@ -491,6 +494,7 @@ unlock.addEventListener('submit', event => {
     return;
   }
   unlocked = true;
+  investigation.mark('lab_unlocked');
   window.argProgress?.('lab_unlocked');
   try { localStorage.setItem(accessKey, '1'); } catch {}
   renderPage();
