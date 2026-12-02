@@ -169,10 +169,20 @@ const PLF_CONFIG = {
  photoPostHref:'../../huoyuan/#/t/239527'
 };
 const $=id=>document.getElementById(id), storeKey='plf-access-v1';
+function loadProgress(key){
+ const saved=localStorage.getItem(key);
+ if(saved!==null)return JSON.parse(saved);
+ const previous=sessionStorage.getItem(key);
+ if(previous===null)return {};
+ const progress=JSON.parse(previous);
+ localStorage.setItem(key,previous);
+ sessionStorage.removeItem(key);
+ return progress;
+}
 let access={historical:false,recent:false,outside:false,photoRestored:false};
-try{const v=JSON.parse(sessionStorage.getItem(storeKey)||'{}');for(const k of Object.keys(access))access[k]=v[k]===true}catch{}
+try{const v=loadProgress(storeKey);for(const k of Object.keys(access))access[k]=v[k]===true}catch{}
 let archiveMode='history',currentRecord=null,playing=false,progress=0,lastFrame=0,raf=0;
-function persist(){try{sessionStorage.setItem(storeKey,JSON.stringify(access))}catch{}}
+function persist(){try{localStorage.setItem(storeKey,JSON.stringify(access))}catch{}}
 function dateFrom(s){const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d,12)}
 function iso(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
 function addDays(s,n){const d=dateFrom(s);d.setDate(d.getDate()+n);return iso(d)}
@@ -249,8 +259,8 @@ function setInsideView(active,zoom=false){
 const phoneKey='plf-monitor-phone-v1';
 function newPhone(){return {stage:'idle',sent:0,replyDue:0,closeDue:0,receivedAt:0};}
 let phone=newPhone(),chatTimer;
-try{Object.assign(phone,JSON.parse(sessionStorage.getItem(phoneKey)||'{}'));}catch{}
-function savePhone(){try{sessionStorage.setItem(phoneKey,JSON.stringify(phone));}catch{}}
+try{Object.assign(phone,loadProgress(phoneKey));}catch{}
+function savePhone(){try{localStorage.setItem(phoneKey,JSON.stringify(phone));}catch{}}
 let smsTimer=null, smsDelivered=phone.stage!=='idle';
 function checkDeviceInView(){
  if(smsDelivered||smsTimer!==null||!zoomed||document.hidden||$('monitorPage').hidden||
@@ -541,7 +551,7 @@ $('resetTest').onclick=()=>{
  clearTimeout(chatTimer);phone=newPhone();savePhone();
  clearTimeout(smsTimer);smsTimer=null;smsDelivered=false;$('sms-alert').hidden=true;$('sms-view').close();
  pausePlayback();
- access={historical:false,recent:false,outside:false,photoRestored:false};try{sessionStorage.removeItem(storeKey)}catch{}
+ access={historical:false,recent:false,outside:false,photoRestored:false};try{localStorage.removeItem(storeKey);sessionStorage.removeItem(storeKey);sessionStorage.removeItem(phoneKey)}catch{}
  currentRecord=null;progress=0;$('seekRecord').value=0;$('recordVideo').removeAttribute('src');$('recordVideo').load();
  for(const id of ['accessForm','recentForm','outsideForm'])$(id).reset();
  for(const id of ['accessAnswer','recentCode'])$(id).removeAttribute('aria-invalid');

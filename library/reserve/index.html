@@ -74,11 +74,17 @@ function showReceipt(startedAt) {
   }
 }
 try {
-  const saved = JSON.parse(sessionStorage.getItem('north-library-booking'));
+  const previous = sessionStorage.getItem('north-library-booking');
+  const stored = localStorage.getItem('north-library-booking');
+  const saved = JSON.parse(stored ?? previous);
   if (saved) {
     area.value = saved.area;
     applicant.value = saved.applicant;
-    if (form.checkValidity() && !bookingError()) showReceipt(saved.startedAt || 0);
+    if (form.checkValidity() && !bookingError()) {
+      showReceipt(saved.startedAt || 0);
+      if (stored === null) localStorage.setItem('north-library-booking', previous);
+      sessionStorage.removeItem('north-library-booking');
+    }
   }
 } catch {}
 form.oninput = () => { clearTimeout(revealTimer); receipt.textContent = ''; enter.hidden = true; };
@@ -94,7 +100,7 @@ form.onsubmit = event => {
   if (receipt.textContent.startsWith('预约成功')) return;
   const startedAt = Date.now();
   try {
-    sessionStorage.setItem('north-library-booking', JSON.stringify({area: area.value, applicant: applicant.value.trim(), startedAt}));
+    localStorage.setItem('north-library-booking', JSON.stringify({area: area.value, applicant: applicant.value.trim(), startedAt}));
   } catch {}
   showReceipt(startedAt);
 };

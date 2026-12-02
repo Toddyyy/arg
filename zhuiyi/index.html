@@ -426,7 +426,14 @@
       const caption = document.createElement('p');
       caption.className = 'photo-caption';
       caption.setAttribute('aria-live', 'polite');
-      const savedLine = history.state?.photoLine;
+      let savedLine;
+      try {
+        const stored = localStorage.getItem('arg-memorial-photo-line');
+        savedLine = stored === null ? history.state?.photoLine : Number(stored);
+        if (stored === null && Number.isInteger(savedLine) && savedLine >= 0 && savedLine <= lines.length) {
+          localStorage.setItem('arg-memorial-photo-line', String(savedLine));
+        }
+      } catch {}
       let shown = Number.isInteger(savedLine) && savedLine >= 0 && savedLine <= lines.length ? savedLine : 0;
       caption.textContent = lines[shown - 1] || '';
       photo.append(caption);
@@ -469,7 +476,7 @@
         shown = number;
         caption.textContent = lines[shown - 1] || '';
         startSweep(shown > 0);
-        history.replaceState({photoLine: shown}, '');
+        try { localStorage.setItem('arg-memorial-photo-line', String(shown)); } catch {}
       }
       controls.querySelector('.test-reset').addEventListener('click', () => showLine(0));
       photo.after(controls);
@@ -492,6 +499,11 @@
         return;
       }
       window.argProgress?.('memorial_unlocked');
+      try { localStorage.setItem('arg-memorial-unlocked', '1'); } catch {}
+      showMemorial(true);
+    });
+
+    function showMemorial(focusHeading = false) {
       accessForm.replaceWith(memorial.content.cloneNode(true));
       const photo = document.querySelector('.memorial-puzzle');
       const hint = document.getElementById('photo-controls').content.querySelector('.photo-reload').cloneNode(true);
@@ -502,10 +514,11 @@
       refresh.setAttribute('aria-disabled', 'true');
       photo.after(hint);
       addHandPuzzle(photo);
-      const heading = document.querySelector('main h1');
-
-      heading.focus();
-    });
+      if (focusHeading) document.querySelector('main h1').focus();
+    }
+    try {
+      if (accessForm.isConnected && localStorage.getItem('arg-memorial-unlocked') === '1') showMemorial();
+    } catch {}
   </script>
 </body>
 </html>

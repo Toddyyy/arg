@@ -357,16 +357,20 @@
         'huoyuan-copy.sidebar-open', 'huoyuan-copy.sms-stage.v1', 'huoyuan-copy.sms-stage.v2',
         'plf-access-v1', 'plf-monitor-phone-v1', 'riff-workbench-v1',
         'north-library-booking', 'north-library.progress.v1',
+        'arg-opening-sms', 'arg-memorial-unlocked', 'arg-memorial-photo-line',
         dreamKey, oldDreamKey, 'acoustics_unlocked', 'acoustics_viewed_dates', 'acoustics_manual_unlocked'
       ];
       try {
         for (const storage of [localStorage, sessionStorage]) {
           for (const key of keys) storage.removeItem(key);
         }
+        // Prevent an old photo history entry from restoring progress after a reset.
+        localStorage.setItem('arg-memorial-photo-line', '0');
       } catch {
         window.alert('浏览器未允许清除记录，请检查网站存储权限后重试。');
         return;
       }
+      resetOpeningPhone();
       history.replaceState(null, '', location.pathname + location.search);
       window.scrollTo(0, 0);
       startDream(0);
@@ -409,6 +413,44 @@
     let responseIndex = 0;
     let typing = null;
     let receivedAt = null;
+    function saveOpeningPhone() {
+      try { localStorage.setItem('arg-opening-sms', JSON.stringify({step, responseIndex, replyDue, receivedAt})); } catch {}
+    }
+    function resetOpeningPhone() {
+      clearTimeout(chatTimer);
+      clearInterval(clockTimer);
+      if (phone.open) phone.close();
+      while (messages.children.length > 1) messages.lastElementChild.remove();
+      step = responseIndex = replyDue = 0;
+      typing = receivedAt = null;
+      opened = false;
+      alert.hidden = true;
+    }
+    function addNewsletterLink() {
+      const link = document.createElement('a');
+      link.href = 'bands/#post-20261015';
+      link.target = '_blank';
+      link.rel = 'noopener';
+      link.textContent = '公众号推文链接';
+      addMessage('').append(link);
+      scrollMessages();
+    }
+    function restoreOpeningPhone() {
+      let saved;
+      try { saved = JSON.parse(localStorage.getItem('arg-opening-sms')); } catch {}
+      if (!saved || !Number.isInteger(saved.step) || saved.step < 0 || saved.step > replies.length) return;
+      step = saved.step;
+      receivedAt = Number(saved.receivedAt) || null;
+      replyDue = step > 0 ? Number(saved.replyDue) || 0 : 0;
+      for (let i = 0; i < step; i++) {
+        addMessage(replies[i], true);
+        const lines = responses[i];
+        responseIndex = i === step - 1 && replyDue ? Math.min(lines.length - 1, Math.max(0, Number(saved.responseIndex) || 0)) : lines.length;
+        for (const text of lines.slice(0, responseIndex)) addMessage(text);
+      }
+      if (step === replies.length && !replyDue) addNewsletterLink();
+    }
+    restoreOpeningPhone();
     const clock = new Intl.DateTimeFormat('zh-CN', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
     function updateClock() {
       document.getElementById('phone-time').textContent = clock.format(Date.now());
@@ -450,18 +492,14 @@
         scrollMessages();
         if (responseIndex < responses[step - 1].length) {
           replyDue = Date.now() + 2000;
+          saveOpeningPhone();
           renderPhone();
           return;
         }
         replyDue = 0;
+        saveOpeningPhone();
         if (step === replies.length) {
-          const link = document.createElement('a');
-          link.href = 'bands/#post-20261015';
-          link.target = '_blank';
-          link.rel = 'noopener';
-          link.textContent = '公众号推文链接';
-          addMessage('').append(link);
-          scrollMessages();
+          addNewsletterLink();
           return;
         }
       }
@@ -478,10 +516,12 @@
       opened = true;
       alert.hidden = true;
       if (!receivedAt) receivedAt = Date.now();
+      saveOpeningPhone();
       updateClock();
       clearInterval(clockTimer);
       clockTimer = setInterval(updateClock, 1000);
       phone.showModal();
+      scrollMessages();
       renderPhone();
       phone.querySelector('.conversation-head').focus({ preventScroll: true });
     }
@@ -512,6 +552,7 @@
       step += 1;
       responseIndex = 0;
       replyDue = Date.now() + 2000;
+      saveOpeningPhone();
       scrollMessages();
       renderPhone();
     });
