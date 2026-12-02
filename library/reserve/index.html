@@ -13,6 +13,7 @@ h1 { margin: 0 0 24px; font-size: 25px }
 label { display: block; margin: 17px 0 5px }
 select,input,button { font: inherit; border-radius: 4px }
 select,input { width: 100%; padding: 9px; background: white; border: 1px solid #9daaa1; color: inherit }
+#applicant::placeholder { color: #586960; font-size: min(14px, 3.1vw) }
 button { margin-top: 24px; padding: 9px 22px; border: 0; background: #294a3b; color: white; cursor: pointer }
 button:disabled { opacity: .55; cursor: default }
 #enter { width: 100%; padding: 13px 18px; border: 1px solid #111; border-radius: 0; background: #111; color: #fff; text-align: left; font-weight: 600 }
@@ -87,6 +88,11 @@ try {
     }
   }
 } catch {}
+function updateApplicantPlaceholder() {
+  applicant.placeholder = area.value === '地下一层报告厅' ? '报告厅预约请填写学院负责人或社团指导老师' : '';
+}
+area.addEventListener('change', updateApplicantPlaceholder);
+window.addEventListener('pageshow', updateApplicantPlaceholder);
 form.oninput = () => { clearTimeout(revealTimer); receipt.textContent = ''; enter.hidden = true; };
 form.onsubmit = event => {
   event.preventDefault();
