@@ -398,8 +398,13 @@ function updateLogProgress() {
 }
 const updateLabHint = investigation.attachHint(document.getElementById('labHint'), () => {
   if (!unlocked) return 'locked';
-  return (!location.hash || location.hash === '#/') && viewed.includes('2023-05-29') ? 'archive' : '';
+  const read = JSON.parse(localStorage.getItem(viewsKey) || '[]');
+  if (read.includes('2023-03-16') && read.includes('2023-04-19') && !read.includes('2023-05-24')) return 'mayLog';
+  if (read.includes('2023-05-24') && !read.includes('damage-inventory')) return 'inventory';
+  return (!location.hash || location.hash === '#/') && read.includes('2023-05-29') ? 'archive' : '';
 }, {
+  mayLog: ['再看看 4 月 19 日日志末尾的追加信息。Zoey 好像也在一篇私人帖子里提过网站的安全漏洞。', '试试看，把当前日志网址里的日期改成 2023-05-24？'],
+  inventory: ['“■■■■■”好像可以补全了，搜搜看？'],
   locked: ['还在哪个地方看到过这种声波？'],
   archive: ['那份事故复核的最后，专门留了一条归档备注。', '图书馆是一个地点。之前听说过怪事的校园地点，还有哪些？']
 });
@@ -464,6 +469,7 @@ function renderPage() {
     try { localStorage.setItem(viewsKey, JSON.stringify(viewed)); } catch {}
   }
   updateLogProgress();
+  updateLabHint();
   if (log && !needsNumber) {
     investigation.mark('log:' + logKey(log));
     if (log.id === 'ASR190042') window.argProgress?.('lab_correspondence');
@@ -546,6 +552,7 @@ document.getElementById('reset-test').addEventListener('click', () => {
   location.reload();
 });
 query.value = '';
+window.addEventListener('storage', updateLabHint);
 window.addEventListener('hashchange', renderPage);
 renderPage();
 </script>
