@@ -119,7 +119,7 @@
 
 <div class="section-title"><h2>近期预约</h2><span class="legend"><i></i>已约满</span></div><div class="schedule-tools"><div class="date-nav"><b id="weekLabel"></b></div><small>所有时间均为本地时间 · 提前预约后使用</small></div><div class="schedule-scroll" tabindex="0" aria-label="预约时段表，可横向滑动"><table class="schedule" id="schedule"></table></div><div class="closed-hours"><span>00:00 — 07:00　非开放时段</span><span>临近演出，近期开放时段已全部预约。</span></div></section>
 <section class="page" id="monitorPage" hidden><div class="monitor-layout"><aside class="panel" id="historyAccess"><div class="panel-head">访问验证<span>MEMBER ACCESS</span></div><div class="panel-body"><div class="access-state" id="accessState"><i></i><span>尚未验证</span></div><form id="accessForm"><label class="form-label" for="accessAnswer">乐队联盟谁最能吃？</label><input class="field" id="accessAnswer" autocomplete="off" spellcheck="false" maxlength="40" placeholder="输入姓名或账号" required><button class="primary form-submit" type="submit">验证并查看</button><p class="form-error" id="accessError" role="status"></p></form><div id="accessGranted" hidden><p class="scope-copy" style="display:block"><b>历史影像访问已开放</b>可按日期检索历史留存。<br>近期回放分室内和室外。<br>室外按日期和小时查询。<br>室内按日期和具体时间查询，精确到分钟。</p></div></div></aside><div class="panel"><div class="archive-tabs" role="tablist" aria-label="记录范围"><button class="active" type="button" id="historyTab" role="tab" aria-selected="true">历史留存</button><button type="button" id="recentTab" role="tab" aria-selected="false">近期回放</button></div><div id="firstLock" class="monitor-lock"><div class="lock-icon" aria-hidden="true"></div><h3>请先完成访问验证</h3><p>历史留存和近期回放都需要先回答验证题。</p></div><div id="archiveArea" hidden><form class="recent-form" id="recentForm" hidden><h3>近期回放验证</h3><div class="row"><input class="field" id="recentCode" type="password" autocomplete="off" aria-label="近期回放密码" required><button class="primary" type="submit">验证</button></div><p class="form-error" id="recentError" role="status"></p></form><div id="cameraPanel" class="filter" hidden><label><span>摄像头</span><select class="field" id="cameraSelect"><option value="inside">室内</option><option value="outside">室外</option></select></label></div>
-<form id="outsideForm" class="recent-form" hidden><h3>门外摄像头访问验证</h3><p>校方设备，请输入该摄像头的查看密码。</p><div class="row"><input class="field" id="outsidePassword" type="password" aria-label="门外摄像头密码" required><button class="primary">验证</button></div><p id="outsideError" class="form-error" role="status"></p></form>
+<form id="outsideForm" class="recent-form" hidden><h3>门外摄像头访问验证</h3><p>请输入该摄像头的查看密码。</p><div class="row"><input class="field" id="outsidePassword" type="password" aria-label="门外摄像头密码" required><button class="primary">验证</button></div><p id="outsideError" class="form-error" role="status"></p></form>
 <form class="filter" id="queryForm"><label><span>留存日期</span><input class="field" id="recordDate" type="date" required min="2022-01-01" max="2026-12-02"></label><label id="periodField" hidden><span>录像小时</span><select class="field" id="recordPeriod" disabled></select></label><label id="minuteField" hidden><span>录像时间</span><input class="field" id="recordMinute" type="time" step="60" value="00:00"></label><button type="submit" class="primary" id="queryButton">查询</button></form><div class="viewer-shell"><div class="viewer" id="viewer"><div id="scene"></div><video id="recordVideo" playsinline preload="none" hidden></video><canvas id="insidePreview" width="256" height="144" aria-hidden="true" hidden></canvas>
 <div id="insideTools" hidden>
 <button type="button" id="zoomInside" aria-label="放大三倍" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6 M6 10h8"/><path id="zoomPlus" d="M10 6v8"/></svg></button>
@@ -201,6 +201,7 @@ function showRoute(){
  $('loanPhoto').hidden=phone.stage!=='done';
  $('emptyLoans').hidden=phone.stage==='done';
  if(valid!=='monitor')pausePlayback();
+ updateCameraHint();
  window.scrollTo(0,0);
 }
 function renderSchedule(){
@@ -239,6 +240,30 @@ $('recentForm').onsubmit=e=>{e.preventDefault();if(!access.historical)return;if(
 const insideVideo='../../assets/室内监控-20261217-011500.mp4';
 const preview=$('insidePreview'), previewContext=preview.getContext('2d');
 const monitorVideo=$('recordVideo');
+const outsideSeenKey='plf-hint-outside-seen', insideSeenKey='plf-hint-inside-seen';
+let startingInsideReplay=false;
+function cameraHintText(){
+ const seen=Number(localStorage.getItem(insideSeenKey));
+ if(seen>=2 && phone.stage==='idle' && !smsDelivered)return '他在看什么？你也可以顺着他的视线看过去。';
+ if(!seen && localStorage.getItem(outsideSeenKey))return '同一件事，两台摄像头应该是对得上时间的。';
+ return '';
+}
+let updateCameraHint=()=>{};
+monitorVideo.addEventListener('playing',()=>{
+ const slot=monitorVideo.dataset.mediaSlot;
+ if(slot==='outside-recent-video')localStorage.setItem(outsideSeenKey,'1');
+ if(slot==='inside-recent-video'){
+  const seen=Number(localStorage.getItem(insideSeenKey));
+  localStorage.setItem(insideSeenKey,String(Math.min(2,Math.max(1,seen+Number(startingInsideReplay)))));
+ }
+ startingInsideReplay=false;
+ updateCameraHint();
+});
+document.addEventListener('DOMContentLoaded',()=>{
+ updateCameraHint=investigation.bindHint($('cameraHint'),()=>$('monitorPage').hidden?'':cameraHintText());
+ $('cameraHint').onclick=()=>investigation.showHint(cameraHintText());
+});
+window.addEventListener('storage',()=>updateCameraHint());
 let panX=50,panY=50,zoomed=false,previewFrame=null;
 function drawPreview(){
  if(!preview.hidden && monitorVideo.readyState>=2)previewContext.drawImage(monitorVideo,0,0,preview.width,preview.height);
@@ -277,7 +302,7 @@ function checkDeviceInView(){
  if(x0+202*scale<left||x0+302*scale>left+w/3||
     y0+322*scale<top||y0+398*scale>top+h/3)return;
  smsTimer=setTimeout(()=>{
-  smsTimer=null;smsDelivered=true;investigation.mark('device_sms');$('sms-alert').hidden=false;
+  smsTimer=null;smsDelivered=true;updateCameraHint();investigation.mark('device_sms');$('sms-alert').hidden=false;
   phone.stage='notice';phone.receivedAt=Date.now();savePhone();
  },2000);
 }
@@ -547,7 +572,7 @@ function updatePlayback(t){
 function pausePlayback(){playing=false;cancelAnimationFrame(raf);$('playRecord').textContent='▶';$('playRecord').setAttribute('aria-label','播放监控录像');$('recordVideo').pause()}
 function finishPlayback(){pausePlayback();window.dispatchEvent(new CustomEvent('plf:record-ended',{detail:{date:currentRecord?.date,period:currentRecord?.period,minute:currentRecord?.minute}}))}
 function runPlayback(stamp){if(!playing)return;const elapsed=Math.min(.25,(stamp-lastFrame)/1000);lastFrame=stamp;updatePlayback(progress+elapsed);if(progress>=PLF_CONFIG.recentDuration){finishPlayback();return}raf=requestAnimationFrame(runPlayback)}
-$('playRecord').onclick=()=>{if(!currentRecord||currentRecord.kind!=='recent')return;if(playing){pausePlayback();return}if(progress>=PLF_CONFIG.recentDuration)updatePlayback(0);playing=true;$('playRecord').textContent='Ⅱ';$('playRecord').setAttribute('aria-label','暂停监控录像');if(PLF_CONFIG.recentVideo){const v=$('recordVideo');v.currentTime=progress;v.play().catch(()=>{pausePlayback();$('viewerStatus').textContent='影像暂时无法播放，请重试。'})}else{lastFrame=performance.now();raf=requestAnimationFrame(runPlayback)}};
+$('playRecord').onclick=()=>{if(!currentRecord||currentRecord.kind!=='recent')return;if(playing){pausePlayback();return}if(progress>=PLF_CONFIG.recentDuration)updatePlayback(0);startingInsideReplay=progress===0&&monitorVideo.dataset.mediaSlot==='inside-recent-video';playing=true;$('playRecord').textContent='Ⅱ';$('playRecord').setAttribute('aria-label','暂停监控录像');if(PLF_CONFIG.recentVideo){const v=$('recordVideo');v.currentTime=progress;v.play().catch(()=>{pausePlayback();$('viewerStatus').textContent='影像暂时无法播放，请重试。'})}else{lastFrame=performance.now();raf=requestAnimationFrame(runPlayback)}};
 $('seekRecord').oninput=()=>{updatePlayback(+$('seekRecord').value);if(PLF_CONFIG.recentVideo)$('recordVideo').currentTime=progress};
 $('recordVideo').ontimeupdate=()=>{if(currentRecord?.kind==='recent'&&!$('recordVideo').hidden)updatePlayback($('recordVideo').currentTime)};$('recordVideo').onended=finishPlayback;
 $('recordVideo').onloadedmetadata=()=>{if(currentRecord?.kind==='recent'&&Number.isFinite($('recordVideo').duration)){PLF_CONFIG.recentDuration=$('recordVideo').duration;$('seekRecord').max=PLF_CONFIG.recentDuration;updatePlayback($('recordVideo').currentTime)}};
@@ -558,6 +583,7 @@ $('unlockTest').onclick=()=>{
  if(refreshRecent)setArchiveMode('recent');else updateAccess();
 };
 $('resetTest').onclick=()=>{
+ localStorage.removeItem(outsideSeenKey);localStorage.removeItem(insideSeenKey);updateCameraHint();
  clearTimeout(chatTimer);phone=newPhone();savePhone();
  clearTimeout(smsTimer);smsTimer=null;smsDelivered=false;$('sms-alert').hidden=true;$('sms-view').close();
  pausePlayback();
@@ -572,5 +598,5 @@ window.addEventListener('hashchange',showRoute);document.addEventListener('visib
 renderSchedule();updateAccess();setArchiveMode('history');showRoute();
 if(phone.stage==='open')openPhone();
 else if(phone.stage==='notice')$('sms-alert').hidden=false;
-</script><div class="arg-fiction-notice">虚构内容 · 互动作品</div>
+</script><div class="arg-fiction-notice"><button type="button" id="cameraHint" class="investigation-hint" hidden>提示</button>虚构内容 · 互动作品</div>
 </body></html>

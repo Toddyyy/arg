@@ -46,16 +46,26 @@ output:empty { margin: 0 }
 <button type="button" id="enter" hidden>前往北区图书馆地下一层</button>
 </form>
 </main>
-<div class="arg-fiction-notice">虚构内容 · 互动作品</div>
+<div class="arg-fiction-notice"><button type="button" id="bookingHint" class="investigation-hint" hidden>提示</button>虚构内容 · 互动作品</div>
 <script>
 const form = document.querySelector('form');
 const area = document.querySelector('#area');
 const applicant = document.querySelector('#applicant');
 const receipt = document.querySelector('output');
 const enter = document.querySelector('#enter');
+const bookingHint = document.querySelector('#bookingHint');
+function applicantIsCorrect() { return applicant.value.trim() === '吉米亨德里克斯'; }
+const updateBookingHint = investigation.bindHint(bookingHint, () =>
+  applicant.disabled || applicantIsCorrect() ? '' : 'applicant'
+);
+bookingHint.onclick = () => investigation.showHint(
+  '装修通知里提到过，哪些人能替活动申请场地。',
+  'Avis的网站里好像提到过乐队联盟的指导老师。'
+);
+applicant.addEventListener('input', updateBookingHint);
 function bookingError() {
   if (area.value !== '地下一层报告厅') return '抱歉，该区域预约已满。';
-  if (applicant.value.trim() !== '吉米亨德里克斯') return '未查到该申请人的入馆资格，请核对姓名。';
+  if (!applicantIsCorrect()) return '未查到该申请人的入馆资格，请核对姓名。';
   return '';
 }
 const message = '...............来...救...我...们...';
@@ -65,6 +75,7 @@ function showReceipt(startedAt) {
   clearTimeout(revealTimer);
   area.disabled = true;
   applicant.disabled = true;
+  updateBookingHint();
   form.querySelector('[type=submit]').disabled = true;
   enter.hidden = false;
   investigation.mark('ready');

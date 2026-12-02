@@ -1,5 +1,6 @@
 // Player-facing progress is saved locally, independently of anonymous analytics.
 (() => {
+  const HINT_DELAY_MS = 100; // 提示出现延迟，正式版可改为 10000（10 秒）。
   const prefix = 'arg.investigation.';
   const hiddenKey = 'arg.hideInvestigation';
   const points = {
@@ -34,6 +35,57 @@
   }
   window.investigation = {
     mark,
+    bindHint(button, currentHint) {
+      let active = '';
+      let timer;
+      function hide() {
+        clearTimeout(timer);
+        active = '';
+        button.hidden = true;
+      }
+      function update() {
+        const next = document.hidden ? '' : currentHint();
+        if (next === active) return;
+        hide();
+        if (!next) return;
+        active = next;
+        timer = setTimeout(() => {
+          if (!document.hidden && currentHint() === active) button.hidden = false;
+          else update();
+        }, HINT_DELAY_MS);
+      }
+      document.addEventListener('visibilitychange', update);
+      window.addEventListener('pagehide', hide);
+      window.addEventListener('pageshow', update);
+      update();
+      return update;
+    },
+    showHint(first, more) {
+      const dialog = document.createElement('dialog');
+      dialog.id = 'hintDialog';
+      dialog.setAttribute('aria-labelledby', 'hintMessage');
+      dialog.innerHTML = `<p id="hintMessage" aria-live="polite">是否需要提示？</p>
+    <div class="hint-actions"><button type="button" id="dismissHint" autofocus>取消</button><button type="button" id="readHint">查看提示</button></div>`;
+      document.body.append(dialog);
+      const message = dialog.querySelector('#hintMessage');
+      const dismiss = dialog.querySelector('#dismissHint');
+      const read = dialog.querySelector('#readHint');
+      read.onclick = () => {
+        message.textContent = first;
+        dismiss.textContent = '关闭';
+        if (more) {
+          read.textContent = '更多提示';
+          first = more;
+          more = null;
+        } else {
+          read.hidden = true;
+          dismiss.focus();
+        }
+      };
+      dismiss.onclick = () => dialog.close();
+      dialog.addEventListener('close', () => dialog.remove(), {once:true});
+      dialog.showModal();
+    },
     reset() { keys().forEach(key => localStorage.removeItem(key)); render(); }
   };
   function saved(key) {
@@ -79,6 +131,14 @@
     if (!notice) return;
     const style = document.createElement('style');
     style.textContent = `
+#hintDialog{position:fixed;inset:0;margin:auto;width:min(248px,calc(100vw - 40px));padding:18px 20px 10px;border:1px solid #ffffff38;border-radius:9px;background:rgba(48,48,48,.42);color:white;text-shadow:0 1px 2px #000,0 0 3px #0009;text-align:center;box-shadow:0 4px 18px #0002}
+#hintDialog::backdrop{background:#16191c26}
+#hintDialog p{margin:0;font-size:14px;line-height:1.6}
+#hintDialog button{min-height:36px;margin:0;padding:4px 10px;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+#hintDialog .hint-actions{margin-top:10px}
+.arg-fiction-notice.hide-investigation .investigation-hint{display:none}
+.investigation-hint{min-height:0;margin:0 6px 0 0;padding:0;border:0;background:none;font:inherit;color:inherit;white-space:nowrap;text-decoration:underline;cursor:pointer;pointer-events:auto}
+
       .arg-fiction-notice.hide-investigation :is(#historyCount,#accountCount,#log-progress){display:none!important}
       .arg-fiction-notice button.investigation-toggle{all:unset;display:inline-block;pointer-events:auto;cursor:pointer;font:inherit;color:inherit}
       .investigation-toggle:focus-visible{outline:1px solid currentColor;outline-offset:2px}
