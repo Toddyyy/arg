@@ -60,6 +60,13 @@
       update();
       return update;
     },
+    attachHint(button, current, messages) {
+      button.onclick = () => {
+        const lines = messages[current()];
+        if (lines) investigation.showHint(...lines);
+      };
+      return investigation.bindHint(button, current);
+    },
     showHint(first, more) {
       const dialog = document.createElement('dialog');
       dialog.id = 'hintDialog';
@@ -118,7 +125,10 @@
       url.searchParams.delete('from');
       history.replaceState(history.state, '', url);
     }
-    if (page === 'bands' && location.hash === '#notice-20230528') mark('notice');
+    if (page === 'bands' && location.hash === '#notice-20230528') {
+      localStorage.setItem('arg-hint-notice-read', '1');
+      mark('notice');
+    }
     if (page === 'rehearsal') mark('rehearsal');
   }
   route();

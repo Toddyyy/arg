@@ -180,7 +180,7 @@ function loadProgress(key){
  sessionStorage.removeItem(key);
  return progress;
 }
-let access={historical:false,recent:false,outside:false,photoRestored:false};
+let access={historical:false,recent:false,outside:false,anomalySeen:false,photoRestored:false};
 try{const v=loadProgress(storeKey);for(const k of Object.keys(access))access[k]=v[k]===true}catch{}
 let archiveMode='history',currentRecord=null,playing=false,progress=0,lastFrame=0,raf=0;
 function persist(){try{localStorage.setItem(storeKey,JSON.stringify(access))}catch{}}
@@ -213,6 +213,7 @@ function renderSchedule(){
  $('schedule').innerHTML=head+'<tbody>'+slots.map(([start,end])=>{const time=`${String(start).padStart(2,'0')}:00–${String(end).padStart(2,'0')}:00`;return '<tr><td>'+time+'</td>'+days.map(d=>`<td class="booked" aria-label="${dateLabel(iso(d))} ${time} 已约满"></td>`).join('')+'</tr>'}).join('')+'</tbody>';
 }
 function updateAccess(){
+ updateCameraHint();
  const unlocked=access.historical&&access.recent&&access.outside;
  $('unlockTest').disabled=unlocked;
  $('unlockTest').textContent=unlocked?'所有密码已解锁（测试）':'解锁所有密码（测试）';
@@ -221,7 +222,7 @@ function updateAccess(){
 }
 $('accessForm').onsubmit=e=>{e.preventDefault();if(!PLF_CONFIG.historicalAnswers.some(a=>normalized(a)===normalized($('accessAnswer').value))){$('accessError').textContent='验证未通过，请核对输入的信息。';$('accessAnswer').setAttribute('aria-invalid','true');return}access.historical=true;investigation.mark('monitor_history');window.argProgress?.('monitor_history');persist();$('accessError').textContent='';$('accessAnswer').removeAttribute('aria-invalid');setArchiveMode(archiveMode);$(archiveMode==='recent'&&!access.recent?'recentCode':'recordDate').focus()};
 function setArchiveMode(mode){
- archiveMode=mode;pausePlayback();currentRecord=null;progress=0;
+ archiveMode=mode;updateCameraHint();pausePlayback();currentRecord=null;progress=0;
  updateAccess();
  $('historyTab').classList.toggle('active',mode==='history');$('recentTab').classList.toggle('active',mode==='recent');$('historyTab').setAttribute('aria-selected',String(mode==='history'));$('recentTab').setAttribute('aria-selected',String(mode==='recent'));
  const locked=mode==='recent'&&!access.recent;
@@ -242,7 +243,12 @@ const preview=$('insidePreview'), previewContext=preview.getContext('2d');
 const monitorVideo=$('recordVideo');
 const outsideSeenKey='plf-hint-outside-seen', insideSeenKey='plf-hint-inside-seen';
 let startingInsideReplay=false;
+const archiveHint='开头好像提到过最后一次一起排练是什么时候。';
 function cameraHintText(){
+ if(archiveMode==='history'){
+  const readNotice=localStorage.getItem('arg-hint-notice-read')||localStorage.getItem('arg.investigation.notice');
+  return access.historical && readNotice && !access.anomalySeen && !access.photoRestored && !localStorage.getItem('arg.investigation.anomaly') ? archiveHint : '';
+ }
  const seen=Number(localStorage.getItem(insideSeenKey));
  if(seen>=2 && phone.stage==='idle' && !smsDelivered)return '他在看什么？你也可以顺着他的视线看过去。';
  if(!seen && localStorage.getItem(outsideSeenKey))return '同一件事，两台摄像头应该是对得上时间的。';
@@ -261,7 +267,10 @@ monitorVideo.addEventListener('playing',()=>{
 });
 document.addEventListener('DOMContentLoaded',()=>{
  updateCameraHint=investigation.bindHint($('cameraHint'),()=>$('monitorPage').hidden?'':cameraHintText());
- $('cameraHint').onclick=()=>investigation.showHint(cameraHintText());
+ $('cameraHint').onclick=()=>{
+  const hint=cameraHintText();
+  if(hint)investigation.showHint(hint,hint===archiveHint?'看看取消通知上的演出日期，往前查一天。':undefined);
+ };
 });
 window.addEventListener('storage',()=>updateCameraHint());
 let panX=50,panY=50,zoomed=false,previewFrame=null;
@@ -445,7 +454,11 @@ function queryRecord(){
   $('zoomInside').setAttribute('aria-label','查看火缘社区帖子');
   $('zoomInside').removeAttribute('aria-pressed');
  }
- if(anomaly) investigation.mark('anomaly');
+ if(anomaly){
+  if(!access.anomalySeen){access.anomalySeen=true;persist();}
+  investigation.mark('anomaly');
+  updateCameraHint();
+ }
  if(anomaly && !access.photoRestored){
   const photo=$('historicalPhoto').content.cloneNode(true);
   photo.querySelectorAll('image').forEach(layer=>layer.setAttribute('href',PLF_CONFIG.anomalyImage));
@@ -587,7 +600,7 @@ $('resetTest').onclick=()=>{
  clearTimeout(chatTimer);phone=newPhone();savePhone();
  clearTimeout(smsTimer);smsTimer=null;smsDelivered=false;$('sms-alert').hidden=true;$('sms-view').close();
  pausePlayback();
- access={historical:false,recent:false,outside:false,photoRestored:false};try{localStorage.removeItem(storeKey);sessionStorage.removeItem(storeKey);sessionStorage.removeItem(phoneKey)}catch{}
+ access={historical:false,recent:false,outside:false,anomalySeen:false,photoRestored:false};try{localStorage.removeItem(storeKey);sessionStorage.removeItem(storeKey);sessionStorage.removeItem(phoneKey)}catch{}
  currentRecord=null;progress=0;$('seekRecord').value=0;$('recordVideo').removeAttribute('src');$('recordVideo').load();
  for(const id of ['accessForm','recentForm','outsideForm'])$(id).reset();
  for(const id of ['accessAnswer','recentCode'])$(id).removeAttribute('aria-invalid');

@@ -607,7 +607,7 @@
 
 
 
-<div class="arg-fiction-notice"><span id="historyCount" hidden></span><span id="accountCount"></span>虚构内容 · 互动作品</div>
+<div class="arg-fiction-notice"><button id="recoveryHint" type="button" class="investigation-hint" hidden>提示</button><span id="historyCount" hidden></span><span id="accountCount"></span>虚构内容 · 互动作品</div>
 <script>
 (function () {
   /* ================= 数据 ================= */
@@ -1081,7 +1081,7 @@
       "u": "score_clip",
       "t": "2026年6月12日 19:18",
       "likes": 0,
-      "html": "<p>说到这个，社团里几个人组的 Avis 乐队也有一点这种感觉，我还挺喜欢的。</p><p>他们最近发新歌了，放一下乐队自己的网站：</p><p><span class=\"audio-pending\" data-avis-site>Avis 乐队官网（待补链接）</span></p><div class=\"fault-gate is-faulted\"><button type=\"button\" class=\"fault-mask\" aria-label=\"点击查看游戏外提示\"></button><div class=\"fault-content\"><p>（游戏外推荐：这是朋友乐队的真实网站，不含解谜线索，是否浏览不影响游戏进程，欢迎随意听听！）</p></div></div>"
+      "html": "<p>说到这个，社团里几个人组的 avis 乐队也有一点这种感觉，我还挺喜欢的。</p><p>他们最近发新歌了，放一下乐队自己的网站：</p><p><span class=\"audio-pending\" data-avis-site>avis 乐队官网（待补链接）</span></p><div class=\"fault-gate is-faulted\"><button type=\"button\" class=\"fault-mask\" aria-label=\"点击查看游戏外提示\"></button><div class=\"fault-content\"><p>（游戏外推荐：这是朋友乐队的真实网站，不含解谜线索，是否浏览不影响游戏进程，欢迎随意听听！）</p></div></div>"
     },
     {
       "floor": 12,
@@ -1527,7 +1527,13 @@
   userMenu.addEventListener('click', e => e.stopPropagation());
   document.addEventListener('click', () => userMenu.classList.remove('open'));
   $('switchBtn').addEventListener('click', () => { userMenu.classList.remove('open'); $('sidebar').classList.remove('open'); openPicker(); });
-  function closeModal() { cancelCaptcha(); modalBg.classList.remove('open'); }
+  let recoveryAccount = '';
+  const updateRecoveryHint = investigation.attachHint($('recoveryHint'), () => recoveryAccount, {
+    zoey: ['Zoey 好像在哪里误用她的小号回复了。', '小号的昵称有什么含义吗？'],
+    xuan: ['Vivian 好像说过，是因为一个乐队的主唱。', '可以去 xuan 的小红书找找她说的那条？']
+  });
+  function recoveryHintFor(id) { recoveryAccount = id; updateRecoveryHint(); }
+  function closeModal() { recoveryHintFor(''); cancelCaptcha(); modalBg.classList.remove('open'); }
   function openPicker() {
     const accountCard = (acc, id) =>
       '<div class="pcard' + (currentUser === acc ? ' current' : '') + '" id="' + id + '">' +
@@ -1570,6 +1576,7 @@
     return '<div class="who"><span style="background:' + acc.color + '">' + esc(acc.letter) + '</span>' + esc(acc.name) + '</div>';
   }
   function stepPwd(id) {
+    recoveryHintFor('');
     box.innerHTML = '<button class="x" data-close>×</button><h2>登录其他账号</h2><div class="sub">请输入密码</div>' +
       '<form class="login" id="fPwd">' + accountBadge(ACCOUNTS[id]) +
       '<label for="inPwd">密码</label><input id="inPwd" type="password" autocomplete="off">' +
@@ -1585,6 +1592,7 @@
     };
   }
   function stepRecovery(id) {
+    recoveryHintFor(id);
     const isXuan = id === 'xuan';
     const question = isXuan ? '我和 Vivian 是因为谁在一起的？' : '我最喜欢的小说是什么？';
     const answer = isXuan ? '椎名林檎' : '百年孤独';
@@ -1636,6 +1644,7 @@
     box.classList.remove('captcha-mode');
   }
   function startCaptcha() {
+    recoveryHintFor('');
     cancelCaptcha();
     captchaActive = true;
     captchaRound = 0;

@@ -316,7 +316,7 @@
       <button type="button" class="test-reset">重制（仅供测试）</button>
     </template>
   </main>
-  <footer class="arg-fiction-notice">虚构内容 · 互动作品</footer>
+  <footer class="arg-fiction-notice"><button id="handHint" type="button" class="investigation-hint" hidden>提示</button>虚构内容 · 互动作品</footer>
   <script type="application/json" id="hand-frames">
 {
   "2": [
@@ -352,6 +352,9 @@
 
     function addHandPuzzle(photo) {
       const waveform = photo.querySelector('.waveform-photo');
+      const updateHandHint = investigation.attachHint(document.getElementById('handHint'),
+        () => photo.classList.contains('show-hand-hint') ? 'hand' : '',
+        { hand: ['有只手好像有点奇怪。'] });
       const hands = [];
       for (const { hand, digit } of handGestures) {
         const layer = document.createElement('div');
@@ -384,6 +387,7 @@
           if (target.disabled || layer.dataset.stage === '2' || (event.detail > 0 && touchStartedOutside)) return;
           if (photo.classList.contains('show-hand-hint')) {
             photo.classList.remove('show-hand-hint');
+            updateHandHint();
             for (const item of hands) item.target.disabled = false;
           }
           layer.dataset.stage = String(Number(layer.dataset.stage) + 1);

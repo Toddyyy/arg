@@ -261,7 +261,7 @@ button:hover { background: #70252a; }
   </footer>
   <div class="footer-rule" aria-hidden="true"></div>
 </div>
-<div class="arg-fiction-notice"><span id="log-progress" hidden></span>虚构内容 · 互动作品</div>
+<div class="arg-fiction-notice"><button id="labHint" type="button" class="investigation-hint" hidden>提示</button><span id="log-progress" hidden></span>虚构内容 · 互动作品</div>
 <script>
 const form = document.getElementById('search');
 const query = document.getElementById('query');
@@ -396,7 +396,15 @@ function updateLogProgress() {
   for (const log of read) investigation.mark('log:' + logKey(log));
   logProgress.textContent = read.length + '/' + logs.length;
 }
+const updateLabHint = investigation.attachHint(document.getElementById('labHint'), () => {
+  if (!unlocked) return 'locked';
+  return (!location.hash || location.hash === '#/') && viewed.includes('2023-05-29') ? 'archive' : '';
+}, {
+  locked: ['还在哪个地方看到过这种声波？'],
+  archive: ['那份事故复核的最后，专门留了一条归档备注。', '图书馆是一个地点。之前听说过怪事的校园地点，还有哪些？']
+});
 function renderPage() {
+  updateLabHint();
   document.getElementById('access').hidden = unlocked;
   for (const id of ['research-group', 'log-bar', 'notebook']) document.getElementById(id).hidden = !unlocked;
   logProgress.hidden = !unlocked;
@@ -431,6 +439,7 @@ function renderPage() {
     const links = viewedLogs.map(log => logLink(log, log === restrictedLog && !viewed.includes(logKey(log))));
     document.getElementById('view-links').replaceChildren(...links);
     updateLogProgress();
+    updateLabHint();
     return;
   }
   const log = logs.find(entry => location.hash === '#/log/' + logKey(entry));
