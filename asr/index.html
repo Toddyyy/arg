@@ -173,6 +173,7 @@ button:hover { background: #70252a; }
   border-block: 1px solid #753034;
   background: #3c0d12;
 }
+#log-progress { margin-right: 6px; font-variant-numeric: tabular-nums; }
 .arg-fiction-notice {
   position: fixed;
   right: calc(10px + env(safe-area-inset-right, 0px));
@@ -239,6 +240,14 @@ button:hover { background: #70252a; }
     </section>
     <section class="panel" id="detail" hidden>
       <div class="panel-head"><a href="#/">返回日志检索</a></div>
+      <div class="search-panel" id="manual-gate" hidden>
+        <h2 class="record-date">设备编号■■■■■■■■使用手册</h2>
+        <form id="manual-unlock">
+          <input id="manual-code" type="text" aria-label="设备编号" placeholder="输入设备编号" autocomplete="off" spellcheck="false" aria-describedby="manual-error" required>
+          <button type="submit">解锁记录</button>
+        </form>
+        <p id="manual-error" class="access-message" role="status" hidden>设备编号不正确。</p>
+      </div>
       <article id="record">
         <header class="record-header"><h2 class="record-date" id="record-date"></h2><p class="record-title" id="record-title"></p></header>
         <div class="record-body" id="record-body"></div>
@@ -251,7 +260,7 @@ button:hover { background: #70252a; }
   </footer>
   <div class="footer-rule" aria-hidden="true"></div>
 </div>
-<div class="arg-fiction-notice">虚构内容 · 互动作品</div>
+<div class="arg-fiction-notice"><span id="log-progress" hidden></span>虚构内容 · 互动作品</div>
 <script>
 const form = document.getElementById('search');
 const query = document.getElementById('query');
@@ -310,11 +319,13 @@ const logs = [
   {
     "date": "2023-04-20",
     "keywords": [
-      "EC230017"
+      "回声耦合器"
     ],
     "body": "<section class=\"record-entry\"><h3>设备登记</h3><p>回声耦合器　EC230017　｜　登记实验员 ASR190042</p></section><p>回声耦合器沿用石缘湖试验设备的接收模块，将前置放大和信号采集电路装入同一台便携机箱。整机大小与桌面调音台相近。面板上的增益旋钮用于调节接收信号进入采集电路时的电平，监听推子仅调节耳机音量。换测点时应记录增益旋钮的位置，以便复测时恢复原设置。</p><p>现有样本中，多数可辨认的人声来自同一测点较早时段的现场活动。核对时，以接收录音中的连续话音为线索，查找现场录音中相应的片段，再比对话音前后的背景声。两份记录须分别注明测点、通道和录制时间。即使在原测点恢复相同设置，也未必能再次收到同一段声音。接收条件仍在核查中，操作人员无法指定接收哪个时刻的声音。</p><section class=\"record-entry\"><h3>设备解锁</h3><p>（无权查看）</p></section><section class=\"record-entry\"><h3>模式密码</h3><p>接收　<code>42513</code><br>发送　<code>15324</code><br>对讲　<code>34152</code></p></section>",
-    "id": "EC230017",
-    "name": "回声耦合器使用与校验手册"
+    "id": "device-manual",
+    "deviceNumber": "EC230017",
+    "name": "设备编号EC230017使用手册",
+    "restrictedLabel": "设备编号■■■■■■■■使用手册"
   },
   {
     "date": "2023-05-26",
@@ -349,7 +360,14 @@ function dateLabel(log) {
 }
 let unlocked = false;
 const accessKey = 'acoustics_unlocked';
+const manual = logs.find(log => log.deviceNumber);
+const manualGate = document.getElementById('manual-gate');
+const manualCode = document.getElementById('manual-code');
+const manualError = document.getElementById('manual-error');
+const manualAccessKey = 'acoustics_manual_unlocked';
+let manualUnlocked = false;
 try {
+  manualUnlocked = localStorage.getItem(manualAccessKey) === '1';
   unlocked = localStorage.getItem(accessKey) === '1';
   if (sessionStorage.getItem(accessKey) === '1') {
     unlocked = true;
@@ -364,15 +382,22 @@ function logLink(log, masked = false, key = logKey(log)) {
   const link = document.createElement('a');
   link.href = '#/log/' + (masked ? restrictedKey : key);
   const label = log.name || log.date;
-  const restrictedLabel = key === log.restrictedSearchKey ? '■'.repeat(label.length) : label;
+  const restrictedLabel = log === manual && !manualUnlocked ? manual.restrictedLabel :
+    key === log.restrictedSearchKey ? '■'.repeat(label.length) : label;
   link.textContent = masked ? '■■■■-■■-■■' : restrictedLabel;
   return link;
 }
 const viewsKey = 'acoustics_viewed_dates';
 let viewed = [];
+const logProgress = document.getElementById('log-progress');
+function updateLogProgress() {
+  const read = logs.filter(log => viewed.includes(logKey(log)) && (log !== manual || manualUnlocked));
+  logProgress.textContent = read.length + '/' + logs.length;
+}
 function renderPage() {
   document.getElementById('access').hidden = unlocked;
   for (const id of ['research-group', 'log-bar', 'notebook']) document.getElementById(id).hidden = !unlocked;
+  logProgress.hidden = !unlocked;
   if (!unlocked) return;
   if (location.hash === '#/log/restricted/meeting-minutes') {
     location.replace('#/log/restricted/meeting');
@@ -382,6 +407,10 @@ function renderPage() {
     location.replace('#/log/2023-01-25');
     return;
   }
+  if (location.hash === '#/log/' + manual.deviceNumber || location.hash === '#/log/restricted/device-manual') {
+    location.replace('#/log/' + manual.id);
+    return;
+  }
   const detail = location.hash !== '' && location.hash !== '#/';
   document.getElementById('search-page').hidden = detail;
   results.hidden = detail || !document.getElementById('count').textContent;
@@ -389,7 +418,7 @@ function renderPage() {
   try {
     const saved = JSON.parse(localStorage.getItem(viewsKey) || '[]');
     if (Array.isArray(saved)) {
-      viewed = saved.map(key => (key === '2022-11-16' || key === '2023-01-16') ? '2023-01-25' : key).filter(key => key === restrictedKey || logs.some(log => logKey(log) === key));
+      viewed = saved.map(key => key === manual.deviceNumber ? manual.id : (key === '2022-11-16' || key === '2023-01-16') ? '2023-01-25' : key).filter(key => key === restrictedKey || logs.some(log => logKey(log) === key));
     }
   } catch {}
   document.getElementById('views').hidden = detail || !viewed.length;
@@ -399,6 +428,7 @@ function renderPage() {
       .sort((a, b) => b.date.localeCompare(a.date));
     const links = viewedLogs.map(log => logLink(log, log === restrictedLog && !viewed.includes(logKey(log))));
     document.getElementById('view-links').replaceChildren(...links);
+    updateLogProgress();
     return;
   }
   const log = logs.find(entry => location.hash === '#/log/' + logKey(entry));
@@ -406,7 +436,15 @@ function renderPage() {
   const searchRestricted = logs.some(entry => entry.restrictedSearchKey &&
     location.hash === '#/log/' + entry.restrictedSearchKey);
   document.getElementById('missing').textContent = restricted || searchRestricted ? '没有权限查看该记录。' : '未找到该日期的日志。';
-  record.hidden = !log;
+  const needsNumber = log === manual && !manualUnlocked;
+  record.hidden = !log || needsNumber;
+  manualGate.hidden = !needsNumber;
+  if (needsNumber) {
+    document.getElementById('record-body').replaceChildren();
+    manualCode.value = '';
+    manualCode.removeAttribute('aria-invalid');
+    manualError.hidden = true;
+  }
   document.getElementById('missing').hidden = !!log;
   const viewedKey = log ? logKey(log) : restricted && !viewed.includes(logKey(restrictedLog)) ? restrictedKey : null;
   if (viewedKey && !viewed.includes(viewedKey)) viewed.push(viewedKey);
@@ -414,7 +452,8 @@ function renderPage() {
   if (viewedKey) {
     try { localStorage.setItem(viewsKey, JSON.stringify(viewed)); } catch {}
   }
-  if (log) {
+  updateLogProgress();
+  if (log && !needsNumber) {
     if (log.id === 'ASR190042') window.argProgress?.('lab_correspondence');
     if (log.id === 'ASR160008') window.argProgress?.('lab_meeting');
     document.getElementById('record-date').textContent = log.name || dateLabel(log);
@@ -422,6 +461,24 @@ function renderPage() {
     document.getElementById('record-body').innerHTML = log.body;
   }
 }
+
+document.getElementById('manual-unlock').addEventListener('submit', event => {
+  event.preventDefault();
+  if (normalize(manualCode.value) !== normalize(manual.deviceNumber)) {
+    manualError.hidden = false;
+    manualCode.setAttribute('aria-invalid', 'true');
+    manualCode.select();
+    return;
+  }
+  manualUnlocked = true;
+  try { localStorage.setItem(manualAccessKey, '1'); } catch {}
+  renderResults();
+  renderPage();
+});
+manualCode.addEventListener('input', () => {
+  manualError.hidden = true;
+  manualCode.removeAttribute('aria-invalid');
+});
 
 unlock.addEventListener('submit', event => {
   event.preventDefault();
@@ -470,7 +527,7 @@ query.addEventListener('input', () => {
 document.getElementById('reset-test').addEventListener('click', () => {
   unlock.reset();
   form.reset();
-  try { localStorage.removeItem(viewsKey); } catch {}
+  try { localStorage.removeItem(viewsKey); localStorage.removeItem(manualAccessKey); } catch {}
   try { localStorage.removeItem(accessKey); sessionStorage.removeItem(accessKey); } catch {}
   history.replaceState(null, '', location.href.split('#')[0]);
   location.reload();

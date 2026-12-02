@@ -177,11 +177,17 @@ function save(){
  for(const id of ['volume','midiVolume'])draft[id]=$(id).value;
  for(const id of ['mute','midiMute'])draft[id]=$(id).getAttribute('aria-pressed');
  draft.dialog=$('easyConfirm').open?'easyConfirm':$('helpDialog').open?'helpDialog':null;
- try{sessionStorage.setItem(key,JSON.stringify(draft))}catch{}
+ const value=JSON.stringify(draft);
+ try{localStorage.setItem(key,value)}catch{
+  try{sessionStorage.setItem(key,value)}catch{}
+ }
 }
 function restore(){
  let draft;
- try{draft=JSON.parse(sessionStorage.getItem(key))}catch{}
+ try{draft=JSON.parse(localStorage.getItem(key))}catch{}
+ if(!draft){
+  try{draft=JSON.parse(sessionStorage.getItem(key))}catch{}
+ }
  if(!draft)return;
  selected=draft.selected||{};
  for(const i of draft.locked||[])lockedEvents.add(i);
@@ -322,18 +328,27 @@ $('play').onclick=async()=>{
  if(lockedEvents.size>before)showFeedback(`本次选对 ${lockedEvents.size-before} 个音，已锁定。`);
  events.forEach((e,i)=>{const p=e.fixed?e.pitch:snapshot[i];const start=e.start*beat,duration=e.dur*beat*(i===events.length-1?1:.94),skip=Math.max(0,offset-start);
  if(p!==undefined&&skip<duration)tone(p,slideEnd(e,p),t+Math.max(0,start-offset)/speed,duration/speed,skip/speed)});$('head').style.visibility='visible';function frame(){if(ticket!==generation)return;let elapsed=Math.max(offset,(ctx.currentTime-startClock)*speed),b=elapsed/beat;drawPosition(elapsed);document.querySelectorAll('.note').forEach(n=>{const e=events[+n.dataset.event];n.classList.toggle('sounding',b>=e.start&&b<e.start+e.dur&&(e.fixed||snapshot[n.dataset.event]===+n.dataset.pitch))});if(elapsed<Math.max(recordingBuffer.duration,total*beat+.15)){frameId=requestAnimationFrame(frame)}else{offset=0;busy=false;transportButton(false);$('play').disabled=false;$('head').style.transform='translate3d(0,0,0)';$('position').textContent='01 : 01';if(events.every((e,i)=>e.fixed||snapshot[i]===e.pitch)){won=true;save();showSuccess()}else{showFeedback(`已锁定 ${lockedEvents.size}/5 个音，其余可继续调整。`)}lockNotes(false);document.querySelectorAll('.sounding').forEach(n=>n.classList.remove('sounding'));$('resource').style.display=won?'block':'none'}}frameId=requestAnimationFrame(frame)}catch{busy=false;transportButton(false);$('play').disabled=false;$('saved').textContent='声音暂不可用，请检查浏览器音频设置';render()}};
+function clearDraft(){
+ try{localStorage.removeItem(key)}catch{}
+ try{sessionStorage.removeItem(key)}catch{}
+}
 function reset(){
  resetting=true;
- try{sessionStorage.removeItem(key)}catch{}
+ clearDraft();
  location.reload();
 }
 $('reset').onclick=reset;
 if(location.hash==='#reset'){
- try{sessionStorage.removeItem(key)}catch{}
+ clearDraft();
  history.replaceState(null,'',location.pathname+location.search);
 }
 window.addEventListener('pagehide',save);
-window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+window.addEventListener('pageshow',e=>{
+ if(e.persisted){
+  resetting=true;
+  location.reload();
+ }
+});
 $('resource').onclick=showSuccess;
 function openArchive(stage){
  history.replaceState(null,'','#'+stage);

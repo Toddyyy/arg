@@ -119,7 +119,7 @@
 <div class="section-title"><h2>近期预约</h2><span class="legend"><i></i>已约满</span></div><div class="schedule-tools"><div class="date-nav"><b id="weekLabel"></b></div><small>所有时间均为本地时间 · 提前预约后使用</small></div><div class="schedule-scroll" tabindex="0" aria-label="预约时段表，可横向滑动"><table class="schedule" id="schedule"></table></div><div class="closed-hours"><span>00:00 — 07:00　非开放时段</span><span>临近演出，近期开放时段已全部预约。</span></div></section>
 <section class="page" id="monitorPage" hidden><div class="monitor-layout"><aside class="panel" id="historyAccess"><div class="panel-head">访问验证<span>MEMBER ACCESS</span></div><div class="panel-body"><div class="access-state" id="accessState"><i></i><span>尚未验证</span></div><form id="accessForm"><label class="form-label" for="accessAnswer">乐队联盟谁最能吃？</label><input class="field" id="accessAnswer" autocomplete="off" spellcheck="false" maxlength="40" placeholder="输入姓名或账号" required><button class="primary form-submit" type="submit">验证并查看</button><p class="form-error" id="accessError" role="status"></p></form><div id="accessGranted" hidden><p class="scope-copy" style="display:block"><b>历史影像访问已开放</b>可按日期检索历史留存。<br>近期回放分室内和室外。<br>室外按日期和小时查询。<br>室内按日期和具体时间查询，精确到分钟。</p></div></div></aside><div class="panel"><div class="archive-tabs" role="tablist" aria-label="记录范围"><button class="active" type="button" id="historyTab" role="tab" aria-selected="true">历史留存</button><button type="button" id="recentTab" role="tab" aria-selected="false">近期回放</button></div><div id="firstLock" class="monitor-lock"><div class="lock-icon" aria-hidden="true"></div><h3>请先完成访问验证</h3><p>历史留存和近期回放都需要先回答验证题。</p></div><div id="archiveArea" hidden><form class="recent-form" id="recentForm" hidden><h3>近期回放验证</h3><div class="row"><input class="field" id="recentCode" type="password" autocomplete="off" aria-label="近期回放密码" required><button class="primary" type="submit">验证</button></div><p class="form-error" id="recentError" role="status"></p></form><div id="cameraPanel" class="filter" hidden><label><span>摄像头</span><select class="field" id="cameraSelect"><option value="inside">室内</option><option value="outside">室外</option></select></label></div>
 <form id="outsideForm" class="recent-form" hidden><h3>门外摄像头访问验证</h3><p>校方设备，请输入该摄像头的查看密码。</p><div class="row"><input class="field" id="outsidePassword" type="password" aria-label="门外摄像头密码" required><button class="primary">验证</button></div><p id="outsideError" class="form-error" role="status"></p></form>
-<form class="filter" id="queryForm"><label><span>留存日期</span><input class="field" id="recordDate" type="date" required min="2022-01-01" max="2026-12-11"></label><label id="periodField" hidden><span>录像小时</span><select class="field" id="recordPeriod" disabled></select></label><label id="minuteField" hidden><span>录像时间</span><input class="field" id="recordMinute" type="time" step="60" value="00:00"></label><button type="submit" class="primary" id="queryButton">查询</button></form><div class="viewer-shell"><div class="viewer" id="viewer"><div id="scene"></div><video id="recordVideo" playsinline preload="none" hidden></video><canvas id="insidePreview" width="256" height="144" aria-hidden="true" hidden></canvas>
+<form class="filter" id="queryForm"><label><span>留存日期</span><input class="field" id="recordDate" type="date" required min="2022-01-01" max="2026-12-02"></label><label id="periodField" hidden><span>录像小时</span><select class="field" id="recordPeriod" disabled></select></label><label id="minuteField" hidden><span>录像时间</span><input class="field" id="recordMinute" type="time" step="60" value="00:00"></label><button type="submit" class="primary" id="queryButton">查询</button></form><div class="viewer-shell"><div class="viewer" id="viewer"><div id="scene"></div><video id="recordVideo" playsinline preload="none" hidden></video><canvas id="insidePreview" width="256" height="144" aria-hidden="true" hidden></canvas>
 <div id="insideTools" hidden>
 <button type="button" id="zoomInside" aria-label="放大三倍" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6 M6 10h8"/><path id="zoomPlus" d="M10 6v8"/></svg></button>
 <div id="panInside" hidden><button type="button" data-dir="up" aria-label="向上移动">↑</button><button type="button" data-dir="down" aria-label="向下移动">↓</button><button type="button" data-dir="left" aria-label="向左移动">←</button><button type="button" data-dir="right" aria-label="向右移动">→</button></div>
@@ -132,9 +132,9 @@
  <svg xmlns="http://www.w3.org/2000/svg" class="historical-photo" viewBox="0 0 1672 940" preserveAspectRatio="xMidYMid slice" aria-label="排练房历史留存">
   <defs><clipPath id="friendsOutline"><path d="M1544 939 L1543 933 L1560 908 L1568 893 L1572 877 L1577 867 L1580 854 L1578 809 L1570 793 L1553 772 L1511 729 L1485 710 L1482 708 L1475 709 L1471 707 L1450 691 L1453 675 L1464 648 L1465 633 L1463 622 L1465 615 L1470 609 L1484 601 L1495 590 L1497 581 L1510 572 L1511 563 L1516 557 L1515 551 L1517 549 L1520 537 L1520 527 L1517 516 L1517 508 L1514 501 L1515 495 L1511 494 L1504 482 L1496 477 L1494 472 L1482 459 L1480 452 L1461 442 L1455 436 L1447 433 L1445 427 L1432 416 L1426 417 L1411 408 L1401 405 L1389 406 L1383 403 L1378 404 L1371 402 L1362 406 L1357 405 L1353 409 L1346 408 L1323 415 L1320 417 L1316 417 L1315 414 L1312 414 L1311 415 L1312 423 L1311 424 L1307 423 L1298 431 L1291 434 L1273 447 L1273 453 L1260 469 L1255 472 L1251 477 L1249 486 L1240 491 L1242 496 L1236 498 L1239 505 L1236 508 L1236 511 L1229 518 L1226 530 L1221 536 L1221 544 L1219 546 L1222 553 L1222 554 L1218 558 L1218 574 L1220 579 L1219 590 L1222 594 L1221 603 L1230 616 L1237 622 L1235 627 L1254 641 L1254 646 L1257 650 L1257 663 L1254 670 L1246 679 L1232 678 L1225 671 L1224 671 L1219 676 L1203 677 L1197 681 L1175 685 L1132 700 L1109 712 L1096 722 L1091 724 L1089 727 L1090 739 L1087 743 L1075 742 L1056 723 L1027 704 L1020 702 L1016 697 L1006 691 L996 687 L989 682 L948 668 L942 664 L942 658 L946 653 L956 649 L967 636 L977 621 L977 615 L984 603 L984 591 L981 584 L977 580 L971 579 L970 577 L971 574 L968 571 L972 538 L971 520 L964 493 L965 488 L962 484 L961 480 L953 464 L938 446 L937 441 L933 440 L915 423 L889 411 L854 405 L846 405 L837 408 L833 407 L828 410 L824 408 L819 411 L812 412 L806 416 L801 417 L789 424 L783 429 L774 434 L759 450 L751 464 L747 469 L743 478 L740 489 L741 493 L737 502 L738 507 L733 521 L732 554 L734 557 L734 567 L736 570 L737 577 L735 581 L724 579 L720 583 L717 591 L717 602 L724 614 L726 624 L731 633 L747 651 L760 653 L764 658 L765 664 L762 667 L749 669 L746 671 L721 677 L689 692 L672 702 L655 715 L646 720 L640 720 L637 726 L628 731 L622 739 L618 739 L617 732 L614 727 L608 728 L583 704 L578 704 L571 699 L564 701 L558 696 L555 696 L551 693 L546 693 L542 696 L533 696 L521 687 L522 681 L528 674 L527 663 L531 659 L529 652 L532 650 L535 650 L537 652 L539 649 L536 637 L538 633 L539 620 L531 606 L532 599 L526 587 L528 572 L524 567 L523 557 L519 549 L521 545 L519 532 L514 524 L509 522 L502 507 L494 495 L491 486 L480 473 L469 465 L423 444 L418 444 L413 441 L388 440 L387 436 L378 438 L372 436 L366 432 L355 438 L346 438 L338 441 L328 446 L322 452 L313 452 L307 458 L306 457 L305 459 L305 462 L303 464 L299 464 L294 470 L291 470 L282 489 L268 503 L258 520 L258 523 L254 529 L254 537 L247 563 L243 570 L243 574 L253 594 L252 602 L247 607 L246 612 L256 633 L256 639 L259 641 L264 642 L261 649 L280 686 L280 690 L296 709 L299 718 L289 724 L281 734 L230 777 L211 798 L196 819 L184 853 L191 940 L1543 940 Z"/></clipPath></defs>
   <image class="photo-base" width="1672" height="940" preserveAspectRatio="none"/>
-  <a aria-label="查看火缘社区帖子" clip-path="url(#friendsOutline)">
+  <g clip-path="url(#friendsOutline)">
    <image class="photo-figures" width="1672" height="940" preserveAspectRatio="none"/>
-  </a>
+  </g>
  </svg>
 </template>
 </main><footer><div class="wrap"><div class="footer-inner"><button type="button" class="test-reset" id="resetTest">重制（仅用作测试）</button><button type="button" class="test-reset" id="unlockTest">解锁所有密码（测试）</button></div></div></footer>
@@ -154,11 +154,11 @@
 <script>
 /* Story values marked provisional in 制作说明.md. Replace the sample media URLs here when supplied. */
 const PLF_CONFIG = {
- gameDate:'2026-12-18',recentDays:7,noRecordingDate:'2026-12-18',
+ gameDate:'2026-12-09',recentDays:7,noRecordingDate:'2026-12-09',
  historicalAnswers:['sijin'],
  lastRehearsalDate:'2023-05-27',
- outsidePassphrase:'wenhua2019',recentPassphrase:'bandcam110',recentDate:'2026-12-17',
- recentClock:'01:15:00',recentDuration:30,
+ outsidePassphrase:'wenhua2019',recentPassphrase:'bandcam110',recentDate:'2026-12-08',
+ recentClock:'01:43:00',recentDuration:30,
  outsidePreviewImages:{
   '00-07':'../../assets/ChatGPT Image Nov 22, 2026, 10_17_12 PM.png',
   '07-12':'../../assets/ChatGPT Image Nov 22, 2026, 10_16_54 PM.png',
@@ -353,7 +353,7 @@ $('sms-test-exit').onclick=()=>{
  phone=newPhone();savePhone();$('sms-alert').hidden=true;$('sms-view').close();
  location.hash='#/monitor';
  $('cameraSelect').value='inside';setArchiveMode('recent');
- $('recordDate').value='2026-12-17';$('recordMinute').value='01:15';
+ $('recordDate').value=PLF_CONFIG.recentDate;$('recordMinute').value=PLF_CONFIG.recentClock.slice(0,5);
  queryRecent();
  monitorVideo.currentTime=15;updatePlayback(15);
  $('playRecord').focus();
@@ -369,7 +369,18 @@ function positionInside(){
  for(const b of $('panInside').querySelectorAll('button'))b.disabled=limits[b.dataset.dir];
  checkDeviceInView();
 }
-$('zoomInside').onclick=()=>setInsideView(true,!zoomed);
+$('zoomInside').onclick=()=>{
+ if(currentRecord?.kind==='anomaly'){
+  window.open(PLF_CONFIG.photoPostHref,'_blank','noopener');
+  if(!access.photoRestored){
+   access.photoRestored=true;
+   persist();
+   queryRecord();
+  }
+  return;
+ }
+ setInsideView(true,!zoomed);
+};
 $('panInside').onclick=e=>{
  const dir=e.target.dataset.dir;
  if(dir==='left'||dir==='right')panX=Math.max(0,Math.min(100,panX+(dir==='left'?-12.5:12.5)));
@@ -403,22 +414,18 @@ function queryRecord(){
  progress=0;
  const anomaly=date===PLF_CONFIG.lastRehearsalDate;
  currentRecord={date,period:'',kind:anomaly?'anomaly':'history'};
+ if(anomaly){
+  $('insideTools').hidden=false;
+  $('zoomInside').setAttribute('aria-label','查看火缘社区帖子');
+  $('zoomInside').removeAttribute('aria-pressed');
+ }
  if(anomaly && !access.photoRestored){
   const photo=$('historicalPhoto').content.cloneNode(true);
   photo.querySelectorAll('image').forEach(layer=>layer.setAttribute('href',PLF_CONFIG.anomalyImage));
-  const link=photo.querySelector('a');
-  link.setAttribute('href',PLF_CONFIG.photoPostHref);
-  link.setAttribute('target','_blank');
-  link.setAttribute('rel','noopener');
-  link.addEventListener('click',()=>{
-   access.photoRestored=true;
-   persist();
-   setTimeout(queryRecord,0);
-  });
   $('scene').replaceChildren(photo);
  }else{
   const img=document.createElement('img');
-  img.src=anomaly?'../../assets/排练房监控-留存合照.png':PLF_CONFIG.historicalImage;
+  img.src=anomaly?'../../assets/排练房监控-浅痣与蓝衫人像修订-720宽.png':PLF_CONFIG.historicalImage;
   img.alt='排练房历史留存画面';
   img.style.cssText='width:100%;height:100%;object-fit:cover';
   $('scene').replaceChildren(img);
@@ -480,7 +487,7 @@ function queryRecent(){
  $('recordLabel').textContent=dateLabel(date)+' · '+(outside?'门外摄像头 · '+hour+':00 — '+hour+':59':'室内摄像头 · '+time);
  $('viewerTime').textContent=date.replaceAll('-','/')+' '+(outside?hour+':00':time);
  const matchesRecord=outside && date===PLF_CONFIG.recentDate && hour===PLF_CONFIG.recentClock.slice(0,2);
- const insideMatch=!outside && date==='2026-12-17' && time==='01:15';
+ const insideMatch=!outside && date===PLF_CONFIG.recentDate && time===PLF_CONFIG.recentClock.slice(0,5);
  if(matchesRecord||insideMatch){
   currentRecord.kind='recent';currentRecord.clock=outside?PLF_CONFIG.recentClock:time+':00';
   $('cameraLabel').textContent=outside?'PLF / OUTSIDE / CAM 02':'PLF / ROOM 110 / CAM 01';
