@@ -331,7 +331,7 @@ const logs = [
     "body": "<section class=\"record-entry\"><h3>2023年5月24日会议记录</h3><p>北区图书馆测点再次录得来自未来的人声。会议决定提高该项实验的优先级，将北区图书馆地下一层的废弃场地改作专项实验室。场地改造期间，迁入设备先存放在暂存间，待新实验室具备条件后投入使用。</p><p>实验员 ASR190042 已多次要求中止实验。会议认为，该员继续留组将妨碍后续试验，决定将其调离专项组。由项目负责人 ASR160008 于当日以“实验暂停”答复其中止申请，暂不向其透露迁址及人事决定。</p><p>另行通知搬运人员，于2023年5月27日按清单交接设备，并将设备运往新址。</p></section><section class=\"record-entry\"><h3>2023年5月27日会议记录</h3><p>搬运人员已将清单所列设备移交至北区图书馆地下一层暂存间。馆方已接收设备清单。后续需进馆清点或调试设备的组员，请提前在<a href=../library/reserve/ target=_blank rel=noopener>北区图书馆入馆预约页面</a>登记，以便馆员安排开门。</p><p>项目负责人 ASR160008 已于昨日向实验员 ASR190042 传达调离决定。该员的实验场地、设备及档案访问权限于当日撤销。</p></section><section class=\"record-entry\"><h3>2023年6月9日会议记录</h3><p>会议听取了实验室对北区图书馆事故的调查报告，并审阅了馆方关于现场受损情况的来函。经调查，实验室确认，2023年5月26日晚，原实验员 ASR190042 潜入北区图书馆地下一层，将定时炸弹放置在实验设备暂存间。</p><p>经核对往来记录，该员于2023年5月26日得知设备次日将迁往北区图书馆，并发现项目组向其隐瞒了在新址继续实验的决定。该员随即要求停止设备移交，当日收到调离专项组的通知。2023年5月27日，搬运人员按原计划完成设备移交。结合该员历次中止实验的申请及本次调查结果，实验室认定，其目的是炸毁迁入的全部实验设备，迫使项目终止。</p><p>2023年5月28日凌晨，暂存间发生爆炸，室内大部分设备损毁。会议认为，该员有意避开人员。爆炸时暂存间内无人，但相邻储物室有三名学生正在领取社团器材。现场复核确认，爆炸意外引燃楼道口的装修余料，浓烟沿楼道蔓延，三名学生在撤离过程中因吸入浓烟窒息死亡。</p><p>回声耦合器仍列为缺失设备。根据现场损毁情况，实验室判断该设备很可能已毁，现有证据不足以证明该员曾将其带离。会议决定，由项目负责人 ASR160008 继续追查该员下落，并核实回声耦合器去向。</p></section><section class=\"record-entry\"><h3>2023年12月9日会议记录</h3><p>会议听取了原水声工程实验室关于石缘湖复测工作的汇报。过去半年，实验人员多次返回最初的采样点，依照留存的设备参数和采样记录复测，始终未能重现当初记录的人声回声。</p><p>会议决定，即日起无限期中止该项目，解散专项组，终止全部实验及测点工作。仅保留原项目负责人 ASR160008 继续追查 ASR190042 的下落，调查材料单独归档。</p></section>",
     "id": "ASR160008",
     "name": "专项组会议记录（绝密）",
-    "restrictedSearchKey": "restricted/meeting-minutes"
+    "restrictedSearchKey": "restricted/meeting"
   }
 ];
 const indexedLogs = logs.slice().sort((a, b) => b.date.localeCompare(a.date));
@@ -374,6 +374,10 @@ function renderPage() {
   document.getElementById('access').hidden = unlocked;
   for (const id of ['research-group', 'log-bar', 'notebook']) document.getElementById(id).hidden = !unlocked;
   if (!unlocked) return;
+  if (location.hash === '#/log/restricted/meeting-minutes') {
+    location.replace('#/log/restricted/meeting');
+    return;
+  }
   if (location.hash === '#/log/2022-11-16' || location.hash === '#/log/2023-01-16') {
     location.replace('#/log/2023-01-25');
     return;
