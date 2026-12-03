@@ -9,6 +9,11 @@
     rehearsal: 2, monitor_history: 2, anomaly: 2, monitor_recent: 2,
     monitor_outside: 2, outside_clip: 3, inside_clip: 4, device_sms: 3, equipment_borrowed: 5
   };
+  function preventImageMenuOrDrag(event) {
+    if (event.target instanceof HTMLImageElement) event.preventDefault();
+  }
+  document.addEventListener('contextmenu', preventImageMenuOrDrag, true);
+  document.addEventListener('dragstart', preventImageMenuOrDrag, true);
   const page = document.currentScript.dataset.page;
   let notice, toggle, percentage;
   function keys() {
