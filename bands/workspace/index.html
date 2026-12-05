@@ -102,7 +102,7 @@ header,.guide,.toolbar{flex-shrink:0}header{padding-inline:16px}.guide{font-size
 <tr><td><span class="file-icon" aria-hidden="true">🌄</span>Weixin Image_20230314193807.jpg</td><td>JPEG 图像</td></tr>
 <tr><td><span class="file-icon" aria-hidden="true">🌄</span>IMG_0936.JPG</td><td>JPEG 图像</td></tr>
 <tr><td><span class="file-icon" aria-hidden="true">📄</span>周末合排曲序_改.docx</td><td>Word 文档</td></tr>
-<tr><td><span class="file-icon" aria-hidden="true">🌄</span><button type="button" id="note">未命名.jpg</button></td><td>JPEG 图像</td></tr>
+<tr><td><span class="file-icon" aria-hidden="true">🌄</span><button type="button" id="note">0020.jpg</button></td><td>JPEG 图像</td></tr>
 <tr><td><span class="file-icon" aria-hidden="true">🌄</span>微信图片_20230422171605.png</td><td>PNG 图像</td></tr>
 </tbody></table></div><img id="archive-photo" hidden alt="桌上的手写纸条"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden>音高还不对，再试试。</div>
@@ -356,10 +356,10 @@ function openArchive(stage){
  $('overlay').hidden=true;
  if(!$('archive').open)$('archive').showModal();
  if(stage==='photo'){
-  $('archive-label').textContent='未命名.jpg';
+  $('archive-label').textContent='0020.jpg';
   $('archive-icon').textContent='🌄';
   $('archive-list').hidden=true;
-  $('archive-photo').src='../../assets/未命名.jpg';
+  $('archive-photo').src='../../assets/0020.jpg';
   $('archive-photo').hidden=false;
   $('archive-reset').hidden=false;
   $('archive-reset').focus();

@@ -127,7 +127,7 @@
 </div><div class="viewer-scan" aria-hidden="true"></div><div class="viewer-osd"><span id="cameraLabel">PLF / ROOM 110 / CAM 01</span><span id="viewerTime">—</span></div><div class="viewer-bottom">FIXED CAMERA · NO AUDIO</div><div class="viewer-empty" id="viewerEmpty"><button type="button" class="locked-play" id="lockedPlay" aria-label="此段回放暂不可播放" disabled hidden>▶</button><span class="cross">＋</span><b id="emptyTitle">请选择日期与时段</b><small id="emptyDetail">RECORDING ARCHIVE</small></div></div><div class="record-line"><span id="recordLabel">尚未选择影像记录</span></div><div class="playback-controls" id="playbackControls" hidden><button id="playRecord" type="button" aria-label="播放监控录像">▶</button><input id="seekRecord" type="range" min="0" max="28" step="0.1" value="0" aria-label="录像进度"><output id="playbackTime">00:00 / 00:28</output></div><p class="viewer-status" id="viewerStatus"></p></div></div></div></div></section>
 <section class="page" id="rentalPage" hidden>
 <div class="room-summary">排练房设备不随意外借。私人设备须经所有者同意方可借用，部分设备可按标价租用。</div>
-<section class="panel" aria-labelledby="loansTitle"><div class="panel-head" id="loansTitle">我的借用</div><div class="panel-body"><span id="emptyLoans">暂无</span><img id="loanPhoto" hidden src="../../assets/EC230017-借用缩略图.png" alt="借用设备 EC230017 放在木色桌面上" width="300" height="227" style="width:min(100%, clamp(300px, 50%, 400px));height:auto"></div></section>
+<section class="panel" aria-labelledby="loansTitle"><div class="panel-head" id="loansTitle">我的借用</div><div class="panel-body"><span id="emptyLoans">暂无</span><img id="loanPhoto" hidden src="../../assets/0005.png" alt="借用设备 EC230017 放在木色桌面上" width="300" height="227" style="width:min(100%, clamp(300px, 50%, 400px));height:auto"></div></section>
 </section>
 <template id="historicalPhoto">
  <svg xmlns="http://www.w3.org/2000/svg" class="historical-photo" viewBox="0 0 1672 940" preserveAspectRatio="xMidYMid slice" aria-label="排练房历史留存">
@@ -161,12 +161,12 @@ const PLF_CONFIG = {
  outsidePassphrase:'wenhua2019',recentPassphrase:'bandcam110',recentDate:'2026-12-08',
  recentClock:'01:43:00',recentDuration:30,
  outsidePreviewImages:{
-  '00-07':'../../assets/ChatGPT Image Nov 22, 2026, 10_17_12 PM.png',
-  '07-12':'../../assets/ChatGPT Image Nov 22, 2026, 10_16_54 PM.png',
-  '12-18':'../../assets/ChatGPT Image Nov 22, 2026, 10_17_18 PM.png',
-  '18-24':'../../assets/ChatGPT Image Nov 22, 2026, 10_17_08 PM.png'
+  '00-07':'../../assets/0003.png',
+  '07-12':'../../assets/0001.png',
+  '12-18':'../../assets/0004.png',
+  '18-24':'../../assets/0002.png'
  },
- historicalImage:'../../assets/排练房室内-修图.png',anomalyImage:'../../assets/排练房监控-三人并排近景凝视.png',recentVideo:'../../assets/室外监控-20261218-011500.mp4',
+ historicalImage:'../../assets/0016.png',anomalyImage:'../../assets/0017.png',recentVideo:'../../assets/室外监控-20261218-011500.mp4',
  photoPostHref:'../../huoyuan/#/t/239527'
 };
 const $=id=>document.getElementById(id), storeKey='plf-access-v1';
@@ -339,7 +339,7 @@ function renderPhone(){
  if(phone.sent>=1){
   bubble(outgoingTexts[0],'outgoing');
   const photo=new Image(204,150);
-  photo.className='sms-photo';photo.alt='监控画面中的设备';photo.src='../../assets/短信-借用设备.png';
+  photo.className='sms-photo';photo.alt='监控画面中的设备';photo.src='../../assets/0027.png';
   messages.append(photo);
   if(phone.sent===2||!phone.replyDue)bubble('这个不就是你的吗？我记得是那天......反正没人在用这个，你拿走好了');
  }
@@ -465,7 +465,7 @@ function queryRecord(){
   $('scene').replaceChildren(photo);
  }else{
   const img=document.createElement('img');
-  img.src=anomaly?'../../assets/排练房监控-浅痣与蓝衫人像修订-720宽.png':PLF_CONFIG.historicalImage;
+  img.src=anomaly?'../../assets/0018.png':PLF_CONFIG.historicalImage;
   img.alt='排练房历史留存画面';
   img.style.cssText='width:100%;height:100%;object-fit:cover';
   $('scene').replaceChildren(img);
@@ -549,7 +549,7 @@ function queryRecent(){
   if(outside)installScene('empty');
   const dark=time<'07:00';
   const previewUrl=outside?PLF_CONFIG.outsidePreviewImages[period]:
-   (dark?'../../assets/室内监控-关灯-160x90.png':'../../assets/室内监控-开灯-160x90.png');
+   (dark?'../../assets/0013.png':'../../assets/0014.png');
   if(previewUrl){
    const img=document.createElement('img');
    img.src=previewUrl;
