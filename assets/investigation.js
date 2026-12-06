@@ -1,8 +1,7 @@
 // Player-facing progress is saved locally, independently of anonymous analytics.
 (() => {
-  const HINT_DELAY_MS = 100; // 提示出现延迟，正式版可改为 10000（10 秒）。
   const prefix = 'arg.investigation.';
-  const hiddenKey = 'arg.hideInvestigation';
+  let folded = true;
   const points = {
     poster: 2, notice: 2, login_xuan: 3, login_zoey: 3, avis: 2,
     daw_solved: 5, memorial_unlocked: 2, memorial_cycle: 3, lab_unlocked: 2,
@@ -28,7 +27,6 @@
   }
   function render() {
     if (!notice) return;
-    const folded = localStorage.getItem(hiddenKey) === '1';
     const sum = keys().reduce((total, key) => total + score(key.slice(prefix.length)), 0);
     const value = localStorage.getItem(prefix + 'ready') ? 100 : Math.min(99, sum);
     notice.classList.toggle('hide-investigation', folded);
@@ -47,24 +45,8 @@
   window.investigation = {
     mark,
     bindHint(button, currentHint) {
-      let active = '';
-      let timer;
-      function hide() {
-        clearTimeout(timer);
-        active = '';
-        button.hidden = true;
-      }
-      function update() {
-        const next = document.hidden ? '' : currentHint();
-        if (next === active) return;
-        hide();
-        if (!next) return;
-        active = next;
-        timer = setTimeout(() => {
-          if (!document.hidden && currentHint() === active) button.hidden = false;
-          else update();
-        }, HINT_DELAY_MS);
-      }
+      function hide() { button.hidden = true; }
+      function update() { button.hidden = document.hidden || !currentHint(); }
       document.addEventListener('visibilitychange', update);
       window.addEventListener('pagehide', hide);
       window.addEventListener('pageshow', update);
@@ -129,7 +111,12 @@
     if (booking?.area === '地下一层报告厅' && booking.applicant === '吉米亨德里克斯') mark('ready');
     render();
   }
+  function foldNotice() {
+    folded = true;
+    render();
+  }
   function route() {
+    foldNotice();
     if (page === 'bands' && location.hash === '#post-20261015' && new URLSearchParams(location.search).get('from') === 'sms') {
       start();
       const url = new URL(location.href);
@@ -145,7 +132,7 @@
   route();
   addEventListener('hashchange', route);
   addEventListener('storage', render);
-  addEventListener('pageshow', render);
+  addEventListener('pageshow', foldNotice);
   document.addEventListener('DOMContentLoaded', () => {
     if (page === 'library' || page === 'forum_past' || (page === 'memorial' && location.hash === '#photo')) return;
     notice = document.querySelector('.arg-fiction-notice');
@@ -176,7 +163,7 @@
     label.replaceWith(toggle);
     toggle.append(percentage, label);
     toggle.onclick = () => {
-      localStorage.setItem(hiddenKey, localStorage.getItem(hiddenKey) === '1' ? '0' : '1');
+      folded = !folded;
       render();
     };
     render();

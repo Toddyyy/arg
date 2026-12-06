@@ -352,9 +352,11 @@
 
     function addHandPuzzle(photo) {
       const waveform = photo.querySelector('.waveform-photo');
+      const handFoundKey = 'arg.investigation.hint.handFound';
       const updateHandHint = investigation.attachHint(document.getElementById('handHint'),
-        () => photo.classList.contains('show-hand-hint') ? 'hand' : '',
+        () => photo.classList.contains('show-hand-hint') && !localStorage.getItem(handFoundKey) ? 'hand' : '',
         { hand: ['有只手好像有点奇怪。'] });
+      window.addEventListener('storage', updateHandHint);
       const hands = [];
       for (const { hand, digit } of handGestures) {
         const layer = document.createElement('div');
@@ -386,6 +388,7 @@
         target.addEventListener('click', event => {
           if (target.disabled || layer.dataset.stage === '2' || (event.detail > 0 && touchStartedOutside)) return;
           if (photo.classList.contains('show-hand-hint')) {
+            localStorage.setItem(handFoundKey, '1');
             photo.classList.remove('show-hand-hint');
             updateHandHint();
             for (const item of hands) item.target.disabled = false;

@@ -297,15 +297,24 @@ const insideVideo='../../assets/室内监控-20261217-011500.mp4';
 const preview=$('insidePreview'), previewContext=preview.getContext('2d');
 const monitorVideo=$('recordVideo');
 const outsideSeenKey='plf-hint-outside-seen', insideSeenKey='plf-hint-inside-seen';
+const outsideFoundKey='arg.investigation.hint.outsideFound';
 let startingInsideReplay=false;
-const archiveHint='开头好像提到过最后一次一起排练是什么时候。';
+const archiveHint='游戏一开始好像提到过最后一次一起排练是什么时候。';
 function cameraHintText(){
+ const savedAccess=loadProgress(storeKey);
+ if(savedAccess.recent && !savedAccess.outside)return '门外摄像头的密码，可以去火缘里 xuan 的账号找找。';
+ if(savedAccess.outside && !localStorage.getItem(outsideFoundKey) && !localStorage.getItem('arg.investigation.outside_clip') && !localStorage.getItem(outsideSeenKey))return '恋爱帖的最后好像提到些什么。';
+ if($('monitorPage').hidden)return '';
+ if(!access.historical){
+  const history=loadProgress('huoyuan_history');
+  const found=Array.isArray(history)&&history.some(entry=>Number(entry.id)===238610);
+  return found?'火缘那篇乐联🐮🐮挑战赛记录楼里，好像提到过谁吃得最多。':'这条线索在别处，现在还没找到，可以稍后再回来。';
+ }
  if(archiveMode==='history'){
-  const readNotice=localStorage.getItem('arg-hint-notice-read')||localStorage.getItem('arg.investigation.notice');
-  return access.historical && readNotice && !access.anomalySeen && !access.photoRestored && !localStorage.getItem('arg.investigation.anomaly') ? archiveHint : '';
+  return !access.anomalySeen && !access.photoRestored && !localStorage.getItem('arg.investigation.anomaly') ? archiveHint : '';
  }
  const seen=Number(localStorage.getItem(insideSeenKey));
- if(seen>=2 && phone.stage==='idle' && !smsDelivered)return '他在看什么？你也可以顺着他的视线看过去。';
+ if(seen>=2 && phone.stage==='idle' && !smsDelivered && !localStorage.getItem('arg.investigation.hint.deviceFound') && !localStorage.getItem('arg.investigation.device_sms'))return '他在看什么？你也可以顺着他的视线看过去。';
  if(!seen && localStorage.getItem(outsideSeenKey))return '同一件事，两台摄像头应该是对得上时间的。';
  return '';
 }
@@ -321,7 +330,7 @@ monitorVideo.addEventListener('playing',()=>{
  updateCameraHint();
 });
 document.addEventListener('DOMContentLoaded',()=>{
- updateCameraHint=investigation.bindHint($('cameraHint'),()=>$('monitorPage').hidden?'':cameraHintText());
+ updateCameraHint=investigation.bindHint($('cameraHint'),cameraHintText);
  $('cameraHint').onclick=()=>{
   const hint=cameraHintText();
   if(hint)investigation.showHint(hint,hint===archiveHint?'看看取消通知上的演出日期，往前查一天。':undefined);
@@ -366,6 +375,7 @@ function checkDeviceInView(){
  if(x0+202*scale<left||x0+302*scale>left+w/3||
     y0+322*scale<top||y0+398*scale>top+h/3)return;
  smsTimer=setTimeout(()=>{
+  localStorage.setItem('arg.investigation.hint.deviceFound','1');
   smsTimer=null;smsDelivered=true;updateCameraHint();investigation.mark('device_sms');$('sms-alert').hidden=false;
   phone.stage='notice';phone.receivedAt=Date.now();savePhone();
  },2000);
@@ -532,12 +542,11 @@ function queryRecord(){
 }
 
 function updateTimeOptions(noRecordings){
- const selected=$('recordPeriod').value;
+ const selected=$('recordPeriod').value || '12';
  $('recordPeriod').replaceChildren(...Array.from({length:noRecordings?0:24},(_,i)=>{
   const hour=String(i).padStart(2,'0');
-  return new Option(hour+':00 — '+hour+':59',hour);
+  return new Option(hour+':00 — '+hour+':59',hour,i===12,hour===selected);
  }));
- if(Array.from($('recordPeriod').options).some(option=>option.value===selected))$('recordPeriod').value=selected;
 }
 $('recordDate').addEventListener('change',()=>{
  if(archiveMode==='recent'&&access.historical&&access.recent)updateCamera();
@@ -566,7 +575,7 @@ $('outsideForm').onsubmit=e=>{
  e.preventDefault();
  if(!access.historical||!access.recent)return;
  if($('outsidePassword').value.trim()!==PLF_CONFIG.outsidePassphrase){$('outsideError').textContent='密码错误，请重试。';return;}
- access.outside=true;investigation.mark('monitor_outside');window.argProgress?.('monitor_outside');persist();$('outsideError').textContent='';$('outsidePassword').value='';updateCamera();
+ access.outside=true;investigation.mark('monitor_outside');window.argProgress?.('monitor_outside');persist();updateCameraHint();$('outsideError').textContent='';$('outsidePassword').value='';updateCamera();
 };
 function queryRecent(){
  if(!access.historical||!access.recent)return;
@@ -584,6 +593,7 @@ function queryRecent(){
  const matchesRecord=outside && date===PLF_CONFIG.recentDate && hour===PLF_CONFIG.recentClock.slice(0,2);
  const insideMatch=!outside && date===PLF_CONFIG.recentDate && time===PLF_CONFIG.recentClock.slice(0,5);
  if(matchesRecord||insideMatch){
+  if(matchesRecord){localStorage.setItem(outsideFoundKey,'1');updateCameraHint();}
   investigation.mark(outside?'outside_clip':'inside_clip');
   currentRecord.kind='recent';currentRecord.clock=outside?PLF_CONFIG.recentClock:time+':00';
   $('cameraLabel').textContent=outside?'PLF / OUTSIDE / CAM 02':'PLF / ROOM 110 / CAM 01';

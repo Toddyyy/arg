@@ -640,6 +640,14 @@
     });
 
   </script>
-  <div class="arg-fiction-notice">虚构内容 · 互动作品</div>
+  <div class="arg-fiction-notice"><button type="button" id="noticeHint" class="investigation-hint" hidden>提示</button>虚构内容 · 互动作品</div>
+  <script>
+    const updateNoticeHint = investigation.attachHint(document.getElementById('noticeHint'), () =>
+      localStorage.getItem('arg-hint-notice-read') || localStorage.getItem('arg.investigation.notice') ? '' : 'notice',
+      { notice: ['谷脆格在短信里提到过，2023 年那篇演出取消通知好像被人改过。'] }
+    );
+    window.addEventListener('hashchange', updateNoticeHint);
+    window.addEventListener('storage', updateNoticeHint);
+  </script>
 </body>
 </html>

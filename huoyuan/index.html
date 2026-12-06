@@ -1205,26 +1205,33 @@
     if (e.key === 'Enter') {
       e.preventDefault();
       const cur = items[sel];
-      if (cur && cur.dataset.k === 'hit') { closeMenu(); location.hash = '#/t/' + cur.dataset.id; }
+      if (cur && cur.dataset.k === 'hit') { openSearchHit(cur.dataset.id); }
       else goSearch(input.value);
     }
   });
   results.addEventListener('click', e => {
     const a = e.target.closest('a'); if (!a) return;
     e.preventDefault();
-    if (a.dataset.k === 'hit') { closeMenu(); location.hash = '#/t/' + a.dataset.id; } else goSearch(input.value);
+    if (a.dataset.k === 'hit') { openSearchHit(a.dataset.id); } else goSearch(input.value);
   });
   $('clearBtn').addEventListener('click', () => { input.value = ''; input.focus(); render(); });
 
   /* ================= 搜索结果页 ================= */
   $('spForm').addEventListener('submit', e => { e.preventDefault(); goSearch($('spInput').value); });
+  function recordSearchHits(hits) {
+    if (hits.includes(HANDOVER_TOPIC)) localStorage.setItem(presidentSearchKey, '1');
+    if (hits.includes(BEEF_TOPIC)) localStorage.setItem(feifeiSearchKey, '1');
+    updateRecoveryHint();
+  }
+  function openSearchHit(id) {
+    recordSearchHits([TOPIC_MAP[id]]);
+    closeMenu();
+    location.hash = '#/t/' + id;
+  }
   function renderSearch(q) {
     $('spInput').value = q;
     const hits = matchingTopics(q);
-    if (hits.includes(HANDOVER_TOPIC)) {
-      localStorage.setItem(presidentSearchKey, '1');
-      updateRecoveryHint();
-    }
+    recordSearchHits(hits);
     const hasEgg = eggMatch(q);
     const hasZoeyEgg = ['交大', '上海交通大学', '上交', '上交大'].includes(q);
     recordViews(...hits.map(tp => tp.id));
@@ -1533,10 +1540,20 @@
   $('switchBtn').addEventListener('click', () => { userMenu.classList.remove('open'); $('sidebar').classList.remove('open'); openPicker(); });
   let recoveryAccount = '';
   const presidentSearchKey = 'huoyuan_president_searched';
+  const feifeiSearchKey = 'arg.investigation.hint.feifeiSearched';
   function currentForumHint() {
-    return modalBg.classList.contains('open') ? recoveryAccount : '';
+    if (!modalBg.classList.contains('open')) {
+      return localStorage.getItem(presidentSearchKey) && !localStorage.getItem(feifeiSearchKey) ? 'feifei' : '';
+    }
+    if (!recoveryAccount) return '';
+    let saved;
+    try { saved = JSON.parse(localStorage.getItem(ACCOUNT_KEY)) || {}; }
+    catch (e) { saved = { zoeySaved, xuanSaved }; }
+    const loggedIn = recoveryAccount === 'zoey' ? saved.zoeySaved : saved.xuanSaved || saved.yuexuanSaved;
+    return loggedIn ? '' : recoveryAccount;
   }
   const updateRecoveryHint = investigation.attachHint($('recoveryHint'), currentForumHint, {
+    feifei: ['搜索新社长的昵称试试看？'],
     zoey: ['Zoey 好像在哪里误用她的小号回复了。', '小号的昵称有什么含义吗？'],
     xuan: ['Vivian 好像说过，是因为一个乐队的主唱。', '可以去 xuan 的小红书找找她说的那条？']
   });
@@ -1796,7 +1813,7 @@
     xuanSaved = false;
     savedAccountState = {};
     setUser(ACCOUNTS.tao);
-    try { localStorage.removeItem(HKEY); localStorage.removeItem(presidentSearchKey); } catch (e) {}
+    try { localStorage.removeItem(HKEY); localStorage.removeItem(presidentSearchKey); localStorage.removeItem(feifeiSearchKey); } catch (e) {}
     try { localStorage.removeItem(ACCOUNT_KEY); } catch (e) {}
     input.value = '';
     $('spInput').value = '';

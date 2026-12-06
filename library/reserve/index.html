@@ -55,14 +55,19 @@ const receipt = document.querySelector('output');
 const enter = document.querySelector('#enter');
 const bookingHint = document.querySelector('#bookingHint');
 function applicantIsCorrect() { return applicant.value.trim() === '吉米亨德里克斯'; }
+const applicantFoundKey = 'arg.investigation.hint.applicantFound';
 const updateBookingHint = investigation.bindHint(bookingHint, () =>
-  applicant.disabled || applicantIsCorrect() ? '' : 'applicant'
+  applicant.disabled || applicantIsCorrect() || localStorage.getItem(applicantFoundKey) ? '' : 'applicant'
 );
 bookingHint.onclick = () => investigation.showHint(
   '装修通知里提到过，哪些人能替活动申请场地。',
   'avis的网站里好像提到过乐队联盟的指导老师。'
 );
-applicant.addEventListener('input', updateBookingHint);
+applicant.addEventListener('input', () => {
+  if (applicantIsCorrect()) localStorage.setItem(applicantFoundKey, '1');
+  updateBookingHint();
+});
+window.addEventListener('storage', updateBookingHint);
 function bookingError() {
   if (area.value !== '地下一层报告厅') return '抱歉，该区域预约已满。';
   if (!applicantIsCorrect()) return '未查到该申请人的入馆资格，请核对姓名。';
@@ -72,6 +77,7 @@ const message = '...............来...救...我...们...';
 const stepMs = 240;
 let revealTimer;
 function showReceipt(startedAt) {
+  localStorage.setItem(applicantFoundKey, '1');
   clearTimeout(revealTimer);
   area.disabled = true;
   applicant.disabled = true;
