@@ -301,6 +301,7 @@ const outsideFoundKey='arg.investigation.hint.outsideFound';
 let startingInsideReplay=false;
 const archiveHint='游戏一开始好像提到过最后一次一起排练是什么时候。';
 function cameraHintText(){
+ if(loadProgress(phoneKey).stage==='done' && localStorage.getItem('acoustics_manual_unlocked')!=='1')return '实验室日志里好像有个地方需要输入编号。';
  const savedAccess=loadProgress(storeKey);
  if(savedAccess.recent && !savedAccess.outside)return '门外摄像头的密码，可以去火缘里 xuan 的账号找找。';
  if(savedAccess.outside && !localStorage.getItem(outsideFoundKey) && !localStorage.getItem('arg.investigation.outside_clip') && !localStorage.getItem(outsideSeenKey))return '恋爱帖的最后好像提到些什么。';

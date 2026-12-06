@@ -389,6 +389,7 @@ function logLink(log, masked = false, key = logKey(log)) {
   return link;
 }
 const viewsKey = 'acoustics_viewed_dates';
+const meetingDeniedKey = 'arg.investigation.hint.meetingDenied';
 const searchHistoryKey = 'acoustics_search_history';
 let viewed = [];
 function searchHistory() {
@@ -414,12 +415,16 @@ const updateLabHint = investigation.attachHint(document.getElementById('labHint'
   if (location.hash && location.hash !== '#/') return '';
   if (!unlocked) return 'locked';
   const read = JSON.parse(localStorage.getItem(viewsKey) || '[]');
+  if (!read.includes('2023-05-29')) return 'incident';
+  if (localStorage.getItem(meetingDeniedKey) && !read.includes('ASR160008')) return 'meetingUrl';
   if (read.includes('damage-inventory') && !localStorage.getItem('huoyuan_president_searched')) return 'president';
   if (read.includes('2023-05-24')) return read.includes('damage-inventory') ? '' : 'inventory';
   if (read.includes('2023-03-16') && read.includes('2023-04-19')) return 'mayLog';
-  return read.includes('2023-05-29') ? 'archive' : '';
+  return 'archive';
 }, {
-  president: ['搜索社长姓名试试看？'],
+  meetingUrl: ['再试试从网址url入手？'],
+  incident: ['实验室会不会也留着那场事故的记录？'],
+  president: ['在火缘搜索社长姓名试试看？'],
   mayLog: ['再看看 4 月 19 日日志末尾的追加信息。Zoey 好像也在一篇私人帖子里提过网站的安全漏洞。', '试试看，把其他日志网址里的日期改成 2023-05-24？'],
   inventory: ['“■■■■■”好像可以补全了，搜搜看？'],
   locked: ['还在哪个地方看到过这种声波？', '去看看公众号里2023年演出取消推文里的“阅读原文”'],
@@ -465,6 +470,9 @@ function renderPage() {
   const searchRestricted = logs.some(entry => entry.restrictedSearchKey &&
     location.hash === '#/log/' + entry.restrictedSearchKey);
   document.getElementById('missing').textContent = restricted || searchRestricted ? '没有权限查看该记录。' : '未找到该日期的日志。';
+  if (location.hash === '#/log/restricted/meeting' && searchHistory().has('ASR160008')) {
+    localStorage.setItem(meetingDeniedKey, '1');
+  }
   const needsNumber = log === manual && !manualUnlocked;
   record.hidden = !log || needsNumber;
   manualGate.hidden = !needsNumber;
@@ -565,7 +573,7 @@ query.addEventListener('input', () => {
 document.getElementById('reset-test').addEventListener('click', () => {
   unlock.reset();
   form.reset();
-  try { localStorage.removeItem(searchHistoryKey); localStorage.removeItem(viewsKey); localStorage.removeItem(manualAccessKey); } catch {}
+  try { localStorage.removeItem(meetingDeniedKey); localStorage.removeItem(searchHistoryKey); localStorage.removeItem(viewsKey); localStorage.removeItem(manualAccessKey); } catch {}
   try { localStorage.removeItem(accessKey); sessionStorage.removeItem(accessKey); } catch {}
   history.replaceState(null, '', location.href.split('#')[0]);
   location.reload();
