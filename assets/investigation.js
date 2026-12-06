@@ -15,6 +15,10 @@
   document.addEventListener('contextmenu', preventImageMenuOrDrag, true);
   document.addEventListener('dragstart', preventImageMenuOrDrag, true);
   const page = document.currentScript.dataset.page;
+  const finaleKey = prefix + 'finale';
+  if (page === 'library' || page === 'forum_past' || (page === 'memorial' && location.hash === '#photo')) {
+    localStorage.setItem(finaleKey, '1');
+  }
   let notice, toggle, percentage;
   function keys() {
     return Object.keys(localStorage).filter(key => key.startsWith(prefix));
@@ -28,7 +32,9 @@
     const sum = keys().reduce((total, key) => total + score(key.slice(prefix.length)), 0);
     const value = localStorage.getItem(prefix + 'ready') ? 100 : Math.min(99, sum);
     notice.classList.toggle('hide-investigation', folded);
-    percentage.hidden = folded;
+    const finale = localStorage.getItem(finaleKey) === '1' || !!localStorage.getItem('north-library.progress.v1');
+    notice.classList.toggle('finale', finale);
+    percentage.hidden = folded || finale;
     percentage.textContent = value + '%';
     toggle.setAttribute('aria-expanded', String(!folded));
     toggle.setAttribute('aria-label', (folded ? '显示' : '隐藏') + '调查进度和解锁数量，虚构内容 · 互动作品');
@@ -154,7 +160,7 @@
 .arg-fiction-notice.hide-investigation .investigation-hint{display:none}
 .investigation-hint{min-height:0;margin:0 6px 0 0;padding:0;border:0;background:none;font:inherit;color:inherit;white-space:nowrap;text-decoration:underline;cursor:pointer;pointer-events:auto}
 
-      .arg-fiction-notice.hide-investigation :is(#historyCount,#accountCount,#log-progress){display:none!important}
+      .arg-fiction-notice:is(.hide-investigation,.finale) :is(#historyCount,#accountCount,#log-progress){display:none!important}
       .arg-fiction-notice button.investigation-toggle{all:unset;display:inline-block;pointer-events:auto;cursor:pointer;font:inherit;color:inherit}
       .investigation-toggle:focus-visible{outline:1px solid currentColor;outline-offset:2px}
       .investigation-percent{display:inline-block;margin-right:6px;line-height:1.4;font-variant-numeric:tabular-nums}
