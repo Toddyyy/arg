@@ -418,7 +418,10 @@ const updateLabHint = investigation.attachHint(document.getElementById('labHint'
   if (!read.includes('2023-05-29')) return 'incident';
   if (localStorage.getItem(meetingDeniedKey) && !read.includes('ASR160008')) return 'meetingUrl';
   if (read.includes('damage-inventory') && !localStorage.getItem('huoyuan_president_searched')) return 'president';
-  if (read.includes('2023-05-24')) return read.includes('damage-inventory') ? '' : 'inventory';
+  if (read.includes('2023-05-24')) {
+    if (read.includes('damage-inventory') || searchHistory().has('damage-inventory')) return '';
+    return read.includes('2023-03-16') ? 'inventory' : '';
+  }
   if (read.includes('2023-03-16') && read.includes('2023-04-19')) return 'mayLog';
   return 'archive';
 }, {
@@ -555,6 +558,7 @@ function renderResults() {
     for (const log of matches) discovered.add(logKey(log));
     localStorage.setItem(searchHistoryKey, JSON.stringify([...discovered]));
     renderHistory();
+    updateLabHint();
   }
   const links = matches.map(log => logLink(log, log.masked, log.restrictedSearchKey));
   document.getElementById('result-links').replaceChildren(...links);

@@ -297,14 +297,15 @@ const insideVideo='../../assets/室内监控-20261217-011500.mp4';
 const preview=$('insidePreview'), previewContext=preview.getContext('2d');
 const monitorVideo=$('recordVideo');
 const outsideSeenKey='plf-hint-outside-seen', insideSeenKey='plf-hint-inside-seen';
-const outsideFoundKey='arg.investigation.hint.outsideFound';
+const outsideFoundKey='arg.investigation.hint.outsideFound', insideFoundKey='arg.investigation.hint.insideFound';
 let startingInsideReplay=false;
 const archiveHint='游戏一开始好像提到过最后一次一起排练是什么时候。';
 function cameraHintText(){
  if(loadProgress(phoneKey).stage==='done' && localStorage.getItem('acoustics_manual_unlocked')!=='1')return '实验室日志里好像有个地方需要输入编号。';
  const savedAccess=loadProgress(storeKey);
  if(savedAccess.recent && !savedAccess.outside)return '门外摄像头的密码，可以去火缘里 xuan 的账号找找。';
- if(savedAccess.outside && !localStorage.getItem(outsideFoundKey) && !localStorage.getItem('arg.investigation.outside_clip') && !localStorage.getItem(outsideSeenKey))return '恋爱帖的最后好像提到些什么。';
+ const outsideFound=localStorage.getItem(outsideFoundKey)||localStorage.getItem('arg.investigation.outside_clip')||localStorage.getItem(outsideSeenKey);
+ if(savedAccess.outside && !outsideFound)return '恋爱帖的最后好像提到些什么。';
  if($('monitorPage').hidden)return '';
  if(!access.historical){
   const history=loadProgress('huoyuan_history');
@@ -316,7 +317,8 @@ function cameraHintText(){
  }
  const seen=Number(localStorage.getItem(insideSeenKey));
  if(seen>=2 && phone.stage==='idle' && !smsDelivered && !localStorage.getItem('arg.investigation.hint.deviceFound') && !localStorage.getItem('arg.investigation.device_sms'))return '他在看什么？你也可以顺着他的视线看过去。';
- if(!seen && localStorage.getItem(outsideSeenKey))return '同一件事，两台摄像头应该是对得上时间的。';
+ const insideFound=localStorage.getItem(insideFoundKey)||localStorage.getItem('arg.investigation.inside_clip')||seen;
+ if(outsideFound && !insideFound)return '同一件事，两台摄像头应该是对得上时间的。';
  return '';
 }
 let updateCameraHint=()=>{};
@@ -594,7 +596,8 @@ function queryRecent(){
  const matchesRecord=outside && date===PLF_CONFIG.recentDate && hour===PLF_CONFIG.recentClock.slice(0,2);
  const insideMatch=!outside && date===PLF_CONFIG.recentDate && time===PLF_CONFIG.recentClock.slice(0,5);
  if(matchesRecord||insideMatch){
-  if(matchesRecord){localStorage.setItem(outsideFoundKey,'1');updateCameraHint();}
+  localStorage.setItem(outside?outsideFoundKey:insideFoundKey,'1');
+  updateCameraHint();
   investigation.mark(outside?'outside_clip':'inside_clip');
   currentRecord.kind='recent';currentRecord.clock=outside?PLF_CONFIG.recentClock:time+':00';
   $('cameraLabel').textContent=outside?'PLF / OUTSIDE / CAM 02':'PLF / ROOM 110 / CAM 01';
