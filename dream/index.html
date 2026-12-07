@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>梦</title>
+<script src="../assets/arg-progress.js" data-page="opening"></script>
+<script src="../assets/investigation.js" data-page="opening"></script>
+  <style>
+    * { scrollbar-width: none; }
+    *::-webkit-scrollbar { display: none; }
+    body { max-width: 720px; margin: 48px auto; padding: 0 24px; color: #222; background: #fff; font: 17px/1.9 "PingFang SC", "Microsoft YaHei", sans-serif; }
+    h1 { font-size: 26px; }
+    p { margin: 20px 0; }
+    [hidden] { display: none !important; }
+    button { font: inherit; cursor: pointer; }
+
+    #sms-alert, .phone { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; }
+    #sms-alert { position:fixed; z-index:12; top:max(18px,env(safe-area-inset-top)); left:50%; transform:translateX(-50%); box-sizing:border-box; width:min(390px,calc(100vw - 32px)); display:grid; grid-template-columns:36px 1fr auto; gap:0 12px; align-items:center; padding:13px 16px; border:1px solid #ffffff26; border-radius:19px; background:linear-gradient(125deg,#393b3ef5,#26272af7); color:#fafafa; text-align:left; cursor:pointer; box-shadow:inset 0 1px #ffffff13,0 8px 32px #0006; }
+    #sms-alert.arriving { animation:arrive .42s cubic-bezier(.2,.8,.2,1) both; }
+    body:has(#sms-view[open]) #sms-alert { visibility:hidden; }
+    #sms-alert[hidden] { display:none; }
+    .sms-icon { grid-row:span 2; width:36px; height:36px; border-radius:11px; background:linear-gradient(145deg,#f3d39e,#c2985c); color:#362b1d; display:grid; place-items:center; box-shadow:inset 0 1px #ffffff8a; }
+    .sms-icon svg { width:23px; }
+    #sms-alert small, #sms-alert time { font-size:11px; line-height:1.4; color:#c3c2bf; }
+    #sms-alert strong { grid-column:2 / -1; font-size:15px; line-height:1.45; }
+    @keyframes arrive { from { opacity:0; transform:translate(-50%,-115%); } }
+    .phone { position:relative; box-sizing:border-box; width:min(85vw,42svh,365px); aspect-ratio:75.7/150.9; padding:2px; border-radius:12% / 6%; background:linear-gradient(110deg,#111,#8e8b89 7%,#262527 19%,#111 52%,#888582 88%,#222); box-shadow:1px 1px 1px #000,5px 16px 30px #0009; color:#17171b; }
+    .phone::before,.phone::after { content:""; position:absolute; width:3px; border-radius:2px; background:linear-gradient(90deg,#171717,#666); }
+    .phone::before { left:-2px; top:23%; height:10%; }
+    .phone::after { right:-2px; top:25%; height:8%; }
+    .glass { position:relative; box-sizing:border-box; height:100%; overflow:hidden; border:clamp(7px,1.1svh,11px) solid #0b0b0d; border-radius:11.6% / 5.8%; background:linear-gradient(120deg,#fafafd,#f0f0f7); display:flex; flex-direction:column; container-type:inline-size; }
+    .statusbar { height:10cqw; flex:none; padding:0 6cqw; display:flex; align-items:center; justify-content:space-between; font-size:3.8cqw; font-weight:600; }
+    .camera { position:absolute; top:-1px; left:25%; width:50%; height:7cqw; border-radius:0 0 4cqw 4cqw; background:#0b0b0d; }
+    .camera::before,.camera::after { content:""; position:absolute; top:35%; }
+    .camera::before { left:35%; width:26%; height:1.2cqw; border-radius:1cqw; background:#262628; }
+    .camera::after { right:27%; width:1.5cqw; height:1.5cqw; border-radius:50%; background:radial-gradient(#344463,#141721); }
+    .statusbar svg { width:14cqw; }
+    .conversation-head { text-align:center; padding:2cqw 0; border-bottom:1px solid #cccbd3; }
+    .conversation-head:focus { outline:none; }
+    .conversation-head strong,.conversation-head small { display:block; }
+    .conversation-head strong { font-size:4.7cqw; }
+    .conversation-head small { font-size:3.2cqw; color:#747480; }
+    .received { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:4cqw; }
+    .received p { width:fit-content; max-width:78%; margin:2cqw 0; padding:2cqw 3.5cqw; border-radius:4.6cqw 4.6cqw 4.6cqw 1cqw; background:#e1e1e8; font-size:4.5cqw; line-height:1.4; }
+#sms-view{border:0;background:transparent;padding:10px 10px 62px;color:inherit}
+#sms-view[open]::after{content:"";position:fixed;inset:0;background:black;pointer-events:none;animation:wake 2.6s ease-in-out forwards}
+@keyframes wake{to{opacity:0}}
+@media(prefers-reduced-motion:reduce){#sms-alert,.typing span{animation:none!important}#sms-view::after{display:none}}
+#sms-view::backdrop{background:#131419db}
+#sms-view .conversation-head{position:relative;background:transparent;color:#17171b}
+    .received .outgoing { margin-left:auto; border-radius:4.6cqw 4.6cqw 1cqw 4.6cqw; background:#268b41; color:white; }
+    .received .sms-article { box-sizing:border-box; width:86%; max-width:none; padding:0; background:#fff; box-shadow:0 1px 2px #0000000d; }
+    .sms-article a { display:grid; gap:2.5cqw; padding:3cqw 3.5cqw; border-radius:inherit; color:inherit; text-decoration:none; }
+    .sms-article-cover { display:block; width:100%; height:auto; border-radius:1cqw; }
+    .sms-article-source { display:flex; align-items:center; gap:1.5cqw; border-top:1px solid #e8e8ed; padding-top:2cqw; color:#70707a; font-size:3.5cqw; }
+    .sms-article-source img { width:5cqw; height:5cqw; object-fit:contain; }
+    .received .sms-photo { display:block; width:min(30cqw,96px); height:auto; margin:2cqw 0 2cqw auto; border-radius:3cqw; }
+    .typing span { display:inline-block; color:#73737e; animation:pulse 1s infinite alternate; }
+    .typing span:nth-child(2) { animation-delay:.16s; }
+    .typing span:nth-child(3) { animation-delay:.32s; }
+    @keyframes pulse { from { opacity:.35; } to { opacity:1; } }
+    .composer { display:flex; gap:2cqw; align-items:center; padding:1cqw 4cqw 4cqw; font-size:4.3cqw; }
+    .composer .plus { color:#898993; background:#dedee5; width:8cqw; line-height:8cqw; text-align:center; border-radius:50%; }
+    .draft-field { display:flex; align-items:center; flex:1; border:1px solid #c7c7d0; border-radius:6cqw; padding:1cqw 1cqw 1cqw 3cqw; min-height:7cqw; }
+    #draft { flex:1; }
+    #draft:empty::before { content:"短信"; color:#9999a3; }
+    #send-sms { min-height:0; border:0; padding:0; border-radius:50%; width:7.3cqw; height:7.3cqw; background:#268b41; color:white; cursor:pointer; display:grid; place-items:center; }
+    #send-sms svg { width:65%; }
+    #send-sms:disabled { background:#d5d5dc; cursor:default; }
+.gesture { width:35%; height:1.1cqw; margin:2.6cqw auto 1.7cqw; border-radius:5px; background:#151515; }
+#sms-test-exit{display:block;position:absolute;bottom:10px;left:50%;transform:translateX(-50%);width:44px;height:44px;padding:0;border:1px solid #ffffff70;border-radius:50%;background:#272c30;color:white;font-size:28px;line-height:1;cursor:pointer}
+@media(max-width:480px){#sms-view .phone{width:min(85vw,calc((100svh - 164px)*.5),365px)}}
+
+    .arg-fiction-notice {
+  position: fixed;
+  right: calc(10px + env(safe-area-inset-right, 0px));
+  bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  z-index: 2147483647;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, .82);
+  color: #aaa;
+  font: 11px/1.5 Arial, sans-serif;
+  letter-spacing: normal;
+  pointer-events: none;
+  user-select: none;
+}
+    .dream-actions { z-index:2; display:flex; gap:8px; position:fixed; left:calc(10px + env(safe-area-inset-left)); bottom:calc(8px + env(safe-area-inset-bottom)); }
+    .dream-actions button { padding:5px 10px; border:1px solid #484848; border-radius:4px; background:#000d; color:#aaa; font:14px/1.5 sans-serif; }
+
+    #dream { position:fixed; inset:0; display:grid; place-items:center; overflow:hidden; isolation:isolate; background:#100d0b; color:white; }
+    #dream::before { content:""; position:absolute; inset:-12px; z-index:-2; background:linear-gradient(to bottom,transparent 35%,#0006 54%,transparent 73%),center/cover no-repeat url("../assets/0012.webp"); filter:blur(4px) brightness(90%); }
+    .fire-frame { position:absolute; inset:-12px; width:calc(100% + 24px); height:calc(100% + 24px); object-fit:cover; filter:blur(4px); visibility:hidden; z-index:-1; pointer-events:none; }
+    .fire-frame.active.ready { visibility:visible; }
+    #echo-stage { position:relative; isolation:isolate; display:grid; place-items:center; width:min(80vw,34em); font:clamp(17px,2vw,23px)/1.35 "Songti SC",SimSun,serif; }
+    #echo-size,#echo-dialogue { grid-area:1/1; }
+    #echo-size { visibility:hidden; }
+    #echo-dialogue { position:absolute; width:100%; display:flex; justify-content:flex-start; white-space:nowrap; text-shadow:0 1px 5px #000,0 0 12px #000; }
+    #echo-dialogue.from-right { justify-content:flex-end; }
+    #echo-dialogue.closing { width:min(96vw,46em); display:grid; grid-template-columns:repeat(3,1fr); justify-items:center; align-items:center; font-size:min(1em,3.65vw); }
+    #echo-dialogue.closing > span { grid-row:1; }
+    #echo-dialogue > span { display:grid; }
+    #echo-dialogue > span::before { content:attr(data-line); visibility:hidden; grid-area:1/1; }
+    #echo-dialogue > span > span { grid-area:1/1; }
+    body:has(#dream.blackout:not([hidden])), body:has(#opening:not([hidden])) { background:#000; }
+    body:has(#opening:not([hidden])) { max-width:none; margin:0; padding:0; }
+    #dream.blackout::after { content:""; position:absolute; inset:0; background:black; animation:fade-to-black var(--fade-time) linear var(--fade-delay) both; }
+    @keyframes fade-to-black { from { opacity:0; } to { opacity:1; } }
+    #opening { position:relative; z-index:1; width:min(80vw,34em); margin:auto; padding:50vh 0 52vh;
+      color:#fff; font:clamp(17px,2vw,23px)/1.35 "Songti SC",SimSun,serif;
+      text-shadow:0 1px 5px #000,0 0 12px #000; overflow-wrap:anywhere; }
+    #opening > * { font:inherit; margin:0 0 .4em; white-space:pre-line; }
+    .restored-wave .echo-waveform { animation:none; }
+    #continue-prompt { font:revert; position: fixed; bottom: 9vh; left: 50%; transform: translateX(-50%); color: #fff; background: #181613d9; border: 0; padding: .6em 1em; cursor: pointer; }
+  </style>
+<link rel="stylesheet" href="../assets/interaction.css">
+<link rel="stylesheet" href="../assets/echo-wave.css">
+</head>
+<body>
+  <main>
+
+    <section id="dream" hidden aria-label="北区图书馆">
+      <img class="fire-frame" src="../assets/0011.webp" alt="">
+      <img class="fire-frame" src="../assets/0008.webp" alt="">
+      <img class="fire-frame" src="../assets/0010.webp" alt="">
+      <img class="fire-frame" src="../assets/0009.webp" alt="">
+      <div id="echo-stage" hidden>
+        <span id="echo-size" aria-hidden="true">监听器：“……听得到吗……我们逃出来了……从右边的通道走了几步就看到出口了……看到消防车了……刚才还是挺危……幸亏……你……喂，听得到吗……”</span>
+        <span class="echo-waveform" aria-hidden="true"><span class="echo-light"></span></span>
+        <span id="echo-dialogue" aria-live="polite"></span>
+      </div>
+      <button id="continue-prompt" type="button" hidden>点击屏幕以继续</button>
+    </section>
+    <div class="dream-actions">
+      <button id="dream-restart" type="button">重新开始</button>
+    </div>
+    <section id="opening" hidden>
+      <h1>2026年12月9日</h1>
+      <p>又做噩梦了。</p>
+      <p>三年了，还是同一个梦。</p>
+      <p>三年前，为了第二天的演出，我们偷偷进了场地，想借那里的调音设备试音。进去以后，我才发现吉他效果器忘在了宿舍，只好回去取。就在那段时间，我收到了其中一位朋友发来的短信。</p>
+      <p>每次想来，都觉得是在责怪我，责怪我前一天在排练房里自作聪明的提议，如果不是因为我，如果我们那晚根本没去，是不是就不会......</p>
+      <p>……</p>
+      <p>有件事一直很奇怪，明明是我带头违规潜入，校方却没有严厉追究。不过，当时的我已经不在乎了。接受心理治疗时，医生建议我暂时远离那些会让我反复想起那天的东西。于是，我一点点清理了过去的聊天记录和照片，也删掉了那条短信。</p>
+      <p>但在删除之前，我还是把短信拍了下来，发在学校的论坛社区，一个仅自己可见的帖子里。我平时很少上那个论坛，照片放在那里，就不容易无意间翻到。</p>
+      <p>清理完这些，我似乎真的好了一些。至少拿起手机时，不再总担心看到那句话。</p>
+      <p>……</p>
+      <p>休学一年后，我勉强回到学校读完了大四。拿到毕业证，便进了学校附近的一家小公司。每天照常上下班，日子看起来恢复了正常，我自己却还是浑浑噩噩的。到今天，已经工作一年多了。</p>
+      <p>离学校还挺近的，听说社团每年仍会在北区图书馆举办演出，也许能回去看看？</p>
+      <p>从南门进校，穿过教学楼，沿着石缘湖往前走，经过熟悉的咖啡店和麦当劳，还有学校里那家不太好吃的食堂，再绕过实验楼就到了，我闭上眼就能想起那个报告厅的样子......</p>
+      <p>事实上，从那天起，我就再也没有回过社团，也没有踏进过北区图书馆。</p>
+      <p>我甚至不敢靠近那里。</p>
+      <p>那个熟悉的地方，吵闹的地方。</p>
+      <p>都是因为我。都是因为我。都是因为我……</p>
+    </section>
+
+
+  </main>
+  <button id="sms-alert" hidden aria-label="打开谷脆格的短信">
+    <span class="sms-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5h16v12H9l-5 3z" stroke-linejoin="round"/><path d="M8 9h8m-8 4h5"/></svg></span>
+    <small>短信</small><time>现在</time><strong>谷脆格</strong>
+  </button>
+  <dialog id="sms-view" aria-label="手机短信"><div class="phone"><div class="glass">
+    <div class="statusbar" aria-hidden="true"><time id="phone-time"></time><i class="camera"></i>
+      <svg viewBox="0 0 50 14" fill="currentColor"><path d="M1 10h3v3H1zm5-3h3v6H6zm5-3h3v9h-3zm5-3h3v12h-3z"/><rect x="25" y="2" width="21" height="10" rx="3" fill="none" stroke="currentColor"/><rect x="27" y="4" width="14" height="6" rx="1"/><path d="M48 5h1v4h-1z"/></svg>
+    </div>
+    <header class="conversation-head" tabindex="-1"><strong>谷脆格</strong><small>短信</small></header>
+    <div class="received"><div id="messages" role="log"></div></div>
+    <div class="composer"><span class="plus" aria-hidden="true">＋</span><div class="draft-field"><span id="draft" aria-label="回复草稿"></span><button type="button" id="send-sms" aria-label="发送短信"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button></div></div>
+<span class="gesture" aria-hidden="true"></span>
+</div></div><button id="sms-test-exit" type="button" aria-label="退出手机（测试）" title="退出手机（测试）">×</button></dialog>
+  <template id="sms-article">
+    <p class="sms-article">
+      <a href="../bands/?from=sms#post-20261015" target="_blank" rel="noopener">
+        <strong>2026SoulRocker</strong>
+        <img class="sms-article-cover" src="../assets/media/f85c37b92ed44e080e27.png" width="890" height="379" alt="绿色架子鼓插画，One Day We Will Meet">
+        <span class="sms-article-source"><img src="../assets/logo.png" alt="">乐队联盟</span>
+      </a>
+    </p>
+  </template>
+  <div class="arg-fiction-notice">虚构内容 · 互动作品</div>
+  <script>
+
+    const dream = document.getElementById('dream');
+    const fireFrames = [...dream.querySelectorAll('.fire-frame')];
+    for (const frame of fireFrames) {
+      frame.decode().then(() => frame.classList.add('ready'));
+    }
+    const prompt = document.getElementById('continue-prompt');
+    const dreamVersion = 6;
+    const dreamKey = 'opening.dream-step.v' + dreamVersion;
+    const oldDreamKeys = [1, 2, 3, 4, 5].map(version => 'opening.dream-step.v' + version);
+    function restoreStep(step, version) {
+      if (version < 3) {
+        if (step === 9) return 8;
+        if (step >= 10) step += 1 + (version < 2 && step >= 11 ? 1 : 0);
+      }
+      if (version < 4 && step >= 11) step++;
+      // In v4 the narration started at step 13 and had 22 rows, including the SMS link.
+      if (version < 5 && step >= 13 && step <= 34) {
+        const revisedRows = [0, 1, 2, 3, 3, 3, 4, 4, 4, 5, 6, 6, 7, 8, 9, 9, 10, 10, 12, 14, 15, 16];
+        step = 13 + revisedRows[step - 13];
+      }
+      if (version < 6 && step >= 18) step++; // Pause before the school investigation paragraph.
+      return step;
+    }
+    const fadeTime = 800;
+    try {
+      if (localStorage.getItem(dreamKey) === null) {
+        for (let version = oldDreamKeys.length; version > 0; version--) {
+          const saved = localStorage.getItem(oldDreamKeys[version - 1]);
+          if (saved === null) continue;
+          localStorage.setItem(dreamKey, String(restoreStep(Number(saved), version)));
+          break;
+        }
+      }
+    } catch {}
+    const lines = ['“你们怎么了？”','“你刚从寝室过来？”','“是啊。”','“里面着火了。”','“我们没逃出来。”','“都是因为你。”'];
+    const opening = document.getElementById('opening');
+    const paragraphs = [...opening.children];
+    const narration = paragraphs.map(p => p.textContent);
+    const lineSize = new ResizeObserver(entries => {
+      const line = entries[0]?.target;
+      if (line && !opening.hidden && line === paragraphs[dreamStep - firstRowStep]) {
+        window.scrollBy({top:line.getBoundingClientRect().bottom - innerHeight / 2,
+          behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+      }
+    });
+    const firstFireStep = 8;
+    const blackoutStep = firstFireStep + fireFrames.length;
+    const firstRowStep = blackoutStep + 1;
+    const lastStep = firstRowStep + paragraphs.length; // The next click after the final line delivers the SMS.
+    let dreamStep = 0;
+    let typingTimer;
+    function showStep(animate = false) {
+      clearTimeout(typingTimer);
+      typingTimer = null;
+      const fire = dreamStep >= firstFireStep;
+      fireFrames.forEach((frame, i) => frame.classList.toggle('active', dreamStep >= firstFireStep + i));
+      document.getElementById('echo-stage').hidden = dreamStep === 0 || fire;
+      const dialogue = document.getElementById('echo-dialogue');
+      dialogue.replaceChildren();
+      const current = dreamStep - 2;
+      const closing = current >= lines.length - 3;
+      dialogue.classList.toggle('closing', closing);
+      dialogue.classList.toggle('from-right', !closing && current % 2 === 0);
+      if (current >= 0 && current < lines.length) {
+        const first = closing ? lines.length - 3 : current;
+        for (let i = first; i <= current; i++) {
+          const slot = dialogue.appendChild(document.createElement('span'));
+          slot.dataset.line = lines[i];
+          if (closing) slot.style.gridColumn = String(i - first + 1);
+          const speech = slot.appendChild(document.createElement('span'));
+          if (i === current && animate) {
+            let length = 0;
+            function type() {
+              speech.textContent = lines[i].slice(0, ++length);
+              typingTimer = length < lines[i].length ? setTimeout(type, 25) : null;
+            }
+            type();
+          } else {
+            speech.textContent = lines[i];
+          }
+        }
+      }
+      prompt.hidden = dreamStep !== 0;
+    }
+    function rememberDream(startedAt = Date.now(), smsReturned = false) {
+      history.replaceState({...history.state, run, dreamVersion, dreamStep, startedAt, smsReturned}, '');
+    }
+    function saveFurthest() {
+      try {
+        if (Number(localStorage.getItem(dreamKey)) < dreamStep) localStorage.setItem(dreamKey, String(dreamStep));
+      } catch {}
+    }
+    function startDream(step, startedAt = Date.now(), smsReturned = false) {
+      clearTimeout(typingTimer);
+      typingTimer = null;
+      dream.classList.remove('restored-wave');
+      dreamStep = step;
+      rememberDream(startedAt, smsReturned);
+      const reading = dreamStep >= firstRowStep;
+      lineSize.disconnect();
+      dream.hidden = reading;
+      opening.hidden = !reading;
+      dream.classList.toggle('blackout', dreamStep === blackoutStep);
+      if (dreamStep === blackoutStep) {
+        showStep();
+        dream.style.setProperty('--fade-time', fadeTime + 'ms');
+        dream.style.setProperty('--fade-delay', -Math.min(fadeTime, Date.now() - startedAt) + 'ms');
+        typingTimer = setTimeout(advanceStory, Math.max(0, startedAt + fadeTime + 1000 - Date.now()));
+        return;
+      }
+      if (reading) {
+        const row = dreamStep - firstRowStep;
+        paragraphs.forEach((p, i) => {
+          p.hidden = i > row;
+          if (i < row) p.textContent = narration[i];
+        });
+
+        if (dreamStep === lastStep) {
+          paragraphs.at(-1).scrollIntoView({block:'center',behavior:'instant'});
+          alert.classList.toggle('arriving', !smsReturned);
+          alertTime.hidden = smsReturned;
+          alert.hidden = false;
+          return;
+        }
+        const line = paragraphs[row];
+        const text = narration[row];
+        lineSize.observe(line);
+        let letters = Math.min(text.length - 1, Math.max(0, Math.floor((Date.now() - startedAt) / 25)));
+        function type() {
+          line.textContent = text.slice(0, ++letters);
+          if (letters < text.length) typingTimer = setTimeout(type, 25);
+          else typingTimer = null;
+        }
+        type();
+        line.scrollIntoView({block:'center',behavior:'instant'});
+        return;
+      }
+      showStep();
+      if (step === 0) prompt.focus({preventScroll:true});
+    }
+    function advanceStory() {
+      startDream(dreamStep + 1);
+      saveFurthest();
+    }
+    document.addEventListener('click', event => {
+      if (opening.hidden || typingTimer != null || dreamStep >= lastStep || event.target.closest('button,a,dialog')) return;
+      advanceStory();
+    });
+    document.getElementById('dream-restart').addEventListener('click', event => {
+      event.stopPropagation();
+      alert.hidden = true;
+      startDream(0);
+    });
+    dream.addEventListener('click', () => {
+      if (typingTimer != null || dreamStep >= blackoutStep) return;
+      if (dreamStep === blackoutStep - 1) {
+        advanceStory();
+        return;
+      }
+      dreamStep++;
+      rememberDream();
+      showStep(true);
+      saveFurthest();
+    });
+    const phone = document.getElementById('sms-view');
+    const alert = document.getElementById('sms-alert');
+    const alertTime = alert.querySelector('time');
+    const messages = document.getElementById('messages');
+    const draft = document.getElementById('draft');
+    const send = document.getElementById('send-sms');
+    const replies = ['还行', '不是', '？', '这跟我有啥关系……', '……', '……'];
+    const responses = [
+      ['Of course还行。每次都是还行……不跟你寒暄了，是这样的，昨天公众号给我发来一条提醒，说有篇文章被人修改了。是你干的吗？'],
+      ['我猜也不能是你，毕竟你已经断了这么久的联系，自从那天……Anyway，那就奇怪了。修改的正是2023年事故当天，我们发的那篇“取消演出”的推送。', '我去翻了，推送本身没看出哪里改了。不过我记得，你后来在里面藏过一个东西，说是“对他们的追忆”。这是你的原话吧？我印象很深。', '那个页面我看不了，也不知道有没有变化。你要是有疑问就去看看，不过应该也没什么大不了的。'],
+      ['这不是重点，重点是这让我想起你来了。要不要看看我们这次乐队专场演出的海报做得怎么样？', '我记得你当时对宣传演出这事挺上心的，是不是还做了一组采访来着？这回我们找了学校里专门做设计的来弄。这女生挺厉害的，还给学校设计和维护网站。'],
+      ['……唉，不是我说，这么些年了，也该过去了吧？你还在社团时的那帮人里，有些还没离开学校，虽然也不多了。大家都很想你。'],
+      ['他们让我来邀请你。呵呵，我每年都记着叫你，鬼知道怎么能把你叫来！过两年我也毕业了，学校里都没人记得你了。到时候再回学校，一个人伤春悲秋吧。'],
+      ['链接给你了，我今年的任务完成了，拜拜。']
+    ];
+    let step = 0;
+    function addMessage(text, outgoing = false) {
+      const message = document.createElement('p');
+      if (outgoing) message.className = 'outgoing';
+      const emphasis = '鬼知道怎么能把你叫来！';
+      if (text.includes(emphasis)) {
+        const [before, after] = text.split(emphasis);
+        const strong = document.createElement('strong');
+        strong.textContent = emphasis;
+        message.append(before, strong, after);
+      } else {
+        message.textContent = text;
+      }
+      messages.append(message);
+      return message;
+    }
+    addMessage('嗨，陶笛，好久没联系了，最近还好吗？');
+    let chatTimer;
+    let clockTimer;
+    let replyDue = 0;
+    let responseIndex = 0;
+    let typing = null;
+    function saveOpeningPhone() {
+      try { localStorage.setItem('arg-opening-sms', JSON.stringify({step, responseIndex, replyDue})); } catch {}
+    }
+    function addNewsletterLink() {
+      messages.append(document.getElementById('sms-article').content.cloneNode(true));
+      scrollMessages();
+    }
+    function restoreOpeningPhone() {
+      let saved;
+      try { saved = JSON.parse(localStorage.getItem('arg-opening-sms')); } catch {}
+      if (!saved || !Number.isInteger(saved.step) || saved.step < 0 || saved.step > replies.length) return;
+      step = saved.step;
+      replyDue = step > 0 ? Number(saved.replyDue) || 0 : 0;
+      for (let i = 0; i < step; i++) {
+        addMessage(replies[i], true);
+        const lines = responses[i];
+        responseIndex = i === step - 1 && replyDue ? Math.min(lines.length - 1, Math.max(0, Number(saved.responseIndex) || 0)) : lines.length;
+        for (const text of lines.slice(0, responseIndex)) addMessage(text);
+      }
+      if (step === replies.length && !replyDue) addNewsletterLink();
+    }
+    restoreOpeningPhone();
+    const clock = new Intl.DateTimeFormat('zh-CN', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+    function updateClock() {
+      document.getElementById('phone-time').textContent = clock.format(Date.now());
+    }
+    function scrollMessages() {
+      messages.parentElement.scrollTop = messages.parentElement.scrollHeight;
+    }
+    function typingDots(label) {
+      const dots = document.createElement('span');
+      dots.className = 'typing';
+      dots.setAttribute('role','img');
+      dots.setAttribute('aria-label',label);
+      dots.innerHTML = '<span>●</span><span>●</span><span>●</span>';
+      return dots;
+    }
+    function receiveNextMessage() {
+      typing?.remove();
+      typing = null;
+      addMessage(responses[step - 1][responseIndex]);
+      responseIndex++;
+    }
+    function renderPhone() {
+      clearTimeout(chatTimer);
+      if (!phone.open) return;
+      send.disabled = true;
+      draft.replaceChildren();
+      if (replyDue) {
+        if (Date.now() < replyDue) {
+          if (!typing) {
+            typing = addMessage('');
+            typing.append(typingDots('对方正在输入'));
+            scrollMessages();
+          }
+          chatTimer = setTimeout(renderPhone, replyDue - Date.now());
+          return;
+        }
+        receiveNextMessage();
+        scrollMessages();
+        if (responseIndex < responses[step - 1].length) {
+          replyDue = Date.now() + 2000;
+          saveOpeningPhone();
+          renderPhone();
+          return;
+        }
+        replyDue = 0;
+        saveOpeningPhone();
+        if (step === replies.length) {
+          addNewsletterLink();
+          return;
+        }
+      }
+      if (step >= replies.length) return;
+      const wake = phone.getAnimations({ subtree: true }).find(animation => animation.animationName === 'wake');
+      const fadeRemaining = wake ? Math.max(0, wake.effect.getComputedTiming().endTime - wake.currentTime) : 0;
+      chatTimer = setTimeout(() => {
+        draft.append(typingDots('你正在输入'));
+        send.disabled = false;
+      }, fadeRemaining + 1000);
+    }
+    function openPhone() {
+      window.argProgress?.('opening_sms');
+      alert.classList.remove('arriving');
+      saveOpeningPhone();
+      updateClock();
+      clearInterval(clockTimer);
+      clockTimer = setInterval(updateClock, 1000);
+      phone.showModal();
+      scrollMessages();
+      renderPhone();
+      phone.querySelector('.conversation-head').focus({ preventScroll: true });
+    }
+    send.disabled = true;
+    alert.addEventListener('click', openPhone);
+    phone.addEventListener('close', () => {
+      if (phone.open) return;
+      clearTimeout(chatTimer);
+      clearInterval(clockTimer);
+      if (!opening.hidden && dreamStep === lastStep) {
+        history.replaceState({...history.state, smsReturned:true}, '');
+        alertTime.hidden = true;
+        alert.focus({preventScroll:true});
+      }
+    });
+    document.getElementById('sms-test-exit').addEventListener('click', () => phone.close());
+    function currentRun() {
+      try { return localStorage.getItem('opening.run'); } catch { return null; }
+    }
+    const run = currentRun();
+    const restored = (history.state?.run ?? null) === run ? history.state : null;
+    const restoredStep = restoreStep(restored?.dreamStep, restored?.dreamVersion ?? 1);
+    if (Number.isInteger(restoredStep) && restoredStep >= 0 && restoredStep <= lastStep) {
+      startDream(restoredStep, restored.startedAt, restored.smsReturned === true);
+      if (restoredStep > 0) dream.classList.add('restored-wave');
+    } else {
+      let saved = 0;
+      try { saved = Number(localStorage.getItem(dreamKey)); } catch {}
+      startDream(Number.isInteger(saved) && saved >= 0 && saved <= lastStep ? saved : 0);
+    }
+    window.addEventListener('storage', event => {
+      if (event.key === 'opening.run' && currentRun() !== run) location.reload();
+    });
+    window.addEventListener('pageshow', event => {
+      if (event.persisted && currentRun() !== run) location.reload();
+    });
+
+    send.addEventListener('click', () => {
+      if (!phone.open || step >= replies.length) return;
+      addMessage(replies[step], true);
+      step += 1;
+      responseIndex = 0;
+      replyDue = Date.now() + 2000;
+      saveOpeningPhone();
+      scrollMessages();
+      renderPhone();
+    });
+  </script>
+</body>
+</html>
