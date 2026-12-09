@@ -477,18 +477,32 @@
 
   .post-role { color: #908f90; font-size: 13px; font-weight: normal; }
   .draft-entry { display: inline-block; padding: 9px 14px; border: 1px solid #ddd; border-radius: 4px; background: #f7f7f7; color: #3887c6; font: inherit; text-decoration: none; }
-  .audio-pending { display: inline-block; color: #908f90; padding: 8px 0; }
+  .audio-pending { color: #908f90; text-decoration: underline; text-underline-offset: .15em; }
   .post-audio { display: block; width: min(100%, 420px); margin: 12px 0; }
-  .fault-gate { position: relative; margin: 12px 0; padding: 14px 0; border: 0; border-radius: 0; min-height: 88px; }
-  .fault-content p { margin: 0; }
-  .fault-mask { display: none; position: absolute; inset: 0; z-index: 1; width: 100%; border: 0; border-radius: 0; padding: 0; overflow: hidden; background: #202326; cursor: pointer; text-decoration: none; clip-path: polygon(0 11%, 4% 11%, 4% 4%, 23% 4%, 23% 0, 57% 0, 57% 6%, 84% 6%, 84% 3%, 98% 3%, 98% 19%, 100% 19%, 100% 43%, 97% 43%, 97% 54%, 100% 54%, 100% 87%, 94% 87%, 94% 96%, 72% 96%, 72% 100%, 39% 100%, 39% 93%, 12% 93%, 12% 98%, 2% 98%, 2% 76%, 0 76%, 0 53%, 3% 53%, 3% 38%, 0 38%); }
-  .fault-mask::before { content: ''; position: absolute; inset: -12px; opacity: .72; background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22220%22%20height%3D%22110%22%3E%3Cfilter%20id%3D%22n%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.95%22%20numOctaves%3D%223%22%20stitchTiles%3D%22stitch%22%2F%3E%3CfeColorMatrix%20type%3D%22saturate%22%20values%3D%220%22%2F%3E%3C%2Ffilter%3E%3Cpath%20fill%3D%22%23222%22%20d%3D%22M0%200h220v110H0z%22%2F%3E%3Cpath%20filter%3D%22url%28%23n%29%22%20opacity%3D%22.65%22%20d%3D%22M0%200h220v110H0z%22%2F%3E%3C%2Fsvg%3E"); background-size: 180px 90px; animation: fault-static .85s steps(4,end) infinite; }
-  .fault-mask::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, #0006 0 1px, transparent 1px 3px), linear-gradient(0deg, transparent 0 24%, #ba507455 24% 26%, #90aead22 26% 33%, transparent 33% 63%, #80a8a533 63% 65%, #c5c5c566 65% 67%, transparent 67%); box-shadow: inset 0 0 22px #0009; animation: fault-tear 2.8s steps(1,end) infinite; pointer-events: none; }
+  .fault-gate { position: relative; width: min(90%, 30em); margin: 12px auto; container-type: inline-size; }
+  .fault-strip { display: grid; place-items: center; min-height: 3em; text-align: center; }
+  .fault-content { white-space: nowrap; font-size: min(1em, calc(100cqi / 23)); }
+  .fault-mask { display: none; position: absolute; inset: 0; z-index: 1; width: 100%; background: transparent; }
   .fault-gate.is-faulted .fault-mask { display: block; }
   .fault-gate.is-faulted .fault-content { visibility: hidden; user-select: none; }
-  @keyframes fault-static { 0% { transform: translate(0,0); } 25% { transform: translate(-8px,6px); } 50% { transform: translate(7px,-5px); } 75% { transform: translate(-3px,-9px); } }
-  @keyframes fault-tear { 0%,65% { transform: translateY(0); } 66%,70% { transform: translateY(11px); } 71%,87% { transform: translateY(-7px); } 88%,100% { transform: translateY(3px); } }
-  @media(prefers-reduced-motion: reduce) { .fault-mask::before, .fault-mask::after { animation: none; } }
+  .fault-gate.is-faulted .fault-strip {
+    --fault-outline: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none'%3E%3Cpath d='M0 5H3V2H16V0H37V2H49V1H69V4H81V2H97V5H100V10H98V13H100V17H94V19H76V17H61V20H42V18H24V19H9V16H1V12H3V9H0Z'/%3E%3C/svg%3E");
+    -webkit-mask: var(--fault-outline) left top / 100% 100% no-repeat;
+    mask: var(--fault-outline) left top / 100% 100% no-repeat;
+    background-color: #202326;
+    background-image: repeating-linear-gradient(0deg, #0006 0 1px, transparent 1px 3px),
+      linear-gradient(0deg, transparent 32%, #ba507455 33% 36%, transparent 37% 68%, #90aead44 69% 72%, transparent 73%),
+      url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22220%22%20height%3D%22110%22%3E%3Cfilter%20id%3D%22n%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.95%22%20numOctaves%3D%223%22%20stitchTiles%3D%22stitch%22%2F%3E%3CfeColorMatrix%20type%3D%22saturate%22%20values%3D%220%22%2F%3E%3C%2Ffilter%3E%3Cpath%20fill%3D%22%23222%22%20d%3D%22M0%200h220v110H0z%22%2F%3E%3Cpath%20filter%3D%22url%28%23n%29%22%20opacity%3D%22.65%22%20d%3D%22M0%200h220v110H0z%22%2F%3E%3C%2Fsvg%3E");
+    background-size: auto, 100% 1.6em, 180px 90px;
+    animation: fault-static .85s steps(4, end) infinite;
+  }
+  @keyframes fault-static {
+    0%, 100% { background-position: 0 0, 0 0, 0 0; }
+    25% { background-position: 0 0, 0 2px, -8px 6px; }
+    50% { background-position: 0 0, 0 -2px, 7px -5px; }
+    75% { background-position: 0 0, 0 1px, -3px -9px; }
+  }
+  @media(prefers-reduced-motion: reduce) { .fault-gate.is-faulted .fault-strip { animation: none; } }
 
   .translate-post {display:block;margin:16px 0 0;padding:5px 0;border:0;background:none;color:#2585c4;font:inherit;font-size:13px;cursor:pointer;}
   .translate-post:hover {text-decoration:underline;}
@@ -1066,7 +1080,7 @@
     },
     {
       "floor": 8,
-      "u": "nnwavist",
+      "u": "nnfeifei",
       "t": "2026年6月12日 19:02",
       "likes": 0,
       "html": "<p>这个可以，资料库里有好多届学长学姐留下来的笔记，有些还是手写的，很有价值。</p><p>不过奶茶记得单独请，别拿社团的公费。</p>",
@@ -1077,14 +1091,14 @@
       "u": "pedal_still_on",
       "t": "2026年6月12日 19:12",
       "likes": 0,
-      "html": "<p>这是数摇吧，数学摇滚。名字听着像要做题，其实主要是节奏、重音和乐句结构比较爱绕，吉他里也常有那种清亮、交错的旋律。不一定每首都用奇数拍，但听着挺顺，自己一跟就容易数丢😂</p>"
+      "html": "<p>这是数摇吧，数学摇滚。名字像做题，其实主要是节奏、重音和乐句结构比较爱绕，吉他里也常有那种清亮、交错的旋律。不一定每首都用奇数拍，但听着挺顺，自己一跟就容易数丢😂</p>"
     },
     {
       "floor": 11,
       "u": "score_clip",
       "t": "2026年6月12日 19:18",
       "likes": 0,
-      "html": "<p>说到这个，社团里几个人组的 avis 乐队也有一点这种感觉，我还挺喜欢的。</p><p>他们最近发新歌了，放一下乐队自己的网站：</p><p><span class=\"audio-pending\" data-avis-site>avis 乐队官网（待补链接）</span></p><div class=\"fault-gate is-faulted\"><button type=\"button\" class=\"fault-mask\" aria-label=\"点击查看游戏外提示\"></button><div class=\"fault-content\"><p>（游戏外推荐：这是朋友乐队的真实网站，不含解谜线索，是否浏览不影响游戏进程，欢迎随意听听！）</p></div></div>"
+      "html": "<p>说到这个，社团里几个人组的 AVIS 乐队也有一点这种感觉，我还挺喜欢的。</p><p>他们最近发新歌了，放一下乐队自己的网站：<span class=\"audio-pending\" data-avis-site>AVIS 乐队官网（待补链接）</span></p><div class=\"fault-gate is-faulted\"><button type=\"button\" class=\"fault-mask\" aria-label=\"点击查看游戏外提示\"></button><span class=\"fault-strip\"><span class=\"fault-content\">（这是朋友乐队的真实网站，内含一个解谜线索）</span></span></div>"
     },
     {
       "floor": 12,
