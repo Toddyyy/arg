@@ -36,7 +36,8 @@
     percentage.hidden = folded || (finale && !home);
     percentage.textContent = '进度 ' + value + '%';
     toggle.setAttribute('aria-expanded', String(!folded));
-    toggle.setAttribute('aria-label', (folded ? '显示' : '隐藏') + '调查进度和解锁数量，虚构内容 · 互动作品');
+    const label = page === 'library' ? '提示' : '调查进度和解锁数量';
+    toggle.setAttribute('aria-label', (folded ? '显示' : '隐藏') + label + '，虚构内容 · 互动作品');
   }
   function mark(id) {
     if (!localStorage.getItem(prefix + 'poster') || localStorage.getItem(prefix + id)) return;
@@ -135,7 +136,7 @@
   addEventListener('storage', render);
   addEventListener('pageshow', resetNotice);
   document.addEventListener('DOMContentLoaded', () => {
-    if (page === 'library' || (page === 'memorial' && location.hash === '#photo')) return;
+    if (page === 'memorial' && location.hash === '#photo') return;
     notice = document.querySelector('.arg-fiction-notice');
     if (!notice) return;
     const style = document.createElement('style');
@@ -143,7 +144,7 @@
 #hintDialog{position:fixed;inset:0;margin:auto;width:min(248px,calc(100vw - 40px));padding:18px 20px 10px;border:1px solid #ffffff38;border-radius:9px;background:rgba(48,48,48,.42);color:white;text-shadow:0 1px 2px #000,0 0 3px #0009;text-align:center;box-shadow:0 4px 18px #0002}
 #hintDialog::backdrop{background:#16191c26}
 #hintDialog p{margin:0;font-size:14px;line-height:1.6}
-#hintDialog button{min-height:36px;margin:0;padding:4px 10px;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+#hintDialog .hint-actions button{min-height:36px;margin:0;padding:4px 10px;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
 #hintDialog .hint-actions{margin-top:10px}
 .arg-fiction-notice.hide-investigation .investigation-hint{display:none}
 .investigation-hint{min-height:0;margin:0 6px 0 0;padding:0;border:0;background:none;font:inherit;color:inherit;white-space:nowrap;text-decoration:underline;cursor:pointer;pointer-events:auto}

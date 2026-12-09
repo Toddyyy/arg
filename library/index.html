@@ -114,7 +114,7 @@
     #tip-dialog { padding:0; border:0; background:#191919; }
     #tip-dialog::backdrop { background:#000b; }
     #tip-dialog img { display:block; width:min(86vw,78svh,560px); height:auto; }
-    #tip-dialog button { position:absolute; top:.4em; right:.4em; border:0; border-radius:50%; background:#252525; color:white; font-size:1.25rem; width:2em; height:2em; cursor:pointer; }
+    #tip-dialog form button { position:absolute; top:.4em; right:.4em; border:0; border-radius:50%; background:#252525; color:white; font-size:1.25rem; width:2em; height:2em; cursor:pointer; }
     @media (prefers-reduced-motion:no-preference) {
       .echo-arriving .echo-quote, #echo-thanks.revealing { animation:echo-fade 1s ease-in-out both; }
       @keyframes echo-fade { from { opacity:0; } to { opacity:1; } }
@@ -131,7 +131,7 @@
     #rescue-call button { position:absolute; inset:0; width:100%; border:0; padding:0; background:transparent; cursor:pointer; }
     body:has(.recalled-call, #rescue-call.has-echo-wave) { overflow-x:clip; }
     #subtitles p { margin: 0 0 .4em; white-space: pre-line; }
-    .arg-fiction-notice { z-index: 2; }
+    .arg-fiction-notice { z-index: 20; }
     #routes:not([hidden]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1em; margin-top: 1em; }
     #routes button { font: inherit; color: #fff; background: #181613dc; border: 1px solid #958c7e; padding: .6em .3em; cursor: pointer; }
     #routes button[aria-pressed="false"]:disabled { opacity: .5; }
@@ -434,8 +434,8 @@
       <g id="knobs"></g>
     </svg>
     <button id="continue-prompt" hidden>点击屏幕以继续</button>
-    <div class="arg-fiction-notice">虚构内容 · 互动作品</div>
   </main>
+  <div class="arg-fiction-notice"><button type="button" id="encore-hint" class="investigation-hint" hidden>提示</button>虚构内容 · 互动作品</div>
   <section id="subtitles" aria-label="对讲字幕" hidden>
     <div id="transcript"></div>
     <div id="routes" role="group" aria-label="选择路线" hidden>
@@ -1215,8 +1215,27 @@
       'M679 208 V164 C679 117 716 88 734 40 S750 -47 754 -94 S772 -202 773 -240'
     ];
     let encore = null, onWave = null;
+    const encoreHint = document.querySelector('#encore-hint');
+    const endingNotice = encoreHint.parentElement;
+    // A modal sits above every z-index and makes controls outside it inert.
+    document.addEventListener('beforetoggle', event => {
+      const dialog = event.target;
+      if (!(dialog instanceof HTMLDialogElement)) return;
+      if (event.newState === 'open') {
+        dialog.append(endingNotice);
+      } else if (endingNotice.parentElement === dialog) {
+        const underlying = Array.from(document.querySelectorAll('dialog:modal')).find(other => other !== dialog);
+        (underlying || document.body).append(endingNotice);
+      }
+    }, true);
+    encoreHint.onclick = () => {
+      if (!document.querySelector('#hintDialog[open]')) {
+        investigation.showHint(encore.solved ? '当前页面有什么变化吗？' : '尝试唤醒设备？');
+      }
+    };
     let finalWaveSizeObserver;
     function putDeviceBack() {
+      encoreHint.hidden = true;
       if (!document.getElementById('encore-device')) return;
       finalWaveSizeObserver?.disconnect();
       finalWaveSizeObserver = null;
@@ -1283,6 +1302,7 @@
       // Older saves only recorded the first ending's device.
       if (!encore || Boolean(encore.finalEnding) !== finalEnding) encore = {finalEnding, solved:false};
       onWave = recall;
+      encoreHint.hidden = finalEnding;
       const host = document.createElement('div');
       host.id = 'encore-device';
       transcript.after(host);
