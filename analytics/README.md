@@ -38,3 +38,5 @@
 ## 检查
 
 Node 24：`node --test analytics.test.mjs`（从本目录执行）。使用 Node 内置 SQLite 检查去重/统计 SQL、接口鉴权与输入校验，VM 检查前端去重/重试/本地排除。部署前还需在 Cloudflare 上验证实际 D1 绑定及跨域请求。
+
+最近游玩人数：以 player_activity.last_seen 统计滚动 1 小时、24 小时、7 天内的匿名玩家。页面打开和前台操作更新活动时间，操作上报间隔至少 60 秒。现有部署先执行 activity-migration.sql，再部署 Worker；历史活动以已有进度的最后时间补入，无法还原未采集的回访。

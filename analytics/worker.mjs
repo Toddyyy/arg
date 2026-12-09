@@ -26,12 +26,13 @@ export default {
     if (url.pathname === '/api/stats' && request.method === 'GET') {
       if (!await authenticated(request, env.ADMIN_TOKEN)) return json({ error: '查看口令不正确' }, 401);
       try {
-        const [total, counts] = await Promise.all([
-          env.DB.prepare('SELECT COUNT(DISTINCT player) AS count FROM milestones').first(),
-          env.DB.prepare('SELECT stage, COUNT(*) AS count FROM milestones GROUP BY stage').all()
+        const [total, counts, active] = await Promise.all([
+          env.DB.prepare('SELECT COUNT(*) AS count FROM player_activity').first(),
+          env.DB.prepare('SELECT stage, COUNT(*) AS count FROM milestones GROUP BY stage').all(),
+          env.DB.prepare('SELECT COUNT(CASE WHEN last_seen >= unixepoch() - 3600 THEN 1 END) AS hour, COUNT(CASE WHEN last_seen >= unixepoch() - 86400 THEN 1 END) AS day, COUNT(*) AS week FROM player_activity WHERE last_seen >= unixepoch() - 604800').first()
         ]);
         const map = new Map(counts.results.map(row => [row.stage, row.count]));
-        return json({ total: total.count, updatedAt: new Date().toISOString(),
+        return json({ total: total.count, active, updatedAt: new Date().toISOString(),
           stages: stages.map(([id, label, kind]) => ({ id, label, kind, count: map.get(id) || 0 })) });
       } catch { return json({ error: '暂时无法读取数据，请稍后重试' }, 503); }
     }
@@ -56,12 +57,12 @@ export default {
       const body = new Uint8Array(length); let offset = 0;
       for (const chunk of chunks) { body.set(chunk, offset); offset += chunk.length; }
       const data = JSON.parse(new TextDecoder().decode(body));
-      if (!data || !uuid.test(data.player) || !Array.isArray(data.stages) || !data.stages.length ||
+      if (!data || !uuid.test(data.player) || !Array.isArray(data.stages) ||
           data.stages.length > allowedStages.size || data.stages.some(stage => !allowedStages.has(stage))) {
         return json({ error: 'Invalid event' }, 400, cors);
       }
-      await env.DB.batch([...new Set(data.stages)].map(stage => env.DB.prepare(
-        'INSERT OR IGNORE INTO milestones (player, stage) VALUES (?, ?)').bind(data.player, stage)));
+      await env.DB.batch([env.DB.prepare('INSERT INTO player_activity (player, last_seen) VALUES (?, unixepoch()) ON CONFLICT(player) DO UPDATE SET last_seen = excluded.last_seen').bind(data.player), ...[...new Set(data.stages)].map(stage => env.DB.prepare(
+        'INSERT OR IGNORE INTO milestones (player, stage) VALUES (?, ?)').bind(data.player, stage))]);
       return new Response(null, { status: 204, headers: { ...headers, ...cors } });
     } catch { return json({ error: 'Unable to save' }, 503, cors); }
   }

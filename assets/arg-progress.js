@@ -18,7 +18,7 @@
     }
     localStorage.setItem(key, JSON.stringify(state));
   } catch { return; }
-  let timer, busy = false, retries = 0;
+  let timer, busy = false, retries = 0, activityPending = true, lastActivity = 0;
   function save() {
     try {
       const other = JSON.parse(localStorage.getItem(key) || 'null');
@@ -33,7 +33,7 @@
     try { return localStorage.getItem(excludedKey) === '1'; } catch { return true; }
   }
   async function flush() {
-    if (busy || excluded() || !state.pending.length) return;
+    if (busy || excluded() || (!state.pending.length && !activityPending)) return;
     busy = true;
     const batch = [...new Set(state.pending)];
     try {
@@ -43,7 +43,7 @@
       if (!response.ok) throw new Error('Not saved');
       state.sent = [...new Set([...state.sent, ...batch])];
       state.pending = state.pending.filter(id => !batch.includes(id));
-      retries = 0; save();
+      retries = 0; activityPending = false; lastActivity = Date.now(); save();
     } catch {
       if (++retries <= 3) timer = setTimeout(flush, [2000, 10000, 30000][retries - 1]);
     } finally { busy = false; }
@@ -71,9 +71,15 @@
       else if (!hash || hash === '#/booking') window.argProgress('rehearsal');
     } else if (page) window.argProgress(page);
   }
+  function activity() {
+    if (document.hidden || excluded() || Date.now() - lastActivity < 60000) return;
+    activityPending = true;
+    clearTimeout(timer); timer = setTimeout(flush, 500);
+  }
+  for (const event of ['pointerdown', 'keydown', 'scroll']) document.addEventListener(event, activity, {passive:true});
   route(); window.addEventListener('hashchange', route);
   window.addEventListener('pagehide', () => { clearTimeout(timer); flush(); });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); else activity(); });
   window.addEventListener('online', () => { retries = 0; flush(); });
-  if (state.pending.length) timer = setTimeout(flush, 500);
+  if (state.pending.length || activityPending) timer = setTimeout(flush, 500);
 })();

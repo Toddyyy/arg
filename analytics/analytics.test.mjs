@@ -49,7 +49,7 @@ test('dashboard data requires the configured secret', async () => {
 test('reject foreign origins, unknown stages, SQL strings, oversized payloads', async () => {
   const env = environment();
   assert.equal((await collect(env, { player, stages: ['opening'] }, 'https://evil.example')).status, 403);
-  for (const body of [{ player, stages: ['invented'] }, { player: "';DROP TABLE milestones;--", stages: ['opening'] }, { player, stages: [] }]) {
+  for (const body of [{ player, stages: ['invented'] }, { player: "';DROP TABLE milestones;--", stages: ['opening'] }, { player, stages: null }]) {
     assert.equal((await collect(env, body)).status, 400);
   }
   assert.equal((await collect(env, { player, stages: ['opening'], extra: 'x'.repeat(2500) })).status, 413);
@@ -61,7 +61,7 @@ function browser({ origin = 'https://toddyyy.github.io', endpoint = true, storag
   const timers = new Map(), calls = [], listeners = {};
   let serial = 0;
   const context = { location: { origin, pathname: '/arg/', search: '', hash: '' },
-    document: { currentScript: { dataset: { page: 'opening' } }, addEventListener() {} },
+    document: { currentScript: { dataset: { page: 'opening' } }, addEventListener(name, fn) { listeners['document:'+name] = fn; } },
     localStorage: { getItem: k => storage.get(k) ?? null, setItem: (k,v) => storage.set(k,v) },
     crypto, URLSearchParams, setTimeout: f => { timers.set(++serial, f); return serial; },
     clearTimeout: n => timers.delete(n),
@@ -79,7 +79,7 @@ test('client disables collection before deployment, on local files and for exclu
 test('client sends only identifiers and stages, deduplicates refresh and preserves player across pages', async () => {
   const b = browser();await b.tick();b.context.argProgress('opening');b.context.argProgress('monitor');await b.tick();
   assert.equal(b.calls.length, 2);assert.deepEqual(Object.keys(b.calls[0]), ['player','stages']);
-  const next = browser({storage:b.storage});await next.tick();assert.equal(next.calls.length, 0);
+  const next = browser({storage:b.storage});await next.tick();assert.equal(next.calls.length, 1);assert.deepEqual(next.calls[0].stages, []);
   next.context.argProgress('monitor_recent');await next.tick();assert.equal(next.calls[0].player, b.calls[0].player);
 });
 test('client retains failed submissions for retry on next page', async () => {
@@ -101,4 +101,39 @@ test('dashboard shows only the requested milestones in order while accepting que
   assert.deepEqual(result.stages.map(stage => stage.id), expected);
   assert.equal(result.total, 1);
   assert.ok(result.stages.every(stage => stage.count === 1));
+});
+
+ test('recent activity counts returning players once without creating milestones', async () => {
+  const env = environment();
+  await collect(env, {player, stages:['opening']});
+  await env.DB.prepare('UPDATE player_activity SET last_seen = unixepoch() - 7200 WHERE player = ?').bind(player).run();
+  let result = await (await stats(env)).json();
+  assert.deepEqual(result.active, {hour:0,day:1,week:1});
+  await env.DB.prepare('UPDATE player_activity SET last_seen = unixepoch() - 172800 WHERE player = ?').bind(player).run();
+  result = await (await stats(env)).json();
+  assert.deepEqual(result.active, {hour:0,day:0,week:1});
+  await env.DB.prepare('UPDATE player_activity SET last_seen = unixepoch() - 691200 WHERE player = ?').bind(player).run();
+  assert.deepEqual((await (await stats(env)).json()).active, {hour:0,day:0,week:0});
+  await collect(env, {player, stages:[]});
+  await collect(env, {player, stages:[]});
+  result = await (await stats(env)).json();
+  assert.deepEqual(result.active, {hour:1,day:1,week:1});
+  assert.equal(result.total, 1);
+  assert.equal(result.stages.find(s=>s.id==='opening').count, 1);
+ });
+
+test('activity updates are throttled and hidden pages do not report interactions', async () => {
+  const b = browser(); let now = 100000;
+  b.context.Date = {now:()=>now};
+  await b.tick();
+  b.listeners['document:pointerdown'](); await b.tick();
+  assert.equal(b.calls.length, 1);
+  now += 60001;
+  b.context.document.hidden = true;
+  b.listeners['document:scroll'](); await b.tick();
+  assert.equal(b.calls.length, 1);
+  b.context.document.hidden = false;
+  b.listeners['document:keydown'](); await b.tick();
+  assert.equal(b.calls.length, 2);
+  assert.deepEqual(b.calls[1].stages, []);
 });
