@@ -150,6 +150,7 @@
       color: #3488c9;
     }
     .photo-refresh[href]:hover { color: #246da5; }
+    .photo-refresh[aria-disabled="true"][tabindex="0"] { color: #999; cursor: default; }
     .test-reset {
       position: fixed;
       left: calc(.5rem + env(safe-area-inset-left, 0px));
@@ -448,11 +449,22 @@
 
       const wave = photo.querySelector('.photo-wave');
       const signal = wave.querySelector('#photo-signal');
+      const refresh = controls.querySelector('.photo-refresh');
+      const nextPage = refresh.getAttribute('href');
+      refresh.setAttribute('role', 'link');
+      refresh.tabIndex = 0;
       const motion = matchMedia('(prefers-reduced-motion: no-preference)');
       const sweepDuration = 4000 / 3;
       let sweepStart;
       let frame;
       let revealing = false;
+
+      function setRevealing(value) {
+        revealing = value;
+        refresh.setAttribute('aria-disabled', String(value));
+        if (value) refresh.removeAttribute('href');
+        else refresh.setAttribute('href', nextPage);
+      }
 
       function paintSignal(now) {
         const cycles = Math.max(0, now - sweepStart) / sweepDuration;
@@ -460,7 +472,7 @@
         signal.setAttribute('gradientTransform', `translate(${phase * wave.viewBox.baseVal.width})`);
         caption.style.backgroundPositionX = `${phase * photo.clientWidth}px`;
         if (revealing) {
-          revealing = cycles < 1;
+          if (cycles >= 1) setRevealing(false);
           caption.style.clipPath = revealing ? `inset(0 ${(1 - phase) * 100}% 0 0)` : '';
         }
         frame = requestAnimationFrame(paintSignal);
@@ -468,17 +480,17 @@
 
       function startSweep(revealCaption) {
         cancelAnimationFrame(frame);
-        revealing = motion.matches && revealCaption;
+        setRevealing(motion.matches && revealCaption);
         caption.style.clipPath = '';
         if (motion.matches) {
           sweepStart = performance.now();
           paintSignal(sweepStart);
         }
       }
-      controls.querySelector('.photo-refresh').addEventListener('click', event => {
-        if (shown === lines.length) return;
+      refresh.addEventListener('click', event => {
+        if (!revealing && shown === lines.length) return;
         event.preventDefault();
-        showLine(shown + 1);
+        if (!revealing) showLine(shown + 1);
       });
       function showLine(number) {
         shown = number;
