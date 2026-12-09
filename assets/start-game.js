@@ -91,7 +91,7 @@ document.getElementById('confirm-replay').addEventListener('click', () => {
   try {
     resetProgress();
     retryLaunch = false;
-    launchStatus.textContent = '进度已重制。';
+    launchStatus.textContent = '进度已重置。';
     launchStatus.hidden = false;
   } catch {
     window.alert('浏览器未允许清除记录，请检查网站存储权限后重试。');
