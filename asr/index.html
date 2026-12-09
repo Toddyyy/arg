@@ -429,6 +429,10 @@ function renderPage() {
   for (const id of ['research-group', 'log-bar', 'notebook']) document.getElementById(id).hidden = !unlocked;
   logProgress.hidden = !unlocked;
   if (!unlocked) return;
+  if (location.hash === '#/log/ASR160008/meeting') {
+    location.replace('#/log/ASR160008');
+    return;
+  }
   if (location.hash === '#/log/restricted/meeting-minutes') {
     location.replace('#/log/restricted/meeting');
     return;
