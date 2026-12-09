@@ -54,6 +54,9 @@
     }
     #home nav #start-game, #home nav button:hover, #home nav button:focus-visible { color:#fff; }
     #home .echo-waveform, #home .echo-light::after { animation-duration:calc(1.333333s / 1.7); }
+    #home[inert]::after {
+      content:""; position:fixed; inset:0; z-index:2147483646; background:rgba(0,0,0,.84);
+    }
     #home-progress { padding:0; }
     #home-progress .investigation-toggle { padding:4px 8px; }
     #progress-reminder {

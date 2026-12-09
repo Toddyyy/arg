@@ -1562,15 +1562,15 @@
     const saved = readSavedAccounts();
     const hasZoey = saved.zoeySaved ?? zoeySaved;
     const hasXuan = saved.xuanSaved ?? saved.yuexuanSaved ?? xuanSaved;
-    if (!modalBg.classList.contains('open')) {
-      if (localStorage.getItem(presidentSearchKey) && !localStorage.getItem(feifeiSearchKey)) return 'feifei';
-      if (hasZoey || hasXuan) return '';
-      const found = new Set(loadHistory().map(entry => Number(entry.id)));
-      return earlyTopics.every(topic => found.has(topic.id)) ? 'otherAccount' : '';
+    if (modalBg.classList.contains('open')) {
+      if (!recoveryAccount) return '';
+      const loggedIn = recoveryAccount === 'zoey' ? hasZoey : hasXuan;
+      return loggedIn ? '' : recoveryAccount;
     }
-    if (!recoveryAccount) return '';
-    const loggedIn = recoveryAccount === 'zoey' ? hasZoey : hasXuan;
-    return loggedIn ? '' : recoveryAccount;
+    if (localStorage.getItem(presidentSearchKey) && !localStorage.getItem(feifeiSearchKey)) return 'feifei';
+    if (hasZoey && hasXuan) return '';
+    const found = new Set(loadHistory().map(entry => Number(entry.id)));
+    return earlyTopics.every(topic => found.has(topic.id)) ? 'otherAccount' : '';
   }
   const updateRecoveryHint = investigation.attachHint($('recoveryHint'), currentForumHint, {
     otherAccount: ['试试登录其他人的账号？', '线索在「恋爱帖」和「灵异讨论楼」里。', '可以试试 zoey 和 xuan。'],

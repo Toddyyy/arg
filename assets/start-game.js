@@ -3,6 +3,7 @@ const resetRecords = document.getElementById('reset-records');
 const replayDialog = document.getElementById('replay-dialog');
 const menuWave = document.querySelector('#home .echo-waveform');
 const launchStatus = document.getElementById('launch-status');
+const homeScreen = document.getElementById('home');
 const homeProgress = document.getElementById('home-progress');
 const progressReminder = document.getElementById('progress-reminder');
 let playingWave = false;
@@ -32,6 +33,7 @@ function promptToFoldProgress() {
   if (toggle.getAttribute('aria-expanded') === 'false') return false;
   launchStatus.hidden = true;
   progressReminder.hidden = false;
+  homeScreen.inert = true;
   toggle.setAttribute('aria-describedby', progressReminder.id);
   toggle.focus({preventScroll:true});
   return true;
@@ -41,6 +43,7 @@ homeProgress.addEventListener('click', event => {
   const toggle = event.target.closest('.investigation-toggle');
   if (!toggle) return;
   progressReminder.hidden = true;
+  homeScreen.inert = false;
   toggle.removeAttribute('aria-describedby');
 });
 
