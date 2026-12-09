@@ -628,7 +628,7 @@ a.trow {color:inherit;text-decoration:none}
 
 </div><!-- /main-area -->
 
-<div class="arg-fiction-notice">虚构内容 · 互动作品</div>
+<div class="arg-fiction-notice"><button id="endingHint" type="button" class="investigation-hint" hidden>提示</button>虚构内容 · 互动作品</div>
 <script>
   const U = {nnindiemo: {n:'Dr.oothea', h:'xuan', c:'#70bce3'}};
   U.taoArchive = { n: '陶笛', h: '', c: '#b9868f' };
@@ -840,6 +840,9 @@ a.trow {color:inherit;text-decoration:none}
     spillObserver.observe(document.querySelector('.main-area'));
   }
   const readableText = new Map();
+  const updateEndingHint = investigation.attachHint($('endingHint'), () =>
+    stage < completedStage && $('v-topic').classList.contains('on') && $('forum-ending')?.hidden === false ? 'myPosts' : '',
+    { myPosts: ['「我的帖子」里好像变得有点奇怪'] });
   function garblePage() {
     const encoder = new TextEncoder();
     const decoder = new TextDecoder('gbk');
@@ -979,6 +982,7 @@ a.trow {color:inherit;text-decoration:none}
     window.scrollTo(0,0);
     if (stage === driftingStage) showDriftingPost();
     if (stage === garbledStage) garblePage();
+    updateEndingHint();
   }
   $('stream').addEventListener('click', async e => {
     const reload = e.target.closest('.reload-photo');
@@ -1078,6 +1082,7 @@ a.trow {color:inherit;text-decoration:none}
       const ending = $('forum-ending');
       if (ending?.hidden) {
         ending.hidden = false;
+        updateEndingHint();
         const title = ending.querySelector('.ending-title');
         const space = innerHeight - title.getBoundingClientRect().bottom - 24;
         ending.style.paddingTop = Math.max(32, space) + 'px';

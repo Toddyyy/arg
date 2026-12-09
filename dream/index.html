@@ -69,7 +69,18 @@
     #send-sms svg { width:65%; }
     #send-sms:disabled { background:#d5d5dc; cursor:default; }
 .gesture { width:35%; height:1.1cqw; margin:2.6cqw auto 1.7cqw; border-radius:5px; background:#151515; }
-#sms-test-exit{display:block;position:absolute;bottom:10px;left:50%;transform:translateX(-50%);width:44px;height:44px;padding:0;border:1px solid #ffffff70;border-radius:50%;background:#272c30;color:white;font-size:28px;line-height:1;cursor:pointer}
+    #sms-test-exit {
+      position:absolute; bottom:10px; left:50%; transform:translateX(-50%); box-sizing:border-box;
+      display:inline-flex; align-items:center; justify-content:center; gap:8px;
+      min-height:44px; padding:0 17px; border:1px solid #ffffff30; border-radius:999px;
+      background:linear-gradient(#28292d,#1c1d20); color:#e3e3e7;
+      box-shadow:inset 0 1px #ffffff0a,0 3px 10px #0004;
+      font:14px/1.2 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif; white-space:nowrap;
+    }
+    #sms-test-exit svg { width:15px; height:15px; }
+    @media (hover:hover) { #sms-test-exit:hover { border-color:#ffffff60; color:#fff; } }
+    #sms-test-exit:active { background:#17181a; }
+    #sms-test-exit:focus-visible { outline:2px solid #c9c9cf; outline-offset:2px; }
 @media(max-width:480px){#sms-view .phone{width:min(85vw,calc((100svh - 164px)*.5),365px)}}
 
     .arg-fiction-notice {
@@ -94,6 +105,7 @@
     .fire-frame { position:absolute; inset:-12px; width:calc(100% + 24px); height:calc(100% + 24px); object-fit:cover; filter:blur(4px); visibility:hidden; z-index:-1; pointer-events:none; }
     .fire-frame.active.ready { visibility:visible; }
     #echo-stage { position:relative; isolation:isolate; display:grid; place-items:center; width:min(80vw,34em); font:clamp(17px,2vw,23px)/1.35 "Songti SC",SimSun,serif; }
+    #echo-stage, #opening { -webkit-user-select: none; user-select: none; }
     #echo-size,#echo-dialogue { grid-area:1/1; }
     #echo-size { visibility:hidden; }
     #echo-dialogue { position:absolute; width:100%; display:flex; justify-content:flex-start; white-space:nowrap; text-shadow:0 1px 5px #000,0 0 12px #000; }
@@ -138,8 +150,8 @@
     <section id="opening" hidden>
       <h1>2026年12月9日</h1>
       <p>又做噩梦了。</p>
-      <p>三年了，还是同一个梦。</p>
-      <p>三年前，为了第二天的演出，我们偷偷进了场地，想借那里的调音设备试音。进去以后，我才发现吉他效果器忘在了宿舍，只好回去取。就在那段时间，我收到了其中一位朋友发来的短信。</p>
+      <p>已经三年了。</p>
+      <p>三年前，为了第二天在北区图书馆地下一层报告厅的演出，我们在凌晨偷偷溜了进去，想借那里的调音设备试音。进去以后，我才发现吉他效果器忘在了宿舍，只好回去取。事故发生时，我还在返回图书馆的路上。就在那时，我收到了其中一位朋友发来的短信。</p>
       <p>每次想来，都觉得是在责怪我，责怪我前一天在排练房里自作聪明的提议，如果不是因为我，如果我们那晚根本没去，是不是就不会......</p>
       <p>……</p>
       <p>有件事一直很奇怪，明明是我带头违规潜入，校方却没有严厉追究。不过，当时的我已经不在乎了。接受心理治疗时，医生建议我暂时远离那些会让我反复想起那天的东西。于是，我一点点清理了过去的聊天记录和照片，也删掉了那条短信。</p>
@@ -169,7 +181,12 @@
     <div class="received"><div id="messages" role="log"></div></div>
     <div class="composer"><span class="plus" aria-hidden="true">＋</span><div class="draft-field"><span id="draft" aria-label="回复草稿"></span><button type="button" id="send-sms" aria-label="发送短信"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button></div></div>
 <span class="gesture" aria-hidden="true"></span>
-</div></div><button id="sms-test-exit" type="button" aria-label="退出手机（测试）" title="退出手机（测试）">×</button></dialog>
+</div></div>
+    <button id="sms-test-exit" type="button" aria-label="退出手机（测试）" title="退出手机（测试）">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8"/></svg>
+      退出手机
+    </button>
+  </dialog>
   <template id="sms-article">
     <p class="sms-article">
       <a href="../bands/?from=sms#post-20261015" target="_blank" rel="noopener">

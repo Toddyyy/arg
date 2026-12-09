@@ -75,6 +75,7 @@
       @keyframes lcd-dip { 0%, 92%, 94%, 100% { opacity: 1; } 93% { opacity: .48; } }
       @keyframes signal { 0%, 88%, 93%, 100% { opacity: 1; } 90% { opacity: .45; } }
     }
+    #subtitles, #wake-text { -webkit-user-select: none; user-select: none; }
     #subtitles {
       --wire-clearance:min(13.8vw,10.2svh,102px);
       --encore-gap:calc((100svh - var(--wire-clearance)) / 3);
@@ -97,9 +98,19 @@
       color:inherit; font:inherit; text-shadow:inherit;
     }
     #final-echo-wave:disabled { cursor:default; opacity:1; }
-    #subtitles #concert-actions + .concert-invitation { margin:1.5lh 0 8em; }
-    #subtitles #concert-actions + .concert-invitation:has(+ p) { margin-bottom:2em; }
-    #subtitles #concert-actions + .concert-invitation:has(+ .coupler-caption) { margin-bottom:calc(2em + var(--encore-gap)); }
+    #subtitles #concert-actions + .ending-credits { margin-top:1.5lh; }
+    #subtitles #concert-actions ~ .concert-invitation { margin:1lh 0 8em; }
+    #subtitles #concert-actions + .monitor { margin-top:2em; }
+    #subtitles #concert-actions ~ .concert-invitation:has(+ .coupler-caption) { margin-bottom:calc(2em + var(--encore-gap)); }
+    .concert-card {
+      display:grid; box-sizing:border-box; width:min(100%, 350px); gap:10px;
+      margin:.65em auto 0; padding:13px 15px; border-radius:17px;
+      background:#fff; color:#17171b; text-shadow:none; text-decoration:none;
+      white-space:normal; font:19px/1.4 -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+    }
+    .concert-card-cover { display:block; width:100%; height:auto; border-radius:3px; }
+    .concert-card-source { display:flex; align-items:center; gap:6px; padding-top:8px; border-top:1px solid #e8e8ed; color:#70707a; font-size:14px; }
+    .concert-card-source img { width:20px; height:20px; object-fit:contain; }
     #transcript:has(> .coupler-caption) + #encore-device { margin-top:0; }
     #subtitles .ending-title ~ p:has(+ p, + #concert-actions) { margin-bottom:1lh; }
     #concert-actions { position:relative; text-align:center; }
@@ -487,11 +498,18 @@
   </div></div></section>
   <template id="final-concert">
     <p>你帮助陶笛改变了过去。他原来的那个世界还在吗？我不知道。至少在最后，他听到了朋友们获救的消息，应该能放心了吧。</p>
-    <p>原本只是假想的结局成真了，第二天的演出如期举行，留下了几段录像。</p>
+    <p>原本只是假想的结局成真了，第二天的演出如期举行，由于陶笛在舞台上喝得太醉，像样的合照都没拍出几张。之后，他们还是照常聚餐，在学校里漫无目的地游荡，总觉得这样的日子还有的是。又过了一阵，她出国了，在机场完成了作品集的最后一张，发到了那个渐渐没那么活跃的群里：</p>
     <p>演出录像（链接待补充）</p>
   </template>
   <template id="concert-invitation">
-    <p class="concert-invitation"><span>另外，这是一份与游戏剧情完全无关的真实演出邀请，</span>感兴趣的话，欢迎来看：公众号链接待补充</p>
+    <p class="ending-credits">感谢：演出海报设计与网页设计帮助@Zoey，作品集设计帮助@cucucuxuu，token援助@静谧kun、@TT&amp;coffee，剧本和网页构思帮助@Nobody、@谷脆格等等朋友们</p>
+    <p class="concert-invitation">另外，向你推荐一场与游戏剧情完全无关的真实演出。感兴趣的话，欢迎来看：
+      <a class="concert-card" href="https://mp.weixin.qq.com/s/N9yICAUpBP4vo7UJvs5IEg" target="_blank" rel="noopener noreferrer">
+        <strong>2026SoulRocker</strong>
+        <img class="concert-card-cover" src="../assets/media/f85c37b92ed44e080e27.png" width="890" height="379" alt="绿色架子鼓插画，One Day We Will Meet">
+        <span class="concert-card-source"><img src="../assets/media/sjtu-band-union.png" alt="">交大乐队联盟</span>
+      </a>
+    </p>
   </template>
   <div id="concert-actions" hidden>
     <figure class="ending-photo"><div class="ending-thanks">游戏结束，感谢游玩</div><img src="../assets/0028.jpg" alt="通关纪念图"><figcaption>关注作者 小红书@Toddy:)</figcaption></figure>
@@ -1009,8 +1027,15 @@
         knob.setAttribute('aria-valuenow',value);
         knob.setAttribute('aria-valuetext','第'+value+'档');
       }
+      function tryUnlockEncoreGrid() {
+        if (row >= 3 || !device.closest('#encore-device')) return false;
+        code.forEach((digit,i) => controls[i].set(digit));
+        setRunning(true);
+        saveProgress();
+        return true;
+      }
       function adjust(next) {
-        if (!enabled) return;
+        if (!enabled || tryUnlockEncoreGrid()) return;
         set(next);
         if (!running && code.every((digit,i) => controls[i].value() === digit)) setRunning(true);
         else if (running) {
@@ -1034,6 +1059,7 @@
         e.preventDefault();
         cancelAnimationFrame(scrollFrame);
         knob.focus({preventScroll:true});
+        if (tryUnlockEncoreGrid()) return;
         knob.setPointerCapture(e.pointerId);
         drag = {id:e.pointerId, y:e.clientY, value, moved:false};
       };
@@ -1487,10 +1513,9 @@
       document.body.classList.toggle('author-revealed', endingRow > authorRevealRow || (endingRow === authorRevealRow && document.body.classList.contains('author-revealed')));
       function addActions(line, finalEnding = false) {
         const actions = document.querySelector('#concert-actions');
-        const invitation = document.querySelector('#concert-invitation').content.firstElementChild.cloneNode(true);
-        if (finalEnding) invitation.querySelector('span').textContent = '另外，再次向你推荐那场与游戏剧情完全无关的真实演出。';
         actions.querySelector('.ending-thanks').textContent = finalEnding ? '游戏完全结束，恭喜通关' : '游戏结束，感谢游玩';
-        line.after(actions,invitation);
+        line.after(actions);
+        if (finalEnding) actions.after(document.querySelector('#concert-invitation').content.cloneNode(true));
         actions.hidden = false;
       }
       function writeEndingLine(line, row, text) {

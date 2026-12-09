@@ -1,7 +1,9 @@
 // Player-facing progress is saved locally, independently of anonymous analytics.
 (() => {
   const prefix = 'arg.investigation.';
-  let folded = true;
+  const page = document.currentScript.dataset.page;
+  const home = page === 'home';
+  let folded = !home;
   const points = {
     poster: 2, notice: 2, login_xuan: 3, login_zoey: 3, avis: 2,
     daw_solved: 5, memorial_unlocked: 2, memorial_cycle: 3, lab_unlocked: 2,
@@ -13,7 +15,6 @@
   }
   document.addEventListener('contextmenu', preventImageMenuOrDrag, true);
   document.addEventListener('dragstart', preventImageMenuOrDrag, true);
-  const page = document.currentScript.dataset.page;
   const finaleKey = prefix + 'finale';
   if (page === 'library' || page === 'forum_past' || (page === 'memorial' && location.hash === '#photo')) {
     localStorage.setItem(finaleKey, '1');
@@ -32,8 +33,8 @@
     notice.classList.toggle('hide-investigation', folded);
     const finale = localStorage.getItem(finaleKey) === '1' || !!localStorage.getItem('north-library.progress.v1');
     notice.classList.toggle('finale', finale);
-    percentage.hidden = folded || finale;
-    percentage.textContent = value + '%';
+    percentage.hidden = folded || (finale && !home);
+    percentage.textContent = '进度 ' + value + '%';
     toggle.setAttribute('aria-expanded', String(!folded));
     toggle.setAttribute('aria-label', (folded ? '显示' : '隐藏') + '调查进度和解锁数量，虚构内容 · 互动作品');
   }
@@ -111,12 +112,12 @@
     if (booking?.area === '地下一层报告厅' && booking.applicant === '吉米亨德里克斯') mark('ready');
     render();
   }
-  function foldNotice() {
-    folded = true;
+  function resetNotice() {
+    folded = !home;
     render();
   }
   function route() {
-    foldNotice();
+    resetNotice();
     if (page === 'bands' && location.hash === '#post-20261015' && new URLSearchParams(location.search).get('from') === 'sms') {
       start();
       const url = new URL(location.href);
@@ -132,9 +133,9 @@
   route();
   addEventListener('hashchange', route);
   addEventListener('storage', render);
-  addEventListener('pageshow', foldNotice);
+  addEventListener('pageshow', resetNotice);
   document.addEventListener('DOMContentLoaded', () => {
-    if (page === 'library' || page === 'forum_past' || (page === 'memorial' && location.hash === '#photo')) return;
+    if (page === 'library' || (page === 'memorial' && location.hash === '#photo')) return;
     notice = document.querySelector('.arg-fiction-notice');
     if (!notice) return;
     const style = document.createElement('style');

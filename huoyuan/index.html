@@ -650,6 +650,7 @@
     sp9:  { n: '随便看看', h: 'passerby', c: '#7e78b7' },
     sp10: { n: '凛冬', h: 'postman', c: '#b07b3d' },
     sp11: { n: '正在输入', h: 'idle', c: '#71855e' },
+    sp12: { n: '路过的栗子', h: 'lizi28', c: '#99705b' },
     nnwavist: { n: 'Wavist', h: 'Wavist', c: '#888888' },
     nnwuyi: { n: '蕪奕', h: 'wuyi', c: '#8b79a8' },
     nnmaniano: { n: '18wz0鼓', h: 'maniano', c: '#000000' },
@@ -907,7 +908,13 @@
         '<p>大人，你忘了切回管理员账号了，现在用的是小号啊😂</p>' },
       { u: 'zoey', t: '2026年9月21日 11:06', likes: 27, reply: 'box', html:
         '<p>嘘🤫</p>' },
-      { gap: '两个月后' },
+      { gap: '7 天后' },
+      { u: 'sp12', t: '2026年9月28日 12:28', likes: 0, html:
+        '<p>前两天社团摆摊活动的时候我也见到了。</p>' +
+        '<img loading="lazy" decoding="async" class="post-img post-img-medium" src="../assets/media/club-booth-sighting.jpg" alt="乐队联盟摊位旁的奶蛙立牌">' },
+      { u: 'sp9', t: '2026年9月28日 12:34', likes: 0, reply: 'sp12', html:
+        '<p>奶蛙顶流</p>' },
+      { gap: '一个多月后' },
       { u: 'sp10', t: '2026年11月11日 12:16', likes: 0, html:
         '<p>突然想起来，最近怎么没看见奶蛙了？</p>' +
         '<p>之前隔两天就能在谁的朋友圈里刷到，现在好像一点消息都没了。</p>' },
@@ -1116,17 +1123,17 @@
   const TOPICS = [TOPIC, ADMIN_TOPIC, SWIM_TOPIC, SPOOK_TOPIC, BEEF_TOPIC, HANDOVER_TOPIC, GUITAR_TOPIC, TAO_ARCHIVE_TOPIC, ...ADMIN_LOG_TOPICS, ...ENVIRONMENT_TOPICS, LOVE_TOPIC, XUAN_REHEARSAL_TOPIC];
   const TOPIC_MAP = Object.fromEntries(TOPICS.map(tp => [tp.id, tp]));
   TOPIC_MAP[239527] = {
-    id: 239527, title: '最后一次来排练房，感慨一下', cat: {name: '校园生活', color: '#6b837a'}, tags: [], keywords: [],
+    id: 239527, title: '作品集完工倒计时&最后一次排练碎碎念', cat: {name: '校园生活', color: '#6b837a'}, tags: [], keywords: [],
     posts: [
       {u:'meowmeow', t:'2023年5月27日 12:17', likes:0, html:`
         <img src="../assets/0018.png" alt="乐队四人在排练房的监控合照" style="display:block;max-width:100%;height:auto">
         <p>今天是我们最后一次在这间屋里排练。</p>
-        <p>中间休息的时候，我喊大家看一眼监控，拍张合照。就陶笛还在那儿调音箱，喊他也没回头。算啦，明天演完多拍几张。</p>
-        <p>排练房的门一关，光线就暗下来，陶笛低着头在麦克风前扫弦，我把线接到贝斯箱上。想着使用箱子的注意事项，我还是按照个人品味把几个旋钮给往右大拧特拧了。鼓一如既往地稳，最后一遍四个人从头弹到尾，谁都没喊停。好喜欢弹贝斯，可能已经有点胜过吉他了。</p>
+        <p>我们四个演完这场就要各奔东西，以后估计再难凑齐了。</p>
+        <p>中间休息的时候，我喊大家看一眼监控拍张合照，给我的作品集用。就陶笛还在那儿调音箱，喊他也没回头。算啦，明天演完多拍几张。</p>
         <p>我们聊起明天的演出，现场排得太紧，等琴和麦都接好，根本没时间调音。陶笛惦记着图书馆地下储物间里的那几件演出设备，说是挺不错的，想带我们提前去试试。他说图书馆最近在装修，白天有人管着，连演出的人都不让提前进，不过今晚过了十二点，我们可以从一楼的停车场入口溜到地下一层。</p>
-        <p>他说得跟自己刚从那儿出来似的。我问他：“你走过啊？”他倒尴尬地笑了，这人说话真是一点也不靠谱。不过我们几个倒是越聊越兴奋，能提前把音调舒服，明天上台肯定好听多了。就这么说定了，28号凌晨一点见。</p>
-        <p>我们四个都毕业了，演完这场就要各奔东西，以后再也凑不齐了。我也要去澳洲读书了，到了那边，还能遇到这样的朋友吗？存这张合照的时候，我顺手翻了翻以前的相册，以前演完还有精神接着喝，那回两瓶伏特加，我喝吐了，后面直接断片。谁背我回去的来着？</p>
-        <p>脑子里不知道为什么又浮现出我们三个人半夜在学校里散步的场景。一辆没电的小电动车，三个人轮着推，走过教学楼，自习室里还亮着灯。透过窗望过去，望见的不是别人，又是我们几个，那晚倒是一张照片都没拍。</p>`},
+        <p>他说得跟自己刚从那儿出来似的。我问他：“你走过啊？”他倒尴尬地笑了，这人说话真是一点也不靠谱。不过我们几个倒是越聊越兴奋，就这么说定了，凌晨一点见。</p>
+        <p>前段时间整理相册的时候，我突然想：照片是如何承载回忆的？有时候突然想起谁，只不过是忽然有句话想说，脑海里并没有浮现出一张脸。比起印在照片上，有些人就这样活在我的意识里。</p>
+        <p>所以我想借照片里的场景再见一面，大概也算一次重逢。这就是这个作品集的由来，快完工了，先分享一下吧。</p>`},
       {u:'meowmeow', t:'2023年5月27日 12:19', likes:0, html:'<img src="../assets/排练旧照/2023.5.20.jpg" alt="2023.5.20的照片" style="display:block;max-width:62%;height:auto;filter:blur(5px)"><p>2023.5.20</p>'},
       {u:'meowmeow', t:'2023年5月27日 12:19', likes:0, html:'<img src="../assets/排练旧照/2023.3.25.jpg" alt="2023.3.25的照片" style="display:block;max-width:62%;height:auto;filter:blur(5px)"><p>2023.3.25</p>'},
       {u:'meowmeow', t:'2023年5月27日 12:19', likes:0, html:'<img src="../assets/排练旧照/2023.3.11.jpg" alt="2023.3.11的照片" style="display:block;max-width:62%;height:auto;filter:blur(5px)"><p>2023.3.11</p>'},

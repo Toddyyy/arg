@@ -5,11 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>游戏开始</title>
 <script src="assets/arg-progress.js" data-page="opening"></script>
-<script src="assets/investigation.js" data-page="opening"></script>
+<script src="assets/investigation.js" data-page="home"></script>
   <style>
     * { scrollbar-width: none; }
     *::-webkit-scrollbar { display: none; }
-    body { max-width: 720px; margin: 48px auto; padding: 0 24px; color: #222; background: #fff; font: 17px/1.9 "PingFang SC", "Microsoft YaHei", sans-serif; }
+    html {
+      min-height:100%;
+      background-color:#141316;
+      background-image:radial-gradient(ellipse at top, rgba(14,13,16,.38), rgba(9,9,11,.78)), url("assets/media/rehearsal-monitor-texture.png");
+      background-repeat:no-repeat, repeat;
+    }
+    body { max-width:720px; margin:clamp(24px, 5vw, 48px) auto; padding:0 clamp(16px, 4vw, 24px) 40px; color:#ece9ea; font: 17px/1.9 "PingFang SC", "Microsoft YaHei", sans-serif; }
     h1 { font-size: 26px; }
     p { margin: 20px 0; }
     [hidden] { display: none !important; }
@@ -29,51 +35,90 @@
   pointer-events: none;
   user-select: none;
 }
-    #home { max-width:540px; margin:auto; }
-    .poster-placeholder { aspect-ratio: 4 / 3; display:grid; place-items:center; color:#b9afa6; background:#26221f; }
-    #home nav { display:flex; gap:14px; align-items:center; }
-    #home button, #start-game { padding:.45em 1.3em; border:1px solid #aaa; border-radius:4px; background:white; }
-    #start-game { text-decoration:none; background:#26221f; color:white; border-color:#26221f; }
+    .game-poster {
+      display:block; width:100%; height:auto;
+      mask-image:linear-gradient(to right, transparent, black 3%, black 97%, transparent),
+                 linear-gradient(to bottom, transparent, black 4%, black 95%, transparent);
+      mask-composite:intersect;
+    }
+    .game-intro { font:15px/1.65 "Songti SC",SimSun,serif; }
+    .play-notes-label { margin:20px 0 0; font-size:14px; }
+    .play-notes { margin:4px 0 20px; padding-inline-start:1.65em; font-size:14px; }
+    .play-notes li + li { margin-top:.5em; }
+    #home nav { position:relative; isolation:isolate; display:flex; flex-direction:column; align-items:center; gap:12px; }
+    #home nav button {
+      display:inline-grid; place-items:center; min-height:44px; padding:0; border:0;
+      background:transparent; color:#bdb8ba; text-decoration:none;
+      font:clamp(26px,3.2vw,34px)/1.35 "Songti SC",SimSun,serif;
+      text-shadow:0 1px 5px #000,0 0 12px #000;
+    }
+    #home nav #start-game, #home nav button:hover, #home nav button:focus-visible { color:#fff; }
+    #home .echo-waveform, #home .echo-light::after { animation-duration:calc(1.333333s / 1.7); }
+    #home-progress { padding:0; }
+    #home-progress .investigation-toggle { padding:4px 8px; }
+    #progress-reminder {
+      position:absolute; bottom:calc(100% + 8px); right:0; box-sizing:border-box;
+      width:min(440px,calc(100vw - 24px)); min-height:210px; padding:24px; border:1px solid #ffffff30;
+      border-radius:6px; background:#19181b; color:#eee; font:14px/1.65 "PingFang SC",sans-serif;
+      pointer-events:auto;
+    }
+    #progress-reminder p { margin:0; }
+    #progress-reminder p + p { margin-top:.6em; color:#cbc6c8; }
+    #replay-dialog {
+      box-sizing:border-box; width:min(400px,calc(100vw - 32px)); padding:24px;
+      border:1px solid #ffffff30; border-radius:6px; background:#19181b; color:#eee;
+      box-shadow:0 12px 48px #0008;
+    }
+    #replay-dialog::backdrop { background:#080709b3; }
+    #replay-dialog h2 { margin:0; font:clamp(21px,4.5vw,25px)/1.4 "Songti SC",SimSun,serif; }
+    #replay-dialog p { margin:12px 0 20px; color:#cbc6c8; font-size:14px; line-height:1.7; }
+    #replay-dialog form { display:flex; justify-content:flex-end; gap:12px; }
+    #replay-dialog button {
+      min-height:44px; padding:0 14px; border:1px solid transparent; border-radius:4px;
+      background:transparent; color:#e4e1e2; font:16px/1.4 "Songti SC",SimSun,serif;
+    }
+    #replay-dialog #confirm-replay { border-color:#95615d; color:#f1c2bc; }
+    #replay-dialog button:hover { background:#ffffff0f; }
+    #launch-status { margin:8px 0 0; font-size:14px; }
   </style>
+<link rel="stylesheet" href="assets/echo-wave.css">
 <link rel="stylesheet" href="assets/interaction.css">
 </head>
 <body>
   <main>
     <section id="home" aria-label="游戏首页">
-      <div class="poster-placeholder">游戏主海报待定</div>
-      <p>待定</p>
+      <img class="game-poster" src="assets/media/one-day-we-will-meet.png" width="1024" height="576" alt="One Day We Will Meet，排练室中的四个白色人影">
+      <p class="game-intro">游戏中，你将扮演主角。故事从你刚收到的那份社团月底的演出邀请开始，慢慢重新面对三年前那起不愿想起的事故，那条封存已久的短信，还有自责颓废的自己。</p>
+      <p class="play-notes-label">注：</p>
+      <ol class="play-notes">
+        <li>本游戏为虚构故事，和任何真实中的人物、地点、事件无关。</li>
+        <li>电脑手机均可游玩，电脑体验更佳。</li>
+        <li>游戏进程中可能用到之前的网页，请保留好标签页，如果遇到游玩数据不同步，可以尝试刷新页面。</li>
+        <li>游戏过程中可能存在轻微jump scare，请做好心理预期。</li>
+        <li>右下角有进度提醒，以及在一些进度时存在提示可以查看，可点击进行隐藏或展开。</li>
+      </ol>
       <nav aria-label="游戏操作">
-        <a id="start-game" href="dream/index.html" target="_blank" rel="noopener">开始游戏</a>
-        <button id="reset-records" type="button">重新游玩</button>
+        <button id="start-game" type="button" data-href="dream/index.html">「开始游戏」</button>
+        <button id="reset-records" type="button" aria-haspopup="dialog">「重制进度」</button>
+        <span class="echo-waveform" aria-hidden="true" hidden><span class="echo-light"></span></span>
       </nav>
+      <p id="launch-status" role="status" hidden></p>
     </section>
   </main>
-  <div class="arg-fiction-notice">虚构内容 · 互动作品</div>
-  <script>
-    document.getElementById('reset-records').addEventListener('click', () => {
-      if (!window.confirm('确定重置一切游戏记录吗？账号登录、解锁进度、浏览记录和解谜记录都将清除。')) return;
-      const keys = [
-        'huoyuan_history', 'huoyuan_accounts', 'huoyuan_president_searched',
-        'huoyuan-copy.sidebar-open', 'huoyuan-copy.sms-stage.v1', 'huoyuan-copy.sms-stage.v2',
-        'plf-access-v1', 'plf-monitor-phone-v1', 'arg-hint-notice-read', 'plf-hint-outside-seen', 'plf-hint-inside-seen', 'riff-workbench-v1',
-        'north-library-booking', 'north-library.progress.v1',
-        'arg-opening-sms', 'arg-memorial-unlocked', 'arg-memorial-photo-line',
-        ...[1, 2, 3, 4, 5, 6].map(version => 'opening.dream-step.v' + version), 'acoustics_unlocked', 'acoustics_viewed_dates', 'acoustics_search_history', 'acoustics_manual_unlocked'
-      ];
-      try {
-        for (const storage of [localStorage, sessionStorage]) {
-          for (const key of keys) storage.removeItem(key);
-        }
-        // Prevent an old photo history entry from restoring progress after a reset.
-        localStorage.setItem('arg-memorial-photo-line', '0');
-      } catch {
-        window.alert('浏览器未允许清除记录，请检查网站存储权限后重试。');
-        return;
-      }
-      investigation.reset();
-      localStorage.setItem('opening.run', String(Date.now()));
-      window.open(document.getElementById('start-game').href, '_blank', 'noopener');
-    });
-  </script>
+  <dialog id="replay-dialog" aria-labelledby="replay-title" aria-describedby="replay-message">
+    <h2 id="replay-title">确定重制进度吗？</h2>
+    <p id="replay-message">账号登录、解锁进度、浏览记录和解谜记录都将清除。</p>
+    <form method="dialog">
+      <button type="submit" autofocus>取消</button>
+      <button type="button" id="confirm-replay">确认重制</button>
+    </form>
+  </dialog>
+  <div class="arg-fiction-notice" id="home-progress">虚构内容 · 互动作品
+    <div id="progress-reminder" hidden>
+      <p>右下角有进度提醒，以及在一些进度时可能存在提醒可以查看，可点击进行隐藏或展开，为了您的游戏体验，请先点击右下角这行文字将其隐藏再开始游戏，后续随时可以将其展开查看</p>
+      <p>注：是否使用提示对于游戏内容没有任何影响</p>
+    </div>
+  </div>
+  <script src="assets/start-game.js"></script>
 </body>
 </html>
