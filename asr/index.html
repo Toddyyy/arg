@@ -159,16 +159,6 @@ button {
   cursor: pointer;
 }
 button:hover { background: #70252a; }
-.test-footer { padding: .5rem; }
-.test-reset {
-  min-height: 1.9rem;
-  padding: .2rem .55rem;
-  border: 1px dashed var(--edge);
-  background: transparent;
-  color: var(--muted);
-  font-size: .75rem;
-}
-.test-reset:hover { background: #211314; }
 .footer-rule {
   height: .45rem;
   border-block: 1px solid #753034;
@@ -256,9 +246,6 @@ button:hover { background: #70252a; }
       <p class="empty" id="missing" hidden>未找到该日期的日志。</p>
     </section>
   </main>
-  <footer class="test-footer">
-    <button type="button" class="test-reset" id="reset-test">重制（仅供测试）</button>
-  </footer>
   <div class="footer-rule" aria-hidden="true"></div>
 </div>
 <div class="arg-fiction-notice"><button id="labHint" type="button" class="investigation-hint" hidden>提示</button><span id="log-progress" hidden></span>虚构内容 · 互动作品</div>
@@ -583,14 +570,6 @@ query.addEventListener('input', () => {
   if (!query.value.trim()) renderResults();
 });
 
-document.getElementById('reset-test').addEventListener('click', () => {
-  unlock.reset();
-  form.reset();
-  try { localStorage.removeItem(meetingDeniedKey); localStorage.removeItem(searchHistoryKey); localStorage.removeItem(viewsKey); localStorage.removeItem(manualAccessKey); } catch {}
-  try { localStorage.removeItem(accessKey); sessionStorage.removeItem(accessKey); } catch {}
-  history.replaceState(null, '', location.href.split('#')[0]);
-  location.reload();
-});
 query.value = '';
 window.addEventListener('storage', event => {
   if (event.key === viewsKey && !document.getElementById('search-page').hidden) renderPage();

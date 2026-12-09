@@ -31,24 +31,6 @@
     .knob:focus-visible .target { stroke: #ddd; stroke-width: 3; }
 
     .knob[aria-disabled="true"] { cursor: default; }
-    .test-footer { position: fixed; left: 0; bottom: env(safe-area-inset-bottom, 0px); padding: .5rem; }
-    .test-reset { cursor: pointer;
-  min-height: 1.9rem;
-  padding: .2rem .55rem;
-  border: 1px dashed #653234;
-  background: transparent;
-  color: #ae9793;
-  font-size: .75rem;
-}
-    .test-reset:hover { background: #211314; }
-    #reset-options {
-      position:absolute; left:.5rem; bottom:100%; width:max-content; max-width:calc(100vw - 1rem);
-      max-height:calc(100vh - 4rem); max-height:calc(100dvh - 4rem); overflow-y:auto;
-      padding:.25rem; background:#191415; border:1px solid #653234; border-radius:.35rem;
-    }
-    #reset-options:not([hidden]) { display:grid; }
-    #reset-options button { border:0; min-height:2.5rem; color:#ebdeda; text-align:left; }
-    #reset-options button:disabled { opacity:.5; }
     .arg-fiction-notice {
   position: fixed;
   right: calc(10px + env(safe-area-inset-right, 0px));
@@ -108,14 +90,14 @@
     #subtitles #concert-actions + .monitor { margin-top:2em; }
     #subtitles #concert-actions ~ .concert-invitation:has(+ .coupler-caption) { margin-bottom:calc(2em + var(--encore-gap)); }
     .concert-card {
-      display:grid; box-sizing:border-box; width:min(100%, 350px); gap:10px;
-      margin:.65em auto 0; padding:13px 15px; border-radius:17px;
+      display:grid; box-sizing:border-box; width:min(88vw, 400px); gap:11px;
+      margin:.65em 0 0 50%; transform:translateX(-50%); padding:15px 17px; border-radius:19px;
       background:#fff; color:#17171b; text-shadow:none; text-decoration:none;
-      white-space:normal; font:19px/1.4 -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+      white-space:normal; font:21px/1.4 -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
     }
     .concert-card-cover { display:block; width:100%; height:auto; border-radius:3px; }
-    .concert-card-source { display:flex; align-items:center; gap:6px; padding-top:8px; border-top:1px solid #e8e8ed; color:#70707a; font-size:14px; }
-    .concert-card-source img { width:20px; height:20px; object-fit:contain; }
+    .concert-card-source { display:flex; align-items:center; gap:7px; padding-top:9px; border-top:1px solid #e8e8ed; color:#70707a; font-size:16px; }
+    .concert-card-source img { width:22px; height:22px; object-fit:contain; }
     #subtitles .ending-title ~ p:has(+ p, + .ending-portfolio, + #concert-actions) { margin-bottom:1lh; }
     #concert-actions { position:relative; text-align:center; }
     #share-status { position:absolute; top:100%; inset-inline:0; margin-top:.4em; font-size:.85em; }
@@ -149,7 +131,7 @@
     #rescue-call button { position:absolute; inset:0; width:100%; border:0; padding:0; background:transparent; cursor:pointer; }
     body:has(.recalled-call, #rescue-call.has-echo-wave) { overflow-x:clip; }
     #subtitles p { margin: 0 0 .4em; white-space: pre-line; }
-    .test-footer, .arg-fiction-notice { z-index: 2; }
+    .arg-fiction-notice { z-index: 2; }
     #routes:not([hidden]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1em; margin-top: 1em; }
     #routes button { font: inherit; color: #fff; background: #181613dc; border: 1px solid #958c7e; padding: .6em .3em; cursor: pointer; }
     #routes button[aria-pressed="false"]:disabled { opacity: .5; }
@@ -183,8 +165,6 @@
       67%, 100% { transform: translate(-30%, -50%) scale(3.3); }
     }
     body:has(#ending:not([hidden])) { overflow: hidden; }
-    body:has(#ending:not([hidden])) .test-footer { z-index: 11; }
-    body:has(#ending:not([hidden])) #test-story { display: none; }
     #sms-alert, .phone { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; }
     #sms-alert { position:fixed; z-index:12; top:max(18px,env(safe-area-inset-top)); left:50%; transform:translateX(-50%); box-sizing:border-box; width:min(390px,calc(100vw - 32px)); display:grid; grid-template-columns:36px 1fr auto; gap:0 12px; align-items:center; padding:13px 16px; border:1px solid #ffffff26; border-radius:19px; background:linear-gradient(125deg,#393b3ef5,#26272af7); color:#fafafa; text-align:left; cursor:pointer; box-shadow:inset 0 1px #ffffff13,0 8px 32px #0006; animation:arrive .42s cubic-bezier(.2,.8,.2,1) both; }
     #sms-alert[hidden] { display:none; }
@@ -195,7 +175,7 @@
 
     @keyframes arrive { from { opacity:0; transform:translate(-50%,-115%); } }
     body.reading-sms { overflow:hidden; }
-    body.reading-sms main,body.reading-sms #subtitles,body.reading-sms #test-story { display:none; }
+    body.reading-sms main,body.reading-sms #subtitles { display:none; }
     body.reading-sms::before { filter:blur(4px) brightness(.84); }
     #sms-view:not([hidden]) { position:fixed; inset:0; display:grid; place-items:center; }
     #sms-view::after { content:""; position:absolute; inset:0; background:black; pointer-events:none; animation:wake 2.6s ease-in-out forwards; }
@@ -232,10 +212,6 @@
     #send-sms { border:0; padding:0; border-radius:50%; width:7.3cqw; height:7.3cqw; background:#268b41; color:white; cursor:pointer; display:grid; place-items:center; }
     body.rewind #forum-news { animation:none; }
     body.rewind #sms-view::after { display:none; }
-    body:has(#routes:not([hidden])) #skip-choice, body:has(#ending:not([hidden])) #skip-choice,
-    body:has(#test-story:disabled):has(#routes button[aria-pressed="true"]) #skip-choice,
-    .reading-sms #skip-choice, .rewind #skip-choice { display:none; }
-    .rewind #test-story { display:none; }
     #send-sms svg { width:65%; }
     #send-sms:disabled { background:#d5d5dc; cursor:default; }
     #forum-news { position:absolute; z-index:2; top:10cqw; inset-inline:2.5cqw; display:grid; grid-template-columns:9cqw 1fr auto; align-items:center; gap:0 2.4cqw; padding:3cqw; background:#fafaf9f5; border-radius:4cqw; box-shadow:0 1cqw 4cqw #16182133; color:#161619; text-decoration:none; font-size:3.6cqw; animation:news-arrives .35s ease-out; }
@@ -460,22 +436,6 @@
     <button id="continue-prompt" hidden>点击屏幕以继续</button>
     <div class="arg-fiction-notice">虚构内容 · 互动作品</div>
   </main>
-    <footer class="test-footer">
-      <button type="button" class="test-reset" id="reset-toggle" aria-controls="reset-options" aria-expanded="false">重制</button>
-      <div id="reset-options" role="group" aria-label="选择重制位置" hidden>
-        <button type="button" class="test-reset" id="reset">从设备开头重新开始</button>
-        <button type="button" class="test-reset" id="test-story">剧情开头</button>
-        <button type="button" class="test-reset" id="skip-choice">第一次二选一</button>
-        <button type="button" class="test-reset" id="skip-phone">手机短信</button>
-        <button type="button" class="test-reset" id="skip-second-choice">第二次二选一</button>
-        <button type="button" class="test-reset" id="test-concert">真结局开头</button>
-        <button type="button" class="test-reset" id="test-encore">后记密码</button>
-        <button type="button" class="test-reset" id="test-recall">声波回响</button>
-        <button type="button" class="test-reset" id="test-final">真真结局</button>
-        <button type="button" class="test-reset" id="test-final-password">真真结局密码（已输入）</button>
-      </div>
-    </footer>
-
   <section id="subtitles" aria-label="对讲字幕" hidden>
     <div id="transcript"></div>
     <div id="routes" role="group" aria-label="选择路线" hidden>
@@ -895,26 +855,7 @@
     });
     const talkCode = '34152';
     const finalEncorePassword = '42513';
-    const testStory = document.querySelector('#test-story');
-    const resetToggle = document.querySelector('#reset-toggle');
-    const resetOptions = document.querySelector('#reset-options');
-    function setResetMenu(open) {
-      resetOptions.hidden = !open;
-      resetToggle.setAttribute('aria-expanded', String(open));
-    }
-    resetToggle.onclick = () => setResetMenu(resetOptions.hidden);
-    resetOptions.onclick = event => {
-      if (event.target.closest('button')) {
-        setResetMenu(false);
-        resetToggle.focus({preventScroll:true});
-      }
-    };
-    document.addEventListener('keydown', event => {
-      if (event.key === 'Escape' && !resetOptions.hidden) {
-        setResetMenu(false);
-        resetToggle.focus({preventScroll:true});
-      }
-    });
+    let dialogueStarted = false;
     let subtitleTimer;
     let scrollFrame;
     let scrollTarget;
@@ -942,11 +883,6 @@
     let revealAt = 0;
     let nextLine = null;
     document.addEventListener('click', event => {
-      if (event.target.closest('.test-footer')) return;
-      if (!resetOptions.hidden) {
-        setResetMenu(false);
-        return;
-      }
       if (!nextLine || (!routes.hidden && !firstRoute)) return;
       if (event.target.closest('button, a') && event.target !== promptButton) return;
       const advance = nextLine;
@@ -957,7 +893,7 @@
       window.argProgress?.('device_dialogue');
       controls.forEach(control => control.enable(false));
       device.classList.add('fully-unlocked');
-      testStory.disabled = true;
+      dialogueStarted = true;
       revealAt = due;
       let paragraph = 0;
       let line;
@@ -1127,7 +1063,7 @@
       cancelAnimationFrame(scrollFrame);
       scrollTarget = undefined;
       device.classList.remove('fully-unlocked');
-      testStory.disabled = false;
+      dialogueStarted = false;
       subtitles.hidden = true;
       transcript.replaceChildren();
       firstRoute = null;
@@ -1138,57 +1074,12 @@
       controls.forEach(control => control.reset());
       setRunning(false);
     }
-    testStory.addEventListener('click', () => {
-      connectAll();
-      setRunning(running);
-      code.forEach((digit, i) => controls[i].adjust(digit));
-      Array.from(talkCode, Number).forEach((digit, i) => controls[i + 9].adjust(digit));
-    });
-    document.querySelector('#skip-phone').onclick = () => {
-      const originalRoute = firstRoute || 'left';
-      const repeatFailure = replaying;
-      resetDevice();
-      firstRoute = originalRoute;
-      replaying = repeatFailure;
-      connectAll();
-      controls.forEach((control,i) => control.set(i < code.length ? code[i] : Number(talkCode[i - code.length])));
-      setRunning(true);
-      startDialogue(dialogue.length - 1, dialogue.at(-1).length);
-      clearTimeout(subtitleTimer);
-      cancelAnimationFrame(scrollFrame);
-      smsDue = Date.now();
-      openSms();
-      saveProgress();
-    };
-    document.querySelector('#skip-second-choice').onclick = () => {
-      const originalRoute = firstRoute || 'left';
-      resetDevice();
-      firstRoute = originalRoute;
-      connectAll();
-      rewindStep = 12;
-      renderRewind();
-    };
-    document.querySelector('#skip-choice').onclick = () => {
-      if (firstRoute || rewindStep !== null) return;
-      clearTimeout(subtitleTimer);
-      cancelAnimationFrame(scrollFrame);
-      transcript.replaceChildren();
-      promptButton.hidden = true;
-      nextLine = null;
-      connectAll();
-      controls.forEach((control,i) => control.set(i < code.length ? code[i] : Number(talkCode[i-code.length])));
-      setRunning(true);
-      startDialogue(choiceRow-1, beforeChoice.at(-1).length);
-      routes.scrollIntoView({block:'center',behavior:'instant'});
-      cancelAnimationFrame(scrollFrame);
-      saveProgress();
-    };
     function saveProgress() {
       if (document.querySelector('#encore-device')) {
         Object.assign(encore, {connected:connected.slice(), dials:controls.map(c=>c.value()), running});
       }
       const state = {encore, endingRow, endingLetters, authorRevealed:document.body.classList.contains('author-revealed'), connected, firstRoute, replaying, freshForum, rewindStep, rewoundMessages, dialogueVersion:16, ended:!ending.hidden || !smsView.hidden, smsOpened:!smsView.hidden, smsDue, sent, replyDue, newsDue, dials:controls.map(control => control.value()), running,
-        talking:testStory.disabled, due:revealAt, row:transcript.children.length-1,
+        talking:dialogueStarted, due:revealAt, row:transcript.children.length-1,
         letters:transcript.lastElementChild?.textContent.length || 0};
       try { localStorage.setItem(progressKey, JSON.stringify(state)); } catch {}
     }
@@ -1293,11 +1184,6 @@
         }
       }
     }
-    document.querySelector('#reset').addEventListener('click', () => {
-      resetDevice();
-      freshForum = true;
-      saveProgress();
-    });
     const concertActions = document.querySelector('#concert-actions');
     const tipDialog = document.querySelector('#tip-dialog');
     document.querySelector('#tip-author').onclick = () => tipDialog.showModal();
@@ -1414,35 +1300,6 @@
     }
     const afterwordRow = authorLines.length + 2;
     const reunionRow = afterwordRow + 13;
-    function restartEndingAt(row) {
-      const originalRoute = firstRoute || 'left';
-      resetDevice();
-      firstRoute = originalRoute;
-      rewindStep = 13;
-      endingRow = row;
-      if (row === afterwordRow) {
-        endingLetters = Number.MAX_SAFE_INTEGER;
-        encore = {connected:sockets.map(()=>true), dials:[...code,1,1,1,1,1], running:true, solved:false};
-      }
-      renderRewind();
-      if (row === afterwordRow) device.scrollIntoView({block:'center',behavior:'instant'});
-      saveProgress();
-    }
-    document.querySelector('#test-concert').onclick = () => restartEndingAt(authorLines.length);
-    document.querySelector('#test-encore').onclick = () => restartEndingAt(afterwordRow);
-    document.querySelector('#test-recall').onclick = () => restartEndingAt(afterwordRow+1);
-    document.querySelector('#test-final').onclick = () => {
-      restartEndingAt(Infinity);
-      transcript.querySelector('.ending-result').scrollIntoView({block:'center',behavior:'instant'});
-    };
-    document.querySelector('#test-final-password').onclick = () => {
-      restartEndingAt(Infinity);
-      connectAll();
-      setRunning(false);
-      code.forEach((digit,i)=>controls[i].adjust(digit));
-      Array.from(finalEncorePassword, Number).forEach((digit,i)=>controls[9+i].adjust(digit));
-      device.scrollIntoView({block:'center',behavior:'instant'});
-    };
     // Follow a new line or wrap after layout, instead of measuring each typed character.
     const endingLineSize = new ResizeObserver(entries => {
       const line = entries[0]?.target;
@@ -1565,7 +1422,7 @@
         if (i === concert+1 && endingRow < returnRow) addActions(line);
       }
       function positionEndingTitle(title) {
-        const footerSpace = innerHeight - document.querySelector('.test-footer').getBoundingClientRect().top + 8;
+        const footerSpace = document.querySelector('.arg-fiction-notice').offsetHeight + 16;
         title.style.marginBottom = (footerSpace + 12) + 'px';
         const offset = innerHeight - footerSpace - title.getBoundingClientRect().bottom;
         if (offset > 0) title.style.paddingTop = offset + 'px';

@@ -151,20 +151,6 @@
     }
     .photo-refresh[href]:hover { color: #246da5; }
     .photo-refresh[aria-disabled="true"][tabindex="0"] { color: #999; cursor: default; }
-    .test-reset {
-      position: fixed;
-      left: calc(.5rem + env(safe-area-inset-left, 0px));
-      bottom: calc(.5rem + env(safe-area-inset-bottom, 0px));
-      min-height: 1.9rem;
-      padding: .2rem .55rem;
-      border: 1px dashed #653234;
-      background: #f6f5f2;
-      color: #653234;
-      font-size: .75rem;
-      cursor: pointer;
-    }
-    .test-reset:hover { background: #eee7e2; }
-
     .hand-frame {
       position: absolute;
       inset: 0;
@@ -314,7 +300,6 @@
         <span>若图片无法加载，可尝试刷新 →</span>
         <a class="photo-refresh" href="../huoyuan/t/1847/#after-photo" aria-label="刷新图片"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9a8 8 0 1 1 0 6"/><path d="M4 4v5h5"/></svg></a>
       </div>
-      <button type="button" class="test-reset">重制（仅供测试）</button>
     </template>
   </main>
   <footer class="arg-fiction-notice"><button id="handHint" type="button" class="investigation-hint" hidden>提示</button>虚构内容 · 互动作品</footer>
@@ -498,7 +483,6 @@
         startSweep(shown > 0);
         try { localStorage.setItem('arg-memorial-photo-line', String(shown)); } catch {}
       }
-      controls.querySelector('.test-reset').addEventListener('click', () => showLine(0));
       photo.after(controls);
       accessForm.replaceWith(scene);
       startSweep(false);

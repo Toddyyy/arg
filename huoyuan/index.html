@@ -70,9 +70,6 @@
   .sb-item.off { color: #222; cursor: default; }
   .sb-item.off:hover { background: none; }
   .sidebar button.sb-item { width: 100%; text-align: left; text-decoration: none; }
-  .sb-spacer { flex: 1; }
-  .sb-clear { margin: 0 4px 6px; padding: 8px 10px; font-size: 13px; color: #908f90; border: 1px dashed #d6d6d6; border-radius: 6px; text-align: center; }
-  .sb-clear:hover { color: #e03131; border-color: #e03131; }
   .toast { position: fixed; left: 50%; bottom: 40px; transform: translateX(-50%); background: #333; color: #fff; padding: 9px 18px; border-radius: 6px; font-size: 14px;
            opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 50; }
   .toast.show { opacity: 1; }
@@ -312,7 +309,6 @@
   .main-area { margin-left: var(--sidebar-w); padding-top: var(--header-height); min-width: 0; }
   .sb-item { gap: 12px; padding: 0 12px; font-size: 15px; text-decoration: none; }
   .sb-item svg { width: 16px; height: 16px; }
-  .sb-clear { margin: 0 4px 6px; }
   .home { min-height: calc(100vh - 65px); height: auto; }
   .home .wrap { width: min(100%, 1120px); height: auto; margin: 0 auto; padding: 0 18px 48px; }
   .nav { position: static; margin: 16px 0 2px; flex-wrap: wrap; gap: 0 2px; }
@@ -346,6 +342,8 @@
   .timeline { width: 132px; flex: none; }
   .topic-map { max-width: 100%; flex-wrap: wrap; }
   .post-img { display: block; width: auto; max-width: 100%; height: auto; margin: 12px 0 8px; border-radius: 5px; border: 1px solid #ececec; }
+  .portfolio-photo { display: block; max-width: min(88%, 640px); height: auto; }
+  .portfolio-photo.portrait { max-width: min(68%, 360px); }
   .post-img-medium { width: min(100%, 420px); max-width: 420px; max-height: 560px; object-fit: contain; }
   .post-img[data-photo-slot="beef-third"] { width: 260px; max-width: 100%; height: auto; }
   .post-img-meme { width: 160px; max-width: 100%; }
@@ -551,10 +549,6 @@
   <a class="sb-item" data-nav="my" href="#/my"><svg viewBox="0 0 448 512"><path d="M224 256A128 128 0 1 0 224 0a128 128 0 1 0 0 256zm-45.7 48C79.8 304 0 383.8 0 482.3C0 498.7 13.3 512 29.7 512H418.3c16.4 0 29.7-13.3 29.7-29.7C448 383.8 368.2 304 269.7 304H178.3z"/></svg>我的帖子</a>
   <a class="sb-item" data-nav="history" href="#/history"><svg viewBox="0 0 512 512"><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg>浏览记录</a>
   <button type="button" class="sb-item" id="switchBtn"><svg viewBox="0 0 512 512"><path d="M502.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-128-128c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L402.7 224 192 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l210.7 0-73.4 73.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l128-128zM160 96c17.7 0 32-14.3 32-32s-14.3-32-32-32L96 32C43 32 0 75 0 128L0 384c0 53 43 96 96 96l64 0c17.7 0 32-14.3 32-32s-14.3-32-32-32l-64 0c-17.7 0-32-14.3-32-32l0-256c0-17.7 14.3-32 32-32l64 0z"/></svg>切换账号</button>
-  <div class="sb-spacer"></div>
-  <button type="button" class="sb-clear" id="unlockHistory">解锁所有文章（仅供测试）</button>
-  <button type="button" class="sb-clear" id="unlockAccounts">解锁所有账号（仅供测试）</button>
-  <button class="sb-clear" id="clearHistory">重制（仅为游戏测试）</button>
 </nav>
 <div class="main-area">
 <!-- 首页 -->
@@ -1126,20 +1120,19 @@
     id: 239527, title: '作品集完工倒计时&最后一次排练碎碎念', cat: {name: '校园生活', color: '#6b837a'}, tags: [], keywords: [],
     posts: [
       {u:'meowmeow', t:'2023年5月27日 12:17', likes:0, html:`
-        <img src="../assets/0018.png" alt="乐队四人在排练房的监控合照" style="display:block;max-width:100%;height:auto">
+        <img src="../assets/0018.png" alt="乐队四人在排练房的监控合照" class="portfolio-photo">
         <p>今天是我们最后一次在这间屋里排练。</p>
         <p>我们四个演完这场就要各奔东西，以后估计再难凑齐了。</p>
         <p>中间休息的时候，我喊大家看一眼监控拍张合照，给我的作品集用。就陶笛还在那儿调音箱，喊他也没回头。算啦，明天演完多拍几张。</p>
-        <p>我们聊起明天的演出，现场排得太紧，等琴和麦都接好，根本没时间调音。陶笛惦记着图书馆地下储物间里的那几件演出设备，说是挺不错的，想带我们提前去试试。他说图书馆最近在装修，白天有人管着，连演出的人都不让提前进，不过今晚过了十二点，我们可以从一楼的停车场入口溜到地下一层。</p>
-        <p>他说得跟自己刚从那儿出来似的。我问他：“你走过啊？”他倒尴尬地笑了，这人说话真是一点也不靠谱。不过我们几个倒是越聊越兴奋，就这么说定了，凌晨一点见。</p>
+        <p>我们聊起明天的演出，现场排得太紧，等琴和麦都接好，根本没时间调音。陶笛惦记着图书馆地下储物间里的那几件演出设备，说是挺不错的，想带我们提前去试试。他说图书馆最近在装修，白天有人管着，连演出的人都不让提前进，不过今晚过了十二点，我们可以从一楼的停车场入口溜到地下一层。他说得跟自己刚从那儿出来似的。我问他：“你走过啊？”他倒尴尬地笑了，这人说话真是一点也不靠谱。不过我们几个倒是越聊越兴奋，就这么说定了，凌晨一点见。</p>
         <p>前段时间整理相册的时候，我突然想：照片是如何承载回忆的？有时候突然想起谁，只不过是忽然有句话想说，脑海里并没有浮现出一张脸。比起印在照片上，有些人就这样活在我的意识里。</p>
         <p>所以我想借照片里的场景再见一面，大概也算一次重逢。这就是这个作品集的由来，快完工了，先分享一下吧。</p>`},
-      {u:'meowmeow', t:'2023年5月27日 12:19', likes:0, html:'<img class="post-img" loading="lazy" decoding="async" src="../assets/media/portfolio-6877.jpg" width="1920" height="2560" alt="草地演出中，四位乐手的白色剪影上写着字">'},
-      {u:'meowmeow', t:'2023年5月27日 12:19', likes:0, html:'<img class="post-img" loading="lazy" decoding="async" src="../assets/media/portfolio-6878.jpg" width="1920" height="1080" alt="夜场演出中，观众与乐手上方画着眼睛和细线">'},
-      {u:'meowmeow', t:'2023年5月27日 12:19', likes:0, html:'<img class="post-img" loading="lazy" decoding="async" src="../assets/media/portfolio-6880.jpg" width="1920" height="1199" alt="蓝色舞台上，乐手的剪影映在投影幕前">'},
-      {u:'meowmeow', t:'2023年5月27日 12:19', likes:0, html:'<img class="post-img" loading="lazy" decoding="async" src="../assets/media/portfolio-6922.jpg" width="1920" height="1280" alt="夜色中举起的吉他，琴身上方画着一颗星星">'},
-      {u:'meowmeow', t:'2023年5月27日 12:19', likes:0, html:'<img class="post-img" loading="lazy" decoding="async" src="../assets/media/portfolio-6879.jpg" width="1920" height="1080" alt="排练房的吸音棉和纸张之间，人物轮廓上写着关于初次交友的回忆">'},
-      {u:'meowmeow', t:'2023年5月27日 12:19', likes:0, html:'<img class="post-img" loading="lazy" decoding="async" src="../assets/media/portfolio-6670.jpg" width="1440" height="2560" alt="麦克风前弹着蓝色电吉他的人物剪影">'},
+      {u:'meowmeow', t:'2023年5月27日 12:19', likes:0, html:'<img class="post-img portfolio-photo portrait" loading="lazy" decoding="async" src="../assets/media/portfolio-6877.jpg" width="1920" height="2560" alt="草地演出中，四位乐手的白色剪影上写着字">'},
+      {u:'meowmeow', t:'2023年5月27日 12:19', likes:0, html:'<img class="post-img portfolio-photo" loading="lazy" decoding="async" src="../assets/media/portfolio-6878.jpg" width="1920" height="1080" alt="夜场演出中，观众与乐手上方画着眼睛和细线">'},
+      {u:'meowmeow', t:'2023年5月27日 12:19', likes:0, html:'<img class="post-img portfolio-photo" loading="lazy" decoding="async" src="../assets/media/portfolio-6880.jpg" width="1920" height="1199" alt="蓝色舞台上，乐手的剪影映在投影幕前">'},
+      {u:'meowmeow', t:'2023年5月27日 12:19', likes:0, html:'<img class="post-img portfolio-photo" loading="lazy" decoding="async" src="../assets/media/portfolio-6922.jpg" width="1920" height="1280" alt="夜色中举起的吉他，琴身上方画着一颗星星">'},
+      {u:'meowmeow', t:'2023年5月27日 12:19', likes:0, html:'<img class="post-img portfolio-photo" loading="lazy" decoding="async" src="../assets/media/portfolio-6879.jpg" width="1920" height="1080" alt="排练房的吸音棉和纸张之间，人物轮廓上写着关于初次交友的回忆">'},
+      {u:'meowmeow', t:'2023年5月27日 12:19', likes:0, html:'<img class="post-img portfolio-photo portrait" loading="lazy" decoding="async" src="../assets/media/portfolio-6670.jpg" width="1440" height="2560" alt="麦克风前弹着蓝色电吉他的人物剪影">'},
       {u:'meowmeow', t:'2023年5月27日 12:21', likes:0, html:'<p>哦对了，如果有人好奇排练房那张合照是怎么拍的，打开室内摄像头，在监控画面上就能截图了，近期回放验证的密码是bandcam110</p>'}
     ],
     views:'0', replies:0, created:'2023年5月27日', last:'—', noReply:true,
@@ -1414,20 +1407,13 @@
   const HKEY = 'huoyuan_history';
   const historyTopicIds = Object.values(TOPIC_MAP).map(topic => topic.id).filter(isHistoryEntry);
   let memHistory = [];
-  function updateUnlockButton(list) {
-    const seen = new Set(list.map(entry => Number(entry.id)));
-    $('unlockHistory').disabled = historyTopicIds.every(id => seen.has(id));
-  }
-  updateUnlockButton(loadHistory());
   function loadHistory() { try { const v = JSON.parse(localStorage.getItem(HKEY)); return Array.isArray(v) ? v : memHistory; } catch (e) { return memHistory; } }
   function saveHistory(list) {
     memHistory = list;
-    updateUnlockButton(list);
     try { localStorage.setItem(HKEY, JSON.stringify(list)); } catch (e) {}
   }
   window.addEventListener('storage', event => {
     if (event.key !== HKEY && event.key !== null) return;
-    updateUnlockButton(loadHistory());
     if (location.hash === '#/history') renderHome('history');
   });
   function isHistoryEntry(id) {
@@ -1524,7 +1510,6 @@
     const count = 1 + Number(zoeySaved) + Number(xuanSaved);
     const total = Object.keys(ACCOUNTS).length;
     $('accountCount').textContent = count + '/' + total;
-    $('unlockAccounts').disabled = count === total;
     try {
       localStorage.setItem(ACCOUNT_KEY, JSON.stringify({ zoeySaved, xuanSaved, current: Object.keys(ACCOUNTS).find(id => ACCOUNTS[id] === currentUser) }));
     } catch (e) {}
@@ -1805,37 +1790,6 @@
     e.stopPropagation();
     $('sidebar').classList.toggle('open');
   });
-  $('unlockHistory').addEventListener('click', () => {
-    recordViews(...historyTopicIds);
-    if (location.hash === '#/history') renderHome('history');
-    toast('已解锁全部 ' + historyTopicIds.length + ' 篇文章');
-  });
-  $('unlockAccounts').addEventListener('click', () => {
-    zoeySaved = true;
-    xuanSaved = true;
-    saveAccounts();
-    toast('已解锁全部账号');
-  });
-  $('clearHistory').addEventListener('click', () => {
-    saveHistory([]);
-    zoeySaved = false;
-    xuanSaved = false;
-    savedAccountState = {};
-    setUser(ACCOUNTS.tao);
-    try { localStorage.removeItem(HKEY); localStorage.removeItem(presidentSearchKey); localStorage.removeItem(feifeiSearchKey); } catch (e) {}
-    try { localStorage.removeItem(ACCOUNT_KEY); } catch (e) {}
-    input.value = '';
-    $('spInput').value = '';
-    $('spList').innerHTML = '';
-    render();
-    closeModal();
-    closeMenu();
-    userMenu.classList.remove('open');
-    if (!location.hash || location.hash === '#/') route();
-    else location.hash = '#/';
-    toast('已重制：浏览记录和登录状态已清空');
-  });
-
   /* ================= 路由 ================= */
   function route() {
     const h = location.hash || '#/';

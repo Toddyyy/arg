@@ -69,7 +69,7 @@
     #send-sms svg { width:65%; }
     #send-sms:disabled { background:#d5d5dc; cursor:default; }
 .gesture { width:35%; height:1.1cqw; margin:2.6cqw auto 1.7cqw; border-radius:5px; background:#151515; }
-    #sms-test-exit {
+    #sms-exit {
       position:absolute; bottom:10px; left:50%; transform:translateX(-50%); box-sizing:border-box;
       display:inline-flex; align-items:center; justify-content:center; gap:8px;
       min-height:44px; padding:0 17px; border:1px solid #ffffff30; border-radius:999px;
@@ -77,10 +77,10 @@
       box-shadow:inset 0 1px #ffffff0a,0 3px 10px #0004;
       font:14px/1.2 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif; white-space:nowrap;
     }
-    #sms-test-exit svg { width:15px; height:15px; }
-    @media (hover:hover) { #sms-test-exit:hover { border-color:#ffffff60; color:#fff; } }
-    #sms-test-exit:active { background:#17181a; }
-    #sms-test-exit:focus-visible { outline:2px solid #c9c9cf; outline-offset:2px; }
+    #sms-exit svg { width:15px; height:15px; }
+    @media (hover:hover) { #sms-exit:hover { border-color:#ffffff60; color:#fff; } }
+    #sms-exit:active { background:#17181a; }
+    #sms-exit:focus-visible { outline:2px solid #c9c9cf; outline-offset:2px; }
 @media(max-width:480px){#sms-view .phone{width:min(85vw,calc((100svh - 164px)*.5),365px)}}
 
     .arg-fiction-notice {
@@ -97,8 +97,6 @@
   pointer-events: none;
   user-select: none;
 }
-    .dream-actions { z-index:2; display:flex; gap:8px; position:fixed; left:calc(10px + env(safe-area-inset-left)); bottom:calc(8px + env(safe-area-inset-bottom)); }
-    .dream-actions button { padding:5px 10px; border:1px solid #484848; border-radius:4px; background:#000d; color:#aaa; font:14px/1.5 sans-serif; }
 
     #dream { position:fixed; inset:0; display:grid; place-items:center; overflow:hidden; isolation:isolate; background:#100d0b; color:white; }
     #dream::before { content:""; position:absolute; inset:-12px; z-index:-2; background:linear-gradient(to bottom,transparent 35%,#0006 54%,transparent 73%),center/cover no-repeat url("../assets/0012.webp"); filter:blur(4px) brightness(90%); }
@@ -144,9 +142,6 @@
       </div>
       <button id="continue-prompt" type="button" hidden>点击屏幕以继续</button>
     </section>
-    <div class="dream-actions">
-      <button id="dream-restart" type="button">重新开始</button>
-    </div>
     <section id="opening" hidden>
       <h1>2026年12月9日</h1>
       <p>又做噩梦了。</p>
@@ -182,7 +177,7 @@
     <div class="composer"><span class="plus" aria-hidden="true">＋</span><div class="draft-field"><span id="draft" aria-label="回复草稿"></span><button type="button" id="send-sms" aria-label="发送短信"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button></div></div>
 <span class="gesture" aria-hidden="true"></span>
 </div></div>
-    <button id="sms-test-exit" type="button" aria-label="退出手机（测试）" title="退出手机（测试）">
+    <button id="sms-exit" type="button">
       <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8"/></svg>
       退出手机
     </button>
@@ -347,11 +342,6 @@
       if (opening.hidden || typingTimer != null || dreamStep >= lastStep || event.target.closest('button,a,dialog')) return;
       advanceStory();
     });
-    document.getElementById('dream-restart').addEventListener('click', event => {
-      event.stopPropagation();
-      alert.hidden = true;
-      startDream(0);
-    });
     dream.addEventListener('click', () => {
       if (typingTimer != null || dreamStep >= blackoutStep) return;
       if (dreamStep === blackoutStep - 1) {
@@ -505,7 +495,7 @@
         alert.focus({preventScroll:true});
       }
     });
-    document.getElementById('sms-test-exit').addEventListener('click', () => phone.close());
+    document.getElementById('sms-exit').addEventListener('click', () => phone.close());
     function currentRun() {
       try { return localStorage.getItem('opening.run'); } catch { return null; }
     }
