@@ -62,7 +62,7 @@
       };
       return investigation.bindHint(button, current);
     },
-    showHint(first, more) {
+    showHint(...lines) {
       const dialog = document.createElement('dialog');
       dialog.id = 'hintDialog';
       dialog.setAttribute('aria-labelledby', 'hintMessage');
@@ -72,13 +72,12 @@
       const message = dialog.querySelector('#hintMessage');
       const dismiss = dialog.querySelector('#dismissHint');
       const read = dialog.querySelector('#readHint');
+      let nextLine = 0;
       read.onclick = () => {
-        message.textContent = first;
+        message.textContent = lines[nextLine++];
         dismiss.textContent = '关闭';
-        if (more) {
+        if (lines[nextLine]) {
           read.textContent = '更多提示';
-          first = more;
-          more = null;
         } else {
           read.hidden = true;
           dismiss.focus();

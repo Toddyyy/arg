@@ -1419,6 +1419,7 @@
   /* ================= 浏览记录 ================= */
   const HKEY = 'huoyuan_history';
   const historyTopicIds = Object.values(TOPIC_MAP).map(topic => topic.id).filter(isHistoryEntry);
+  const earlyTopics = [TOPIC, ADMIN_TOPIC, SPOOK_TOPIC, SWIM_TOPIC, LOVE_TOPIC, TOPIC_MAP[238329]]; // 238329：石缘湖单人座位帖
   let memHistory = [];
   function loadHistory() { try { const v = JSON.parse(localStorage.getItem(HKEY)); return Array.isArray(v) ? v : memHistory; } catch (e) { return memHistory; } }
   function saveHistory(list) {
@@ -1443,7 +1444,10 @@
       additions.push({ id, at });
       seen.add(id);
     }
-    if (additions.length) saveHistory([...additions, ...list]);
+    if (additions.length) {
+      saveHistory([...additions, ...list]);
+      updateRecoveryHint();
+    }
   }
   function topicRow(tp) {
     const stats = topicStats(tp);
@@ -1509,8 +1513,11 @@
     xuan: { name: U.nnindiemo.n, letter: 'D', color: U.nnindiemo.c }
   };
   const ACCOUNT_KEY = 'huoyuan_accounts';
-  let savedAccountState = {};
-  try { savedAccountState = JSON.parse(localStorage.getItem(ACCOUNT_KEY) || '{}') || {}; } catch (e) {}
+  function readSavedAccounts() {
+    try { return JSON.parse(localStorage.getItem(ACCOUNT_KEY)) || {}; }
+    catch (e) { return {}; }
+  }
+  const savedAccountState = readSavedAccounts();
   // Migrate the previously saved account ID.
   if (savedAccountState.yuexuanSaved === true) savedAccountState.xuanSaved = true;
   if (savedAccountState.current === 'yuexuan') savedAccountState.current = 'xuan';
@@ -1520,6 +1527,9 @@
   if (zoeySaved && savedAccountState.current === 'zoey') currentUser = ACCOUNTS.zoey;
   if (xuanSaved && savedAccountState.current === 'xuan') currentUser = ACCOUNTS.xuan;
   function saveAccounts() {
+    const saved = readSavedAccounts();
+    zoeySaved ||= saved.zoeySaved === true;
+    xuanSaved ||= saved.xuanSaved === true || saved.yuexuanSaved === true;
     const count = 1 + Number(zoeySaved) + Number(xuanSaved);
     const total = Object.keys(ACCOUNTS).length;
     $('accountCount').textContent = count + '/' + total;
@@ -1549,17 +1559,21 @@
   const presidentSearchKey = 'huoyuan_president_searched';
   const feifeiSearchKey = 'arg.investigation.hint.feifeiSearched';
   function currentForumHint() {
+    const saved = readSavedAccounts();
+    const hasZoey = saved.zoeySaved ?? zoeySaved;
+    const hasXuan = saved.xuanSaved ?? saved.yuexuanSaved ?? xuanSaved;
     if (!modalBg.classList.contains('open')) {
-      return localStorage.getItem(presidentSearchKey) && !localStorage.getItem(feifeiSearchKey) ? 'feifei' : '';
+      if (localStorage.getItem(presidentSearchKey) && !localStorage.getItem(feifeiSearchKey)) return 'feifei';
+      if (hasZoey || hasXuan) return '';
+      const found = new Set(loadHistory().map(entry => Number(entry.id)));
+      return earlyTopics.every(topic => found.has(topic.id)) ? 'otherAccount' : '';
     }
     if (!recoveryAccount) return '';
-    let saved;
-    try { saved = JSON.parse(localStorage.getItem(ACCOUNT_KEY)) || {}; }
-    catch (e) { saved = { zoeySaved, xuanSaved }; }
-    const loggedIn = recoveryAccount === 'zoey' ? saved.zoeySaved : saved.xuanSaved || saved.yuexuanSaved;
+    const loggedIn = recoveryAccount === 'zoey' ? hasZoey : hasXuan;
     return loggedIn ? '' : recoveryAccount;
   }
   const updateRecoveryHint = investigation.attachHint($('recoveryHint'), currentForumHint, {
+    otherAccount: ['试试登录其他人的账号？', '线索在「恋爱帖」和「灵异讨论楼」里。', '可以试试 zoey 和 xuan。'],
     feifei: ['搜索新社长的昵称试试看？'],
     zoey: ['Zoey 好像有一次忘了切号，直接用小号回了帖。', '小号的昵称有什么含义吗？'],
     xuan: ['Vivian 好像说过，是因为一个乐队的主唱。', '可以去 xuan 的小红书找找她说的那条？']
