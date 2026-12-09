@@ -6,8 +6,8 @@
   let folded = !home;
   const points = {
     poster: 2, notice: 2, login_xuan: 3, login_zoey: 3, avis: 2,
-    daw_solved: 5, memorial_unlocked: 2, memorial_cycle: 3, lab_unlocked: 2,
-    rehearsal: 2, monitor_history: 2, anomaly: 2, monitor_recent: 2,
+    daw_solved: 6, memorial_unlocked: 2, lab_unlocked: 3,
+    rehearsal: 2, monitor_history: 2, anomaly: 3, monitor_recent: 2,
     monitor_outside: 2, outside_clip: 3, inside_clip: 4, device_sms: 3, equipment_borrowed: 5
   };
   function preventImageMenuOrDrag(event) {
@@ -103,7 +103,7 @@
       rehearsal: access.historical || access.recent || access.outside,
       monitor_history: access.historical, monitor_recent: access.recent, monitor_outside: access.outside,
       anomaly: access.photoRestored, daw_solved: saved('riff-workbench-v1')?.won,
-      memorial_unlocked: saved('arg-memorial-unlocked'), memorial_cycle: saved('arg-memorial-photo-line') === 5,
+      memorial_unlocked: saved('arg-memorial-unlocked'),
       lab_unlocked: saved('acoustics_unlocked'), device_sms: ['notice','chat','done'].includes(phone.stage),
       equipment_borrowed: phone.stage === 'done'
     };

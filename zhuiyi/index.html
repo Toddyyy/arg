@@ -461,7 +461,6 @@
         caption.style.backgroundPositionX = `${phase * photo.clientWidth}px`;
         if (revealing) {
           revealing = cycles < 1;
-          if (!revealing && shown === lines.length) investigation.mark('memorial_cycle');
           caption.style.clipPath = revealing ? `inset(0 ${(1 - phase) * 100}% 0 0)` : '';
         }
         frame = requestAnimationFrame(paintSignal);
@@ -485,7 +484,6 @@
         shown = number;
         caption.textContent = lines[shown - 1] || '';
         startSweep(shown > 0);
-        if (!motion.matches && shown === lines.length) investigation.mark('memorial_cycle');
         try { localStorage.setItem('arg-memorial-photo-line', String(shown)); } catch {}
       }
       controls.querySelector('.test-reset').addEventListener('click', () => showLine(0));

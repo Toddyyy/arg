@@ -392,6 +392,7 @@ const viewsKey = 'acoustics_viewed_dates';
 const meetingDeniedKey = 'arg.investigation.hint.meetingDenied';
 const searchHistoryKey = 'acoustics_search_history';
 let viewed = [];
+let searchMatches = [];
 function searchHistory() {
   return new Set(JSON.parse(localStorage.getItem(searchHistoryKey) || '[]'));
 }
@@ -464,6 +465,7 @@ function renderPage() {
   document.getElementById('views').hidden = true;
   if (!detail) {
     renderHistory();
+    renderResultLinks();
     updateLogProgress();
     updateLabHint();
     return;
@@ -545,26 +547,33 @@ password.addEventListener('input', () => {
   password.removeAttribute('aria-invalid');
 });
 
+function renderResultLinks() {
+  const links = searchMatches.map(log => {
+    if (log.restrictedSearchKey && viewed.includes(logKey(log))) return logLink(log);
+    return logLink(log, log.masked, log.restrictedSearchKey);
+  });
+  document.getElementById('result-links').replaceChildren(...links);
+}
 function renderResults() {
   const keyword = normalize(query.value);
   if (!keyword) {
+    searchMatches = [];
     results.hidden = true;
     count.textContent = '';
     return;
   }
-  const matches = indexedLogs.filter(log => matchesQuery(log, keyword));
-  if (matches.length) {
+  searchMatches = indexedLogs.filter(log => matchesQuery(log, keyword));
+  if (searchMatches.length) {
     const discovered = searchHistory();
-    for (const log of matches) discovered.add(logKey(log));
+    for (const log of searchMatches) discovered.add(logKey(log));
     localStorage.setItem(searchHistoryKey, JSON.stringify([...discovered]));
     renderHistory();
     updateLabHint();
   }
-  const links = matches.map(log => logLink(log, log.masked, log.restrictedSearchKey));
-  document.getElementById('result-links').replaceChildren(...links);
-  empty.hidden = matches.length > 0;
+  renderResultLinks();
+  empty.hidden = searchMatches.length > 0;
   results.hidden = false;
-  count.textContent = '共 ' + matches.length + ' 条日志';
+  count.textContent = '共 ' + searchMatches.length + ' 条日志';
 }
 form.addEventListener('submit', event => {
   event.preventDefault();
@@ -583,7 +592,10 @@ document.getElementById('reset-test').addEventListener('click', () => {
   location.reload();
 });
 query.value = '';
-window.addEventListener('storage', updateLabHint);
+window.addEventListener('storage', event => {
+  if (event.key === viewsKey && !document.getElementById('search-page').hidden) renderPage();
+  else updateLabHint();
+});
 window.addEventListener('hashchange', renderPage);
 renderPage();
 </script>
