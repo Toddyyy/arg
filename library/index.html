@@ -89,8 +89,13 @@
     .concert-ending main .device, .echo-recall main .device { display:none; }
     #encore-device {
       padding-top:var(--wire-clearance); width:100vw;
-      margin:calc((var(--encore-gap) + var(--wire-clearance)) * 4 / 9 - var(--wire-clearance)) 0 0 calc(50% - 50vw);
+      margin:0 0 0 calc(50% - 50vw);
       overflow:clip; display:grid; place-items:center; }
+    .concert-ending #encore-device {
+      --wire-inset:calc(var(--wire-clearance) / 3);
+      margin-top:calc((var(--encore-gap) + var(--wire-clearance)) * 4 / 27 - var(--wire-inset));
+      padding-top:var(--wire-inset);
+      mask-image:linear-gradient(to bottom, transparent, #000 var(--wire-inset)); }
     #encore-device #wiring { mask:url(#encore-wire-fade); }
     #final-echo-wave {
       position:relative; isolation:isolate; display:grid; place-items:center; width:100%;
@@ -111,8 +116,7 @@
     .concert-card-cover { display:block; width:100%; height:auto; border-radius:3px; }
     .concert-card-source { display:flex; align-items:center; gap:6px; padding-top:8px; border-top:1px solid #e8e8ed; color:#70707a; font-size:14px; }
     .concert-card-source img { width:20px; height:20px; object-fit:contain; }
-    #transcript:has(> .coupler-caption) + #encore-device { margin-top:0; }
-    #subtitles .ending-title ~ p:has(+ p, + #concert-actions) { margin-bottom:1lh; }
+    #subtitles .ending-title ~ p:has(+ p, + .ending-portfolio, + #concert-actions) { margin-bottom:1lh; }
     #concert-actions { position:relative; text-align:center; }
     #share-status { position:absolute; top:100%; inset-inline:0; margin-top:.4em; font-size:.85em; }
     #concert-actions button + button { margin-left:.75em; }
@@ -123,6 +127,8 @@
     .ending-photo img { display:block; width:min(260px,58vw); height:auto; margin:0 auto .45em; }
     .ending-title { text-align:center; font-size:clamp(2.7rem,7vw,6rem); line-height:1.12; margin:clamp(5rem,12svh,9rem) 0 .35em; }
     .ending-result { text-align:center; }
+    .ending-portfolio { margin:0 auto 3lh; text-align:center; }
+    .ending-artwork { display:block; width:min(100%,720px); height:auto; margin:0 auto .45em; }
     #tip-dialog { padding:0; border:0; background:#191919; }
     #tip-dialog::backdrop { background:#000b; }
     #tip-dialog img { display:block; width:min(86vw,78svh,560px); height:auto; }
@@ -499,7 +505,10 @@
   <template id="final-concert">
     <p>你帮助陶笛改变了过去。他原来的那个世界还在吗？我不知道。至少在最后，他听到了朋友们获救的消息，应该能放心了吧。</p>
     <p>原本只是假想的结局成真了，第二天的演出如期举行，由于陶笛在舞台上喝得太醉，像样的合照都没拍出几张。之后，他们还是照常聚餐，在学校里漫无目的地游荡，总觉得这样的日子还有的是。又过了一阵，她出国了，在机场完成了作品集的最后一张，发到了那个渐渐没那么活跃的群里：</p>
-    <p>演出录像（链接待补充）</p>
+    <figure class="ending-portfolio">
+      <img class="ending-artwork" src="../assets/media/ending-portfolio.jpg" width="1920" height="1080" alt="作品集的最后一张：排练室里，四个人的白色剪影上写着手写文字。">
+      <figcaption>作品集「OneDayWeWillMeet」</figcaption>
+    </figure>
   </template>
   <template id="concert-invitation">
     <p class="ending-credits">感谢：演出海报设计与网页设计帮助@Zoey，作品集设计帮助@cucucuxuu，token援助@静谧kun、@TT&amp;coffee，剧本和网页构思帮助@Nobody、@谷脆格等等朋友们</p>
