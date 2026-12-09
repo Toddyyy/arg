@@ -512,7 +512,7 @@
     </p>
   </template>
   <div id="concert-actions" hidden>
-    <figure class="ending-photo"><div class="ending-thanks">游戏结束，感谢游玩</div><img src="../assets/0028.jpg" alt="通关纪念图"><figcaption>关注作者 小红书@Toddy:)</figcaption></figure>
+    <figure class="ending-photo"><div class="ending-thanks">感谢游玩</div><img src="../assets/0028.jpg" alt="通关纪念图"><figcaption>关注作者 小红书@Toddy:)</figcaption></figure>
     <button type="button" id="share-game">分享作品</button> <button type="button" id="tip-author">打赏作者</button>
     <span id="share-status" role="status"></span>
   </div>
@@ -1513,7 +1513,7 @@
       document.body.classList.toggle('author-revealed', endingRow > authorRevealRow || (endingRow === authorRevealRow && document.body.classList.contains('author-revealed')));
       function addActions(line, finalEnding = false) {
         const actions = document.querySelector('#concert-actions');
-        actions.querySelector('.ending-thanks').textContent = finalEnding ? '游戏完全结束，恭喜通关' : '游戏结束，感谢游玩';
+        actions.querySelector('.ending-thanks').textContent = finalEnding ? '游戏完全结束，恭喜通关' : '感谢游玩';
         line.after(actions);
         if (finalEnding) actions.after(document.querySelector('#concert-invitation').content.cloneNode(true));
         actions.hidden = false;
