@@ -818,9 +818,12 @@ a.trow {color:inherit;text-decoration:none}
     spillObserver.observe(document.querySelector('.main-area'));
   }
   const readableText = new Map();
-  const updateEndingHint = investigation.attachHint($('endingHint'), () =>
-    stage < completedStage && $('v-topic').classList.contains('on') && $('forum-ending')?.hidden === false ? 'myPosts' : '',
-    { myPosts: ['「我的帖子」里好像变得有点奇怪'] });
+  const updateEndingHint = investigation.attachHint($('endingHint'), () => {
+    const ending = $('forum-ending');
+    if (!$('v-topic').classList.contains('on') || !ending || ending.hidden) return '';
+    if (ending.querySelector('a.nose-ring-refresh')) return 'cat';
+    return stage < completedStage ? 'myPosts' : '';
+  }, { myPosts: ['「我的帖子」里好像变得有点奇怪'], cat: ['猫'] });
   function garblePage() {
     const encoder = new TextEncoder();
     const decoder = new TextDecoder('gbk');
