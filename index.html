@@ -54,8 +54,8 @@
     }
     #home nav #start-game, #home nav button:hover, #home nav button:focus-visible { color:#fff; }
     #home .echo-waveform, #home .echo-light::after { animation-duration:calc(1.333333s / 1.7); }
-    #home[inert]::after {
-      content:""; position:fixed; inset:0; z-index:2147483646; background:rgba(0,0,0,.84);
+    #progress-reminder::before {
+      content:""; position:fixed; inset:0; z-index:-1; background:rgba(0,0,0,.88);
     }
     #home-progress { padding:0; }
     #home-progress .investigation-toggle { padding:4px 8px; }
@@ -122,6 +122,6 @@
       <p>注：是否使用提示对于游戏内容没有任何影响</p>
     </div>
   </div>
-  <script src="assets/start-game.js"></script>
+  <script src="assets/start-game.js?v=d70103a"></script>
 </body>
 </html>
