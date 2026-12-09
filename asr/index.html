@@ -366,7 +366,11 @@ try {
 function logKey(log) { return log.id || log.date; }
 const restrictedKey = 'restricted';
 const restrictedLog = logs.find(log => log.masked);
-function logLink(log, masked = false, key = logKey(log)) {
+function logLink(log) {
+  const id = logKey(log);
+  const read = viewed.includes(id);
+  const masked = log.masked && !read;
+  const key = read ? id : (log.restrictedSearchKey || id);
   const link = document.createElement('a');
   link.href = '#/log/' + (masked ? restrictedKey : key);
   const label = log.name || log.date;
@@ -386,10 +390,7 @@ function searchHistory() {
 function renderHistory() {
   const discovered = searchHistory();
   const links = indexedLogs.filter(log => discovered.has(logKey(log)) || viewed.includes(logKey(log)) ||
-    (log === restrictedLog && viewed.includes(restrictedKey))).map(log => {
-      if (viewed.includes(logKey(log))) return logLink(log);
-      return logLink(log, log.masked, log.restrictedSearchKey);
-    });
+    (log === restrictedLog && viewed.includes(restrictedKey))).map(logLink);
   document.getElementById('view-links').replaceChildren(...links);
   document.getElementById('views').hidden = !links.length;
 }
@@ -535,14 +536,11 @@ password.addEventListener('input', () => {
 });
 
 function renderResultLinks() {
-  const links = searchMatches.map(log => {
-    if (log.restrictedSearchKey && viewed.includes(logKey(log))) return logLink(log);
-    return logLink(log, log.masked, log.restrictedSearchKey);
-  });
+  const links = searchMatches.map(logLink);
   document.getElementById('result-links').replaceChildren(...links);
 }
 function renderResults() {
-  const keyword = normalize(query.value);
+  const keyword = normalize(query.value).replace(/^实验员(?:编号)?:?(asr\d{6})$/, '$1');
   if (!keyword) {
     searchMatches = [];
     results.hidden = true;
