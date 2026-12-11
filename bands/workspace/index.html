@@ -172,11 +172,15 @@ async function prepareRecording(){
 }
 function hideToast(){clearTimeout(toastTimer);$('toast').hidden=true}
 function showFeedback(message){hideToast();$('toast').textContent=message;$('toast').hidden=false;toastTimer=setTimeout(hideToast,2000)}
+function currentRun(){
+ try{return localStorage.getItem('opening.run')}catch{return null}
+}
+const run=currentRun();
 let resetting=false;
 function save(){
- if(resetting)return;
+ if(resetting||currentRun()!==run)return;
  const position=busy && recordingSource && ctx ? Math.min(timeline*beat, Math.max(0,(ctx.currentTime-startClock)*speed)) : offset;
- const draft={selected,locked:[...lockedEvents],won,easyMode,speed,position};
+ const draft={run,selected,locked:[...lockedEvents],won,easyMode,speed,position};
  for(const id of ['volume','midiVolume'])draft[id]=$(id).value;
  for(const id of ['mute','midiMute'])draft[id]=$(id).getAttribute('aria-pressed');
  draft.dialog=$('easyConfirm').open?'easyConfirm':$('helpDialog').open?'helpDialog':null;
@@ -188,8 +192,10 @@ function save(){
 function restore(){
  let draft;
  try{draft=JSON.parse(localStorage.getItem(key))}catch{}
+ if(draft && Object.hasOwn(draft,'run') && draft.run!==run)draft=null;
  if(!draft){
   try{draft=JSON.parse(sessionStorage.getItem(key))}catch{}
+  if(draft && (draft.run??null)!==run)draft=null;
  }
  if(!draft)return;
  selected=draft.selected||{};
@@ -339,11 +345,21 @@ if(location.hash==='#reset'){
  history.replaceState(null,'',location.pathname+location.search);
 }
 window.addEventListener('pagehide',save);
-window.addEventListener('pageshow',e=>{
- if(e.persisted){
-  resetting=true;
-  location.reload();
+function reloadWorkbench(runChanged){
+ resetting=true;
+ if(runChanged){
+  try{sessionStorage.removeItem(key)}catch{}
+  if(['#files','#photo'].includes(location.hash)){
+   history.replaceState(null,'',location.pathname+location.search);
+  }
  }
+ location.reload();
+}
+window.addEventListener('storage',e=>{
+ if(e.key==='opening.run' && currentRun()!==run)reloadWorkbench(true);
+});
+window.addEventListener('pageshow',e=>{
+ if(e.persisted)reloadWorkbench(currentRun()!==run);
 });
 $('resource').onclick=showSuccess;
 function openArchive(stage){
